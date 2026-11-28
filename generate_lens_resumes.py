@@ -58,6 +58,33 @@ NEW_ALIGNERR_SENTENCE = (
     "a calibrated scorer over private held-out data)."
 )
 
+OLD_SMS_PARA = (
+    "Ran the full factory sort flow on NVIDIA HGX/DGX A100 and H100 AI-compute systems — "
+    "system check, BBX, functional stress, in-system run-in — isolating GPU-vs-baseboard faults "
+    "with golden-part swaps and flashing re-timer and NVSwitch firmware; trained incoming technicians. "
+    "A sort line is a machine for refusing to believe hardware is good until an independent test agrees. "
+    "That is the exact discipline I build into evaluation software."
+)
+NEW_SMS_PARA = (
+    "Performed hands-on sort testing, golden-part swaps, full unit dismantling/teardowns, and unit rebuilds "
+    "on NVIDIA HGX/DGX A100 and H100 AI-compute systems (system check, BBX, functional stress, in-system run-in), "
+    "isolating GPU-vs-baseboard faults and flashing re-timer and NVSwitch firmware; ordered millions of dollars (USD) "
+    "in replacement hardware parts weekly and trained incoming technicians. A sort line is a machine for refusing "
+    "to believe hardware is good until an independent test agrees. That is the exact discipline I build into evaluation software."
+)
+OLD_HGX_BULLET_START = "Clean-room reconstruction of an NVIDIA HGX factory tool's output"
+NEW_HGX_BULLET_START = (
+    "Independent clean-room reconstruction (built on my own time after leaving SMS Infocomm) "
+    "of an NVIDIA HGX factory tool's output"
+)
+OLD_TOUCHSTONE_DESC = (
+    "Clean-room rebuild of NVIDIA's HGX sort line (System Check → BBX → FCT → RIN → IST) from my own archive logs."
+)
+NEW_TOUCHSTONE_DESC = (
+    "Independent clean-room rebuild of an NVIDIA HGX sort flow (System Check → BBX → FCT → RIN → IST), "
+    "built on my own time after leaving SMS Infocomm."
+)
+
 QR_PURPOSE_TEXT = "QR Code: Verified AI-Coding Audit Card\n109.4 billion tokens\n14,264 sessions · 1,290 hrs"
 QR_KERNEL_APPEND = (
     " Scan the header QR code to open the verified Starreckon AI-coding audit card: "
@@ -338,6 +365,29 @@ def update_engineer_docx(path, include_primary_projects=True):
                 ))
                 changed = True
 
+    # 2d. Fix SMS Infocomm experience wording (hands-on sort, swaps, dismantling, rebuilds, weekly parts ordering)
+    for p in doc.paragraphs:
+        if "Ran the full factory sort flow on NVIDIA HGX/DGX" in p.text:
+            replaced = clone_para_with_runs(p, [(NEW_SMS_PARA, False)])
+            p._p.getparent().replace(p._p, replaced)
+            changed = True
+            break
+
+    # 2e. Clarify HGX clean-room / Touchstone was built independently on own time after leaving SMS Infocomm
+    for p in doc.paragraphs:
+        if OLD_HGX_BULLET_START in p.text and "after leaving SMS Infocomm" not in p.text:
+            for r in p.runs:
+                if OLD_HGX_BULLET_START in r.text:
+                    r.text = r.text.replace(OLD_HGX_BULLET_START, NEW_HGX_BULLET_START)
+                    changed = True
+                    break
+        if OLD_TOUCHSTONE_DESC in p.text:
+            for r in p.runs:
+                if OLD_TOUCHSTONE_DESC in r.text:
+                    r.text = r.text.replace(OLD_TOUCHSTONE_DESC, NEW_TOUCHSTONE_DESC)
+                    changed = True
+                    break
+
     if include_primary_projects:
         # 3. verdict-bench bullet in PROOF OF WORK
         has_vb_bullet = any("verdict-bench" in p.text.lower() and p.text.strip().startswith("•") for p in doc.paragraphs)
@@ -500,9 +550,10 @@ def build_creative_docx(template_path, out_path):
     )
     add_exp("Server Repair Technician L1 → L2", " — OnTrack Staffing, then SMS Infocomm · Jan 2024 – Apr 2025")
     add_para(
-        "Hardware bring-up and fault isolation on NVIDIA HGX/DGX A100 and H100 AI-compute systems. "
-        "A factory production line is a designed system with strict invariants, and I diagnosed where reality "
-        "diverged from the specification."
+        "Hands-on sort testing, golden-part swaps, full unit dismantling, unit rebuilds, fault isolation, and "
+        "ordering millions of dollars (USD) in replacement hardware parts weekly on NVIDIA HGX/DGX A100 and H100 "
+        "AI-compute systems. A factory production line is a designed system with strict invariants, and I diagnosed "
+        "where reality diverged from the specification."
     )
     add_exp("Junior Claims Evaluator", " — Claimplus · Apr 2021 – Jan 2024")
     add_para(
