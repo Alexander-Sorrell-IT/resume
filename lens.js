@@ -9,6 +9,38 @@
   var ALIAS = { 'public': 1, 'alexander-sorrell-it': 1, 'matrixbuilderops': 1 };
 
   var state = { lens: 'engineer', roles: [], pinnedCompanyRole: null, manualLens: false };
+  var sampleDl = document.querySelector('.download-bar a.dl-pdf');
+  var dlPrefix = (sampleDl && sampleDl.getAttribute('href').indexOf('/assets/downloads/') === 0) ? '/assets/downloads/' : 'downloads/';
+
+  // Snapshot original download bar targets so clearing roles restores base files
+  document.querySelectorAll('.download-bar').forEach(function (bar) {
+    var pdf = bar.querySelector('a.dl-pdf');
+    var docx = bar.querySelector('a.dl-docx');
+    var lbl = bar.querySelector('.download-label strong');
+    if (pdf) bar.dataset.origPdf = pdf.getAttribute('href');
+    if (docx) bar.dataset.origDocx = docx.getAttribute('href');
+    if (lbl) bar.dataset.origTitle = lbl.textContent;
+  });
+
+  function updateDownloadBars(activeObjs) {
+    var single = activeObjs.length === 1 ? activeObjs[0] : null;
+    document.querySelectorAll('.download-bar').forEach(function (bar) {
+      var pdf = bar.querySelector('a.dl-pdf');
+      var docx = bar.querySelector('a.dl-docx');
+      var lbl = bar.querySelector('.download-label strong');
+      var inActiveLens = bar.closest('div[data-lens]') && bar.closest('div[data-lens]').dataset.lens === state.lens;
+      if (single && single.doc_stem && inActiveLens) {
+        var base = dlPrefix + 'roles/' + encodeURIComponent(single.doc_stem);
+        if (pdf) pdf.setAttribute('href', base + '.pdf');
+        if (docx) docx.setAttribute('href', base + '.docx');
+        if (lbl) lbl.textContent = (single.company ? single.company + ' — ' : '') + single.role + ' (Tailored)';
+      } else {
+        if (pdf && bar.dataset.origPdf) pdf.setAttribute('href', bar.dataset.origPdf);
+        if (docx && bar.dataset.origDocx) docx.setAttribute('href', bar.dataset.origDocx);
+        if (lbl && bar.dataset.origTitle) lbl.textContent = bar.dataset.origTitle;
+      }
+    });
+  }
 
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
@@ -72,10 +104,24 @@
       a.addEventListener('click', function (e) { e.preventDefault(); openStoriesTab(true); });
     });
 
-    var printBtn = activeObjs.length
-      ? '<button type="button" class="why-print-btn no-print" id="why-print-btn">Print / Save Tailored PDF</button>'
-      : '';
-    var h = '<div class="why-header"><h2>' + (activeObjs.length ? 'Tailored Role Alignment' : 'Why this view') + '</h2>' + printBtn + '</div>';
+    updateDownloadBars(activeObjs);
+    var actionsHtml = '';
+    if (activeObjs.length === 1 && activeObjs[0].doc_stem) {
+      var rBase = dlPrefix + 'roles/' + encodeURIComponent(activeObjs[0].doc_stem);
+      actionsHtml = '<div class="why-actions no-print">' +
+        '<a class="why-print-btn" href="' + rBase + '.pdf" download>Download Role PDF</a>' +
+        '<a class="why-dl-ghost" href="' + rBase + '.docx" download>Download Role DOCX</a>' +
+        '<button type="button" class="why-dl-ghost" id="why-print-btn">Print</button>' +
+        '</div>';
+    } else if (activeObjs.length > 1) {
+      var lBase = dlPrefix + encodeURIComponent(L.doc_stem || 'Alexander Sorrell Resume — Engineer + Creative');
+      actionsHtml = '<div class="why-actions no-print">' +
+        '<button type="button" class="why-print-btn" id="why-print-btn">Print / Save Combined PDF</button>' +
+        '<a class="why-dl-ghost" href="' + lBase + '.pdf" download>Download Full ' + esc(L.label) + ' PDF</a>' +
+        '<a class="why-dl-ghost" href="' + lBase + '.docx" download>Download DOCX</a>' +
+        '</div>';
+    }
+    var h = '<div class="why-header"><h2>' + (activeObjs.length ? 'Tailored Role Alignment' : 'Why this view') + '</h2>' + actionsHtml + '</div>';
     if (activeObjs.length === 1) {
       var r = activeObjs[0];
       h += '<p>' + esc(r.why) + '</p>';

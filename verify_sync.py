@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """SHA-256 sync check: the résumé on pages.dev, github.io and the Bastion Fold nested
 page must be the same content. Compares the résumé body + scripts (between the build
-markers) after normalizing host names and asset paths, plus all 5 public PDF/DOCX sets
-and the 3 legacy Bastion alias DOCXs.
+markers) after normalizing host names and asset paths, plus all 5 base PDF/DOCX sets,
+all verified per-role PDF/DOCX sets, and the 3 legacy Bastion alias DOCXs.
 
     python3 verify_sync.py            # local files: _site, docs, ../bastion-fold/src/resume.njk
-    python3 verify_sync.py --live     # the three live URLs
+    python3 verify_sync.py --live     # the three live URLs (fetched concurrently)
 Exits non-zero on any mismatch.
 """
-import argparse, hashlib, os, re, sys, urllib.parse, urllib.request
+import argparse, concurrent.futures, hashlib, os, re, sys, urllib.parse, urllib.request
+from lens_content import ROLES, role_doc_stem
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PAGES = "https://alexander-sorrell-resume.pages.dev/"
@@ -23,7 +24,7 @@ PUBLIC_FILES = [
     "Alexander Sorrell Resume — Creative",
     "Alexander Sorrell Resume — Engineer + Creative",
 ]
-ALIASES = {  # Bastion still serves legacy underscore names for the 3 Engineer scopes
+ALIASES = {
     "Alexander Sorrell Resume — Public": "Alexander_Sorrell_Resume_Public_All",
     "Alexander Sorrell Resume — Public (Alexander-Sorrell-IT)": "Alexander_Sorrell_Resume_Alexander_Sorrell_IT",
     "Alexander Sorrell Resume — Public (matrixbuilderops)": "Alexander_Sorrell_Resume_matrixbuilderops",
@@ -56,45 +57,120 @@ def core(html):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--live", action="store_true")
     live = ap.parse_args().live
-    rd = lambda p: open(p, encoding="utf-8").read()
-    if live:
-        pages = fetch(PAGES).decode(); github = fetch(GITHUB).decode(); bastion = fetch(BASTION).decode()
-    else:
-        pages = rd(os.path.join(ROOT, "_site", "index.html")); github = rd(os.path.join(ROOT, "docs", "index.html"))
-        bastion = rd(os.path.join(ROOT, "..", "bastion-fold", "src", "resume.njk"))
-    ok = True
-    hashes = {}
-    for name, html in (("pages.dev", pages), ("github.io", github), ("bastion", bastion)):
-        c = core(html)
-        if c is None:
-            print(f"[FAIL] {name}: build markers missing (not yet republished)"); ok = False; continue
-        hashes[name] = sha(c.encode()); print(f"[page ] {name:10} {hashes[name][:16]}")
-    if len(set(hashes.values())) > 1: print("[FAIL] résumé page content differs"); ok = False
-    for long in PUBLIC_FILES:
+
+    # Every downloadable relative path under downloads/
+    rel_downloads = []
+    for base in PUBLIC_FILES:
         for ext in (".pdf", ".docx"):
-            if live:
-                srcs = {"pages.dev": PAGES + "downloads/" + long + ext, "github.io": GITHUB + "downloads/" + long + ext,
-                        "bastion": BASTION_ASSETS + long + ext}
-                got = {}
-                for k, u in srcs.items():
-                    try: got[k] = sha(fetch(u))
-                    except Exception as e: got[k] = f"ERR {e}"
+            rel_downloads.append(base + ext)
+    for slug, r in ROLES.items():
+        if r.get("verified"):
+            stem = role_doc_stem(slug)
+            for ext in (".pdf", ".docx"):
+                rel_downloads.append("roles/" + stem + ext)
+
+    ok = True
+    if live:
+        tasks = {
+            "page:pages.dev": PAGES,
+            "page:github.io": GITHUB,
+            "page:bastion": BASTION,
+        }
+        for rel in rel_downloads:
+            enc = urllib.parse.quote(rel, safe="/")
+            tasks[f"dl:pages.dev:{rel}"] = PAGES + "downloads/" + enc
+            tasks[f"dl:github.io:{rel}"] = GITHUB + "downloads/" + enc
+            tasks[f"dl:bastion:{rel}"] = BASTION_ASSETS + enc
+        for long, short in ALIASES.items():
+            tasks[f"alias:{short}"] = BASTION_ASSETS + urllib.parse.quote(short + ".docx")
+
+        def run_one(kv):
+            k, u = kv
+            try:
+                req = urllib.request.Request(u, headers={"User-Agent": "sync-check"})
+                return k, urllib.request.urlopen(req, timeout=30).read()
+            except Exception as e:
+                return k, e
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
+            fetched = dict(ex.map(run_one, tasks.items()))
+
+        hashes = {}
+        for name in ("pages.dev", "github.io", "bastion"):
+            raw = fetched[f"page:{name}"]
+            if isinstance(raw, Exception):
+                print(f"[FAIL] {name}: {raw}"); ok = False; continue
+            c = core(raw.decode("utf-8"))
+            if c is None:
+                print(f"[FAIL] {name}: build markers missing"); ok = False; continue
+            hashes[name] = sha(c.encode("utf-8"))
+            print(f"[page ] {name:10} {hashes[name][:16]}")
+        if len(set(hashes.values())) > 1:
+            print("[FAIL] résumé page content differs"); ok = False
+
+        dl_ok = 0
+        for rel in rel_downloads:
+            got = {}
+            for site in ("pages.dev", "github.io", "bastion"):
+                raw = fetched[f"dl:{site}:{rel}"]
+                got[site] = f"ERR:{raw}" if isinstance(raw, Exception) else sha(raw)
+            same = len(set(got.values())) == 1 and not next(iter(got.values())).startswith("ERR:")
+            if same:
+                dl_ok += 1
             else:
-                paths = {"pages.dev": os.path.join(ROOT, "_site", "downloads", long + ext),
-                         "github.io": os.path.join(ROOT, "docs", "downloads", long + ext),
-                         "bastion": os.path.join(ROOT, "..", "bastion-fold", "src", "assets", "downloads", long + ext)}
-                got = {k: sha(open(p, "rb").read()) if os.path.exists(p) else "MISSING" for k, p in paths.items()}
-            same = len(set(got.values())) == 1 and not next(iter(got.values())).startswith(("ERR", "MISSING"))
-            print(f"[{'ok  ' if same else 'FAIL'}] {long + ext}  " + ("" if same else str({k: v[:12] for k, v in got.items()})))
+                print(f"[FAIL] {rel}  " + str({k: v[:18] for k, v in got.items()}))
             ok &= same
-    for long, short in ALIASES.items():
-        if live:
-            same = sha(fetch(BASTION_ASSETS + long + ".docx")) == sha(fetch(BASTION_ASSETS + short + ".docx"))
-        else:
+        print(f"[{'ok  ' if dl_ok == len(rel_downloads) else 'FAIL'}] {dl_ok}/{len(rel_downloads)} PDF & DOCX downloads match across all 3 sites")
+
+        for long, short in ALIASES.items():
+            a = fetched[f"dl:bastion:{long}.docx"]
+            b = fetched[f"alias:{short}"]
+            same = (not isinstance(a, Exception)) and (not isinstance(b, Exception)) and sha(a) == sha(b)
+            if not same:
+                print(f"[FAIL] bastion legacy alias {short}.docx")
+            ok &= same
+        print(f"[{'ok  ' if ok else 'FAIL'}] 3 legacy Bastion aliases verified")
+    else:
+        rd = lambda p: open(p, encoding="utf-8").read()
+        pages = rd(os.path.join(ROOT, "_site", "index.html"))
+        github = rd(os.path.join(ROOT, "docs", "index.html"))
+        bastion = rd(os.path.join(ROOT, "..", "bastion-fold", "src", "resume.njk"))
+        hashes = {}
+        for name, html in (("pages.dev", pages), ("github.io", github), ("bastion", bastion)):
+            c = core(html)
+            if c is None:
+                print(f"[FAIL] {name}: build markers missing"); ok = False; continue
+            hashes[name] = sha(c.encode("utf-8"))
+            print(f"[page ] {name:10} {hashes[name][:16]}")
+        if len(set(hashes.values())) > 1:
+            print("[FAIL] résumé page content differs"); ok = False
+
+        dl_ok = 0
+        for rel in rel_downloads:
+            paths = {
+                "pages.dev": os.path.join(ROOT, "_site", "downloads", rel),
+                "github.io": os.path.join(ROOT, "docs", "downloads", rel),
+                "bastion": os.path.join(ROOT, "..", "bastion-fold", "src", "assets", "downloads", rel),
+            }
+            got = {k: sha(open(p, "rb").read()) if os.path.exists(p) else "MISSING" for k, p in paths.items()}
+            same = len(set(got.values())) == 1 and not next(iter(got.values())).startswith("MISSING")
+            if same:
+                dl_ok += 1
+            else:
+                print(f"[FAIL] {rel}  " + str({k: v[:12] for k, v in got.items()}))
+            ok &= same
+        print(f"[{'ok  ' if dl_ok == len(rel_downloads) else 'FAIL'}] {dl_ok}/{len(rel_downloads)} PDF & DOCX downloads match across all 3 sites")
+
+        for long, short in ALIASES.items():
             d = os.path.join(ROOT, "..", "bastion-fold", "src", "assets", "downloads")
             same = sha(open(os.path.join(d, long + ".docx"), "rb").read()) == sha(open(os.path.join(d, short + ".docx"), "rb").read())
-        print(f"[{'ok  ' if same else 'FAIL'}] bastion legacy alias {short}.docx"); ok &= same
-    print("IN SYNC" if ok else "OUT OF SYNC"); sys.exit(0 if ok else 1)
+            if not same:
+                print(f"[FAIL] bastion legacy alias {short}.docx")
+            ok &= same
+        print(f"[{'ok  ' if ok else 'FAIL'}] 3 legacy Bastion aliases verified")
+
+    print("IN SYNC" if ok else "OUT OF SYNC")
+    sys.exit(0 if ok else 1)
 
 
 if __name__ == "__main__":

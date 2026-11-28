@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-"""Update Engineer .docx files with Absence Ledger and generate matching traditional
-Creative and Engineer + Creative .docx + .pdf resumes using the exact same Word template.
+"""Update Engineer .docx files with Absence Ledger, verdict-bench, and models4me,
+and generate matching traditional Creative, Engineer + Creative, and per-role
+.docx + .pdf resumes using the exact same Word template.
 
 Idempotent: safe to re-run without duplicating bullets or sections.
 """
 
 import copy
 import os
+import shutil
+import subprocess
+import tempfile
+import zipfile
 import docx
 from docx.oxml import OxmlElement
 
 import build
+from lens_content import CARDS, ROLES, role_doc_stem
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+ROLES_RESUMES_DIR = os.path.join(ROOT, "roles_resumes")
 
 ENGINEER_DOCS = [
     "Alexander Sorrell Resume — Public",
@@ -20,6 +27,11 @@ ENGINEER_DOCS = [
     "Alexander Sorrell Resume — Public (matrixbuilderops)",
     "Alexander Sorrell Resume — All Repos",  # local/gitignored; updated locally only
 ]
+PRIMARY_ACCOUNT_DOCS = {
+    "Alexander Sorrell Resume — Public",
+    "Alexander Sorrell Resume — Public (Alexander-Sorrell-IT)",
+    "Alexander Sorrell Resume — All Repos",
+}
 
 ABSENCE_BULLET_HEAD = "World-bound RL benchmark running across frontier models."
 ABSENCE_BULLET_TAIL = (
@@ -30,6 +42,14 @@ ABSENCE_BULLET_TAIL = (
     "scored by a calibrated grader over private held-out data."
 )
 
+VERDICT_BULLET_HEAD = "Harness-vs-harness agent benchmark, graded in code."
+VERDICT_BULLET_TAIL = (
+    " On verdict-bench World 1 (Halvorsen Freight: 125 synthetic company files, 25 tasks, 87 binary "
+    "criteria, zero LLM judge), OmniCLI + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock "
+    "OmniCLI and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%; gates developed on a "
+    "separate dev world and frozen before the run). github.com/Alexander-Sorrell-IT/verdict-bench"
+)
+
 OLD_ALIGNERR_SENTENCE = "Authored paid ML-environment tasks for Alignerr's ML Envs pipeline."
 NEW_ALIGNERR_SENTENCE = (
     "Authored ML-environment tasks for Alignerr's ML Envs pipeline, including absence-ledger on "
@@ -37,12 +57,13 @@ NEW_ALIGNERR_SENTENCE = (
     "a calibrated scorer over private held-out data)."
 )
 
+QR_PURPOSE_LINE = "Scan: audited AI-work & token card (109.4B tokens)"
+
 
 def clone_para_with_runs(template_p, runs_spec):
     """Deep-copy template_p's XML (keeping exact paragraph spacing/borders/indent)
-    and replace its runs with runs_spec = [(text, bold), ...] inheriting run formatting."""
+    and replace its runs with runs_spec = [(text, bold), ...] or [(text, bold, size_pt), ...]."""
     new_el = copy.deepcopy(template_p._p)
-    # Grab first run's rPr as typography template
     template_rPr = None
     for child in list(new_el):
         if child.tag.endswith("}r"):
@@ -52,30 +73,40 @@ def clone_para_with_runs(template_p, runs_spec):
             new_el.remove(child)
 
     ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-    for text, bold in runs_spec:
+    for spec in runs_spec:
+        text, bold = spec[0], spec[1]
+        size_pt = spec[2] if len(spec) > 2 else None
         r = OxmlElement("w:r")
-        if template_rPr is not None:
-            rPr = copy.deepcopy(template_rPr)
-        else:
-            rPr = OxmlElement("w:rPr")
-        # Remove existing bold/italic overrides then set desired bold
+        rPr = copy.deepcopy(template_rPr) if template_rPr is not None else OxmlElement("w:rPr")
         for tag in ("b", "bCs"):
             existing = rPr.find(f"{ns}{tag}")
             if existing is not None:
                 rPr.remove(existing)
         if bold:
             rPr.append(OxmlElement("w:b"))
+        if size_pt is not None:
+            for tag in ("sz", "szCs"):
+                ex = rPr.find(f"{ns}{tag}")
+                if ex is not None:
+                    rPr.remove(ex)
+                el = OxmlElement(f"w:{tag}")
+                el.set(f"{ns}val", str(int(size_pt * 2)))
+                rPr.append(el)
         r.append(rPr)
-        t = OxmlElement("w:t")
-        t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
-        t.text = text
-        r.append(t)
+        parts = text.split("\n")
+        for idx, part in enumerate(parts):
+            if idx > 0:
+                r.append(OxmlElement("w:br"))
+            if part:
+                t = OxmlElement("w:t")
+                t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+                t.text = part
+                r.append(t)
         new_el.append(r)
     return new_el
 
 
 def set_cell_text_preserve(cell, new_text):
-    """Replace text inside a table cell while preserving its first paragraph/run style."""
     if not cell.paragraphs:
         cell.text = new_text
         return
@@ -88,25 +119,19 @@ def set_cell_text_preserve(cell, new_text):
 
 
 def update_header_role(doc, new_role):
-    """Replace the role line in Table 0 (header left cell) while keeping its exact run style."""
     cell = doc.tables[0].rows[0].cells[0]
     for p in cell.paragraphs:
-        if "AI Principal" in p.text or "Creative Technologist" in p.text:
+        if any(k in p.text for k in ("AI Principal", "Creative Technologist", "Verification")):
             for r in p.runs:
-                if "AI Principal" in r.text or "Creative Technologist" in r.text:
+                if any(k in r.text for k in ("AI Principal", "Creative Technologist", "Verification")):
                     r.text = new_role
                     return
-            # Fallback if split across runs
             replaced = clone_para_with_runs(p, [(new_role, True)])
             p._p.getparent().replace(p._p, replaced)
             return
 
 
-QR_PURPOSE_LINE = "Scan: audited AI-work & token card (109.4B tokens)"
-
-
 def update_qr_caption(doc):
-    """Add a plain-English label under the header QR code explaining what scanning it opens."""
     cell = doc.tables[0].rows[0].cells[1]
     if any(QR_PURPOSE_LINE in p.text for p in cell.paragraphs):
         return False
@@ -124,25 +149,23 @@ def update_qr_caption(doc):
     return False
 
 
-def update_engineer_docx(path):
-    """Add Absence Ledger to Proof of Work and Alignerr experience line, plus QR label (idempotent)."""
+def update_engineer_docx(path, include_primary_projects=True):
+    """Ensure Absence Ledger, QR label, and (for primary account docs) verdict-bench + models4me are present."""
     doc = docx.Document(path)
     changed = update_qr_caption(doc)
 
-    # 1. Proof of Work bullet (insert right after 'PROOF OF WORK' heading if not present)
-    has_absence_bullet = any("absence-ledger" in p.text.lower() and p.text.strip().startswith("•") for p in doc.paragraphs)
-    if not has_absence_bullet:
+    # 1. Absence Ledger bullet in PROOF OF WORK
+    has_absence = any("absence-ledger" in p.text.lower() and p.text.strip().startswith("•") for p in doc.paragraphs)
+    if not has_absence:
         pow_idx = next((i for i, p in enumerate(doc.paragraphs) if p.text.strip() == "PROOF OF WORK"), None)
         if pow_idx is not None and pow_idx + 1 < len(doc.paragraphs):
             first_bullet = doc.paragraphs[pow_idx + 1]
-            new_bullet = clone_para_with_runs(
-                first_bullet,
-                [("• ", False), (ABSENCE_BULLET_HEAD, True), (ABSENCE_BULLET_TAIL, False)],
-            )
-            first_bullet._p.addprevious(new_bullet)
+            first_bullet._p.addprevious(clone_para_with_runs(
+                first_bullet, [("• ", False), (ABSENCE_BULLET_HEAD, True), (ABSENCE_BULLET_TAIL, False)]
+            ))
             changed = True
 
-    # 2. Experience entry: expand Alignerr line
+    # 2. Alignerr experience line
     for p in doc.paragraphs:
         if OLD_ALIGNERR_SENTENCE in p.text:
             for r in p.runs:
@@ -151,9 +174,52 @@ def update_engineer_docx(path):
                     changed = True
                     break
             else:
-                new_text = p.text.replace(OLD_ALIGNERR_SENTENCE, NEW_ALIGNERR_SENTENCE)
-                replaced = clone_para_with_runs(p, [(new_text, False)])
+                replaced = clone_para_with_runs(p, [(p.text.replace(OLD_ALIGNERR_SENTENCE, NEW_ALIGNERR_SENTENCE), False)])
                 p._p.getparent().replace(p._p, replaced)
+                changed = True
+
+    if include_primary_projects:
+        # 3. verdict-bench bullet in PROOF OF WORK
+        has_vb_bullet = any("verdict-bench" in p.text.lower() and p.text.strip().startswith("•") for p in doc.paragraphs)
+        if not has_vb_bullet:
+            pow_idx = next((i for i, p in enumerate(doc.paragraphs) if p.text.strip() == "PROOF OF WORK"), None)
+            if pow_idx is not None and pow_idx + 2 < len(doc.paragraphs):
+                second_bullet = doc.paragraphs[pow_idx + 2]
+                second_bullet._p.addprevious(clone_para_with_runs(
+                    second_bullet, [("• ", False), (VERDICT_BULLET_HEAD, True), (VERDICT_BULLET_TAIL, False)]
+                ))
+                changed = True
+
+        # 4. verdict-bench project entry under AI EVALUATION, VERIFICATION & RED-TEAMING
+        has_vb_proj = any(p.text.strip().startswith("verdict-bench —") for p in doc.paragraphs)
+        if not has_vb_proj:
+            eval_idx = next((i for i, p in enumerate(doc.paragraphs) if p.text.strip() == "AI EVALUATION, VERIFICATION & RED-TEAMING"), None)
+            if eval_idx is not None and eval_idx + 1 < len(doc.paragraphs):
+                first_proj = doc.paragraphs[eval_idx + 1]
+                first_proj._p.addprevious(clone_para_with_runs(
+                    first_proj,
+                    [
+                        ("verdict-bench", True, 7.5),
+                        (" — Harness-vs-harness benchmark: the model proposes; deterministic executed checks own the verdict. Compares OmniCLI against Google Harness² on World 1 (Halvorsen Freight: 125 synthetic company files, 25 tasks, 87 binary criteria graded in code with zero LLM judge) and Mercor APEX-Agents. OmniCLI + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock OmniCLI and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%). Python\n", False, 7.5),
+                        ("Python · github.com/Alexander-Sorrell-IT/verdict-bench", False, 6.5),
+                    ],
+                ))
+                changed = True
+
+        # 5. models4me project entry under AGENT INFRASTRUCTURE, GOVERNANCE & DEVELOPER TOOLING
+        has_m4m = any(p.text.strip().startswith("models4me —") for p in doc.paragraphs)
+        if not has_m4m:
+            ag_idx = next((i for i, p in enumerate(doc.paragraphs) if p.text.strip() == "AGENT INFRASTRUCTURE, GOVERNANCE & DEVELOPER TOOLING"), None)
+            if ag_idx is not None and ag_idx + 1 < len(doc.paragraphs):
+                first_proj = doc.paragraphs[ag_idx + 1]
+                first_proj._p.addprevious(clone_para_with_runs(
+                    first_proj,
+                    [
+                        ("models4me", True, 7.5),
+                        (" — One CLI that lists every model opencode can reach plus every model your own API keys unlock, and talks to either set. Includes Freebuff model/level reporting. Python\n", False, 7.5),
+                        ("Python · github.com/Alexander-Sorrell-IT/models4me", False, 6.5),
+                    ],
+                ))
                 changed = True
 
     if changed:
@@ -166,16 +232,20 @@ def build_creative_docx(template_path, out_path):
     doc = docx.Document(template_path)
     body = doc.element.body
 
-    # Snapshot template paragraphs BEFORE stripping body
-    p_heading = copy.deepcopy(doc.paragraphs[0])   # PROFESSIONAL SUMMARY
-    p_normal = copy.deepcopy(doc.paragraphs[1])    # normal body paragraph
-    p_bullet = copy.deepcopy(doc.paragraphs[3])    # PROOF OF WORK bullet
-    p_exp_hdr = copy.deepcopy(doc.paragraphs[11])  # Role — Company · Dates
+    p_heading = copy.deepcopy(doc.paragraphs[0])
+    p_normal = copy.deepcopy(doc.paragraphs[1])
+    p_bullet = copy.deepcopy(doc.paragraphs[3])
+    p_exp_hdr = copy.deepcopy(doc.paragraphs[12])
+    # locate first exp header robustly
+    for p in doc.paragraphs:
+        if p.text.startswith("Founder & Principal"):
+            p_exp_hdr = copy.deepcopy(p)
+            break
     skills_tbl_el = copy.deepcopy(doc.tables[1]._tbl)
 
     update_header_role(doc, "Creative Technologist & World-Builder")
+    update_qr_caption(doc)
 
-    # Remove everything after header table (body[0]), preserving sectPr at end
     sectPr = body.find("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}sectPr")
     for child in list(body)[1:]:
         if child is not sectPr:
@@ -187,17 +257,10 @@ def build_creative_docx(template_path, out_path):
         else:
             body.append(el)
 
-    def add_heading(text):
-        append_el(clone_para_with_runs(p_heading, [(text, True)]))
-
-    def add_para(text):
-        append_el(clone_para_with_runs(p_normal, [(text, False)]))
-
-    def add_bullet(head, tail):
-        append_el(clone_para_with_runs(p_bullet, [("• ", False), (head, True), (" " + tail, False)]))
-
-    def add_exp(role_bold, rest):
-        append_el(clone_para_with_runs(p_exp_hdr, [(role_bold, True), (rest, False)]))
+    def add_heading(text): append_el(clone_para_with_runs(p_heading, [(text, True)]))
+    def add_para(text): append_el(clone_para_with_runs(p_normal, [(text, False)]))
+    def add_bullet(head, tail): append_el(clone_para_with_runs(p_bullet, [("• ", False), (head, True), (" " + tail, False)]))
+    def add_exp(role_bold, rest): append_el(clone_para_with_runs(p_exp_hdr, [(role_bold, True), (rest, False)]))
 
     add_heading("PROFESSIONAL SUMMARY")
     add_para(
@@ -228,20 +291,20 @@ def build_creative_docx(template_path, out_path):
     )
     add_bullet(
         "starreckon audit card.",
-        "109.4B tokens of agent usage tracked by a local audit instrument I built — proof of working volume "
-        "and of building my own instruments (github.com/Alexander-Sorrell-IT/starreckon)."
+        "109.4B tokens of agent usage across 14,264 sessions and 1,290 hours tracked by a local audit "
+        "instrument I built — proof of working volume and of building my own tools "
+        "(github.com/Alexander-Sorrell-IT/starreckon)."
     )
 
     add_heading("CREATIVE & TECHNICAL SKILLS")
-    # Repopulate the 4-row cloned skills table cleanly
     append_el(skills_tbl_el)
     creative_skills = [
         ("World & Environment Design",
          "Rule-bound agent environments (Absence Ledger on Labelbox Meridian), shared-physics fiction universes "
          "(Universe 01: The City), interactive world modeling (Bastion Fold)"),
         ("Evaluation & Interactive Systems",
-         "Deterministic grading harnesses, multi-agent orchestration, adversarial red-teaming, "
-         "OS-enforced local tooling, MCP servers"),
+         "Deterministic grading harnesses (verdict-bench, hexbreaker), multi-agent orchestration, "
+         "adversarial red-teaming, OS-enforced local tooling, MCP servers"),
         ("Written & Dramatic Work",
          "Original connected fiction (The Gift of Death, Ink, Another Path to the City, You've Heard of the City), "
          "dramatic speeches (Fish Speech, We Were Wrong, The 2004 Tsunami, The Lost Colony)"),
@@ -293,15 +356,14 @@ def build_creative_docx(template_path, out_path):
 
 
 def build_combined_docx(engineer_public_path, out_path):
-    """Generate traditional-format Alexander Sorrell Resume — Engineer + Creative.docx.
-    Contains the full Engineer Public resume plus Creative World-Building & Written Work."""
+    """Generate traditional-format Alexander Sorrell Resume — Engineer + Creative.docx."""
     doc = docx.Document(engineer_public_path)
     update_header_role(
         doc,
         "AI Principal / Systems Architect & Creative Technologist — Verification, Evals & World Design",
     )
+    update_qr_caption(doc)
 
-    # Expand Professional Summary to bridge both lenses
     for p in doc.paragraphs:
         if p.text.startswith("Models propose."):
             extra = (
@@ -313,7 +375,6 @@ def build_combined_docx(engineer_public_path, out_path):
                 p._p.getparent().replace(p._p, replaced)
             break
 
-    # Insert CREATIVE WORLDS & WRITTEN WORK right before BY THE NUMBERS
     p_heading = doc.paragraphs[0]
     p_bullet = doc.paragraphs[3]
     anchor = next((p for p in doc.paragraphs if p.text.strip().startswith("BY THE NUMBERS")), None)
@@ -345,29 +406,127 @@ def build_combined_docx(engineer_public_path, out_path):
     doc.save(out_path)
 
 
+def build_role_docx(slug, role_dict, base_paths, out_path):
+    """Generate a tailored traditional-format .docx for a specific role, placing
+    ROLE ALIGNMENT & FEATURED PROOF right after PROFESSIONAL SUMMARY on top of the
+    complete matching lens resume (Engineer, Creative, or Engineer + Creative)."""
+    lens = role_dict["lens"]
+    base_path = base_paths[lens]
+    doc = docx.Document(base_path)
+
+    if role_dict.get("company"):
+        hdr_role = f"{role_dict['role']} — Tailored for {role_dict['company']}"
+    else:
+        hdr_role = f"{role_dict['role']} — Verification, Evaluation & Systems" if lens != "creative" else f"{role_dict['role']} — World Design & Interactive Systems"
+    update_header_role(doc, hdr_role)
+    update_qr_caption(doc)
+
+    p_heading = doc.paragraphs[0]
+    p_normal = doc.paragraphs[1]
+    p_bullet = doc.paragraphs[3]
+
+    # Insert ROLE ALIGNMENT right before the 2nd major heading (PROOF OF WORK / SELECTED WORLDS)
+    anchor = doc.paragraphs[2]
+    elems = [
+        clone_para_with_runs(p_heading, [("ROLE ALIGNMENT & FEATURED PROOF", True)]),
+        clone_para_with_runs(p_normal, [(role_dict["why"], False)]),
+    ]
+    for req, proof, href in role_dict["map"]:
+        link_txt = f" ({href.replace('https://', '')})" if href and href.startswith("http") else ""
+        elems.append(clone_para_with_runs(p_bullet, [
+            ("• ", False),
+            (req + ":", True),
+            (" " + proof + link_txt, False),
+        ]))
+    for cid in role_dict["featured"]:
+        c = CARDS.get(cid)
+        if not c:
+            continue
+        desc = c.get("creative_line") if (lens == "creative" and c.get("creative_line")) else c["line"]
+        href = c.get("href", "")
+        link_txt = f" ({href.replace('https://', '')})" if href and href.startswith("http") else ""
+        elems.append(clone_para_with_runs(p_bullet, [
+            ("• ", False),
+            (f"Featured — {c['title']}.", True),
+            (" " + desc + link_txt, False),
+        ]))
+
+    for el in elems:
+        anchor._p.addprevious(el)
+
+    doc.save(out_path)
+
+
+def batch_convert_docx_to_pdf(pairs):
+    """Convert [(src_docx, out_dir), ...] to PDFs with Menlo->DejaVu Sans Mono swap in one LibreOffice call."""
+    if not pairs:
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        staged = []
+        for idx, (src_docx, out_dir) in enumerate(pairs):
+            stem = os.path.splitext(os.path.basename(src_docx))[0]
+            # Use unique numbered filename in temp dir to avoid any filename collisions
+            tmp_stem = f"doc_{idx:03d}"
+            tmp_docx = os.path.join(tmp, tmp_stem + ".docx")
+            with zipfile.ZipFile(src_docx, "r") as zin, zipfile.ZipFile(tmp_docx, "w", zipfile.ZIP_DEFLATED) as zout:
+                for item in zin.infolist():
+                    data = zin.read(item.filename)
+                    if item.filename.endswith(".xml"):
+                        data = data.replace(build.PDF_SOURCE_FONT.encode(), build.PDF_FALLBACK_FONT.encode())
+                    zout.writestr(item, data)
+            staged.append((tmp_docx, tmp_stem, out_dir, stem))
+
+        subprocess.run(
+            ["libreoffice", "--headless", "--convert-to", "pdf", "--outdir", tmp] + [s[0] for s in staged],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        for _, tmp_stem, out_dir, stem in staged:
+            produced = os.path.join(tmp, tmp_stem + ".pdf")
+            if not os.path.exists(produced):
+                raise RuntimeError(f"LibreOffice produced no PDF for {stem}")
+            os.makedirs(out_dir, exist_ok=True)
+            shutil.move(produced, os.path.join(out_dir, stem + ".pdf"))
+
+
 def main():
-    updated_all = []
+    pdf_jobs = []
     for name in ENGINEER_DOCS:
         path = os.path.join(ROOT, name + ".docx")
         if not os.path.exists(path):
             continue
-        changed = update_engineer_docx(path)
-        print(f"[docx ] {name}: {'updated with Absence Ledger' if changed else 'already up to date'}")
-        updated_all.append(name)
+        changed = update_engineer_docx(path, include_primary_projects=(name in PRIMARY_ACCOUNT_DOCS))
+        print(f"[docx ] {name}: {'updated' if changed else 'up to date'}")
+        pdf_jobs.append((path, ROOT))
 
     public_docx = os.path.join(ROOT, "Alexander Sorrell Resume — Public.docx")
-    creative_name = "Alexander Sorrell Resume — Creative"
-    combined_name = "Alexander Sorrell Resume — Engineer + Creative"
+    creative_docx = os.path.join(ROOT, "Alexander Sorrell Resume — Creative.docx")
+    combined_docx = os.path.join(ROOT, "Alexander Sorrell Resume — Engineer + Creative.docx")
 
-    build_creative_docx(public_docx, os.path.join(ROOT, creative_name + ".docx"))
-    print(f"[docx ] {creative_name}: generated")
-    build_combined_docx(public_docx, os.path.join(ROOT, combined_name + ".docx"))
-    print(f"[docx ] {combined_name}: generated")
+    build_creative_docx(public_docx, creative_docx)
+    print("[docx ] Alexander Sorrell Resume — Creative: generated")
+    build_combined_docx(public_docx, combined_docx)
+    print("[docx ] Alexander Sorrell Resume — Engineer + Creative: generated")
+    pdf_jobs.append((creative_docx, ROOT))
+    pdf_jobs.append((combined_docx, ROOT))
 
-    for name in updated_all + [creative_name, combined_name]:
-        src = os.path.join(ROOT, name + ".docx")
-        build.convert_docx_to_pdf(src, ROOT)
-        print(f"[pdf  ] {name}.pdf regenerated")
+    # Generate all per-role tailored resumes
+    os.makedirs(ROLES_RESUMES_DIR, exist_ok=True)
+    base_paths = {
+        "engineer": public_docx,
+        "creative": creative_docx,
+        "combined": combined_docx,
+    }
+    for slug, role_dict in ROLES.items():
+        stem = role_doc_stem(slug)
+        out_docx = os.path.join(ROLES_RESUMES_DIR, stem + ".docx")
+        build_role_docx(slug, role_dict, base_paths, out_docx)
+        pdf_jobs.append((out_docx, ROLES_RESUMES_DIR))
+    print(f"[docx ] Generated {len(ROLES)} tailored role resumes in roles_resumes/")
+
+    batch_convert_docx_to_pdf(pdf_jobs)
+    print(f"[pdf  ] Batch-converted {len(pdf_jobs)} PDFs via LibreOffice")
 
 
 if __name__ == "__main__":

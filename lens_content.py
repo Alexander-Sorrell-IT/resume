@@ -164,3 +164,28 @@ _t("world-systems", "World & Parallel-Universe Systems", "combined",
    [["Rule-bound agent environments", "Absence Ledger on Labelbox Meridian: agents reconstruct history from surviving slot masks", ""],
     ["Interactive world modeling", "Bastion Fold: a living model of the Earth across past, present, and probable futures", ""],
     ["Shared-physics fiction universe", "Universe 01: The City — four connected stories plus crossover outline with written rules", "#stories"]])
+
+ROLE_DOC_STEMS = {
+    "ai-architect": "Alexander Sorrell Resume — AI Architect",
+    "ai-engineer": "Alexander Sorrell Resume — AI Engineer",
+    "principal-engineer": "Alexander Sorrell Resume — Principal Engineer",
+    "evals-red-team": "Alexander Sorrell Resume — AI Evaluation & Red-Team Engineer",
+    "ai-safety": "Alexander Sorrell Resume — AI Safety & Trust Engineer",
+    "founding-engineer": "Alexander Sorrell Resume — Founding Engineer",
+    "creative-director": "Alexander Sorrell Resume — Creative Director",
+    "ml-platform-evals": "Alexander Sorrell Resume — ML Platform (Evals)",
+    "agent-systems": "Alexander Sorrell Resume — Agent Systems Engineer",
+    "world-systems": "Alexander Sorrell Resume — World & Parallel-Universe Systems",
+    "runway-evals": "Alexander Sorrell Resume — Runway (ML Platform Evals)",
+    "openart": "Alexander Sorrell Resume — OpenArt (Agent Engineer)",
+    "philo-labs": "Alexander Sorrell Resume — Philo Labs (Parallel Universes)",
+}
+
+
+def role_doc_stem(slug):
+    """Canonical filename stem (no extension) for a tailored role resume."""
+    if slug in ROLE_DOC_STEMS:
+        return ROLE_DOC_STEMS[slug]
+    r = ROLES[slug]
+    safe = r["role"].replace("/", "&").replace(",", "")
+    return f"Alexander Sorrell Resume — {safe}"

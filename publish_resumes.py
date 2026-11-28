@@ -188,13 +188,20 @@ RESUME_FOLDER = os.path.normpath(os.path.join(ROOT, "..", "Alexander Sorrell Res
 
 
 def sync_resume_folder():
-    """Local folder holding all resumes (public + lens variants + private), DOCX and PDF. Never in git, never published."""
+    """Local folder holding all resumes (public + lens variants + per-role + private), DOCX and PDF. Never in git, never published."""
     os.makedirs(RESUME_FOLDER, exist_ok=True)
     for name in PUBLIC_RESUMES + EXTRA_PUBLIC_RESUMES + [PRIVATE_RESUME]:
         for ext in (".docx", ".pdf"):
             src = os.path.join(ROOT, name + ext)
             if os.path.exists(src):
                 shutil.copy2(src, os.path.join(RESUME_FOLDER, name + ext))
+    roles_src = os.path.join(ROOT, "roles_resumes")
+    if os.path.isdir(roles_src):
+        roles_dst = os.path.join(RESUME_FOLDER, "By Role")
+        os.makedirs(roles_dst, exist_ok=True)
+        for fname in os.listdir(roles_src):
+            if fname.endswith((".docx", ".pdf")):
+                shutil.copy2(os.path.join(roles_src, fname), os.path.join(roles_dst, fname))
     print(f"[sync ] {RESUME_FOLDER}")
 
 
@@ -209,9 +216,14 @@ def sync_bastion():
         if name in BASTION_ALIASES:
             shutil.copy2(os.path.join(ROOT, name + ".docx"),
                          os.path.join(BASTION_DOWNLOADS, BASTION_ALIASES[name]))
+    roles_src = os.path.join(SITE_DIR, "downloads", "roles")
+    if os.path.isdir(roles_src):
+        roles_dst = os.path.join(BASTION_DOWNLOADS, "roles")
+        shutil.rmtree(roles_dst, ignore_errors=True)
+        shutil.copytree(roles_src, roles_dst)
     shutil.copy2(os.path.join(ROOT, "assets", "starreckon-qr.png"),  # the header QR the nested page shows
                  os.path.join(BASTION, "src", "assets", "starreckon-qr.png"))
-    print("[sync ] Bastion Fold downloads and header QR")
+    print("[sync ] Bastion Fold downloads (incl. per-role PDFs/DOCXs) and header QR")
     return True
 
 

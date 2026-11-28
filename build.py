@@ -15,7 +15,7 @@ import zipfile
 import docx
 import json
 import sys
-from lens_content import LENSES, CARDS, ROLES
+from lens_content import LENSES, CARDS, ROLES, role_doc_stem
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 RESUMES_DIR = os.path.join(ROOT, "resumes")
@@ -703,9 +703,27 @@ def build_all():
     # --- Lens / role views ---
     ci = bool(os.environ.get("CI"))
     roles = {k: v for k, v in ROLES.items() if v.get("verified") or not ci}
+    roles_src_dir = os.path.join(ROOT, "roles_resumes")
+    roles_dl_dir = os.path.join(DOWNLOADS_DIR, "roles")
+    os.makedirs(roles_dl_dir, exist_ok=True)
+    for slug in roles:
+        stem = role_doc_stem(slug)
+        for ext in (".docx", ".pdf"):
+            src_f = os.path.join(roles_src_dir, stem + ext)
+            if os.path.exists(src_f):
+                shutil.copy2(src_f, os.path.join(roles_dl_dir, stem + ext))
+    lens_doc_stems = {
+        "engineer": "Alexander Sorrell Resume — Public",
+        "creative": "Alexander Sorrell Resume — Creative",
+        "combined": "Alexander Sorrell Resume — Engineer + Creative",
+    }
     lens_data = json.dumps({
-        "lenses": LENSES, "cards": CARDS,
-        "roles": {k: {f: v[f] for f in ("lens", "company", "role", "featured", "why", "map")} for k, v in roles.items()},
+        "lenses": {k: {**v, "doc_stem": lens_doc_stems[k]} for k, v in LENSES.items()},
+        "cards": CARDS,
+        "roles": {
+            k: {**{f: v[f] for f in ("lens", "company", "role", "featured", "why", "map")}, "doc_stem": role_doc_stem(k)}
+            for k, v in roles.items()
+        },
     }).replace("</", "<\\/")
     lens_pills = "".join(
         f'<button type="button" role="radio" aria-checked="{"true" if k == "engineer" else "false"}" '
