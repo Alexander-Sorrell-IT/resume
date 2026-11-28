@@ -8,41 +8,264 @@
   var q = new URLSearchParams(location.search);
   var ALIAS = { 'public': 1, 'alexander-sorrell-it': 1, 'matrixbuilderops': 1 };
 
-  var state = { lens: 'engineer', roles: [], pinnedCompanyRole: null, manualLens: false };
+  var state = { lens: 'engineer', engTab: 'public', roles: [], pinnedCompanyRole: null, manualLens: false };
+  var currentPlan = null;
   var sampleDl = document.querySelector('.download-bar a.dl-pdf');
   var dlPrefix = (sampleDl && sampleDl.getAttribute('href').indexOf('/assets/downloads/') === 0) ? '/assets/downloads/' : 'downloads/';
 
-  // Snapshot original download bar targets so clearing roles restores base files
-  document.querySelectorAll('.download-bar').forEach(function (bar) {
-    var pdf = bar.querySelector('a.dl-pdf');
-    var docx = bar.querySelector('a.dl-docx');
-    var lbl = bar.querySelector('.download-label strong');
-    if (pdf) bar.dataset.origPdf = pdf.getAttribute('href');
-    if (docx) bar.dataset.origDocx = docx.getAttribute('href');
-    if (lbl) bar.dataset.origTitle = lbl.textContent;
-  });
-
-  function updateDownloadBars(activeObjs) {
-    var single = activeObjs.length === 1 ? activeObjs[0] : null;
-    document.querySelectorAll('.download-bar').forEach(function (bar) {
+  // Snapshot original download bars & header role titles so clearing roles restores base views
+  document.querySelectorAll('.resume-sheet').forEach(function (sheet) {
+    var hr = sheet.querySelector('.header-role');
+    if (hr) sheet.dataset.origRole = hr.textContent;
+    var bar = sheet.querySelector('.download-bar');
+    if (bar) {
       var pdf = bar.querySelector('a.dl-pdf');
       var docx = bar.querySelector('a.dl-docx');
       var lbl = bar.querySelector('.download-label strong');
-      var inActiveLens = bar.closest('div[data-lens]') && bar.closest('div[data-lens]').dataset.lens === state.lens;
-      if (single && single.doc_stem && inActiveLens) {
-        var base = dlPrefix + 'roles/' + encodeURIComponent(single.doc_stem);
-        if (pdf) pdf.setAttribute('href', base + '.pdf');
-        if (docx) docx.setAttribute('href', base + '.docx');
-        if (lbl) lbl.textContent = (single.company ? single.company + ' — ' : '') + single.role + ' (Tailored)';
+      if (pdf) bar.dataset.origPdf = pdf.getAttribute('href');
+      if (docx) bar.dataset.origDocx = docx.getAttribute('href');
+      if (lbl) bar.dataset.origTitle = lbl.textContent;
+
+      [pdf, docx].forEach(function (btn, idx) {
+        if (!btn) return;
+        var kind = idx === 0 ? 'pdf' : 'docx';
+        btn.addEventListener('click', function (e) {
+          if (currentPlan && currentPlan.mode === 'dynamic' && currentPlan.sheetEl === sheet) {
+            e.preventDefault();
+            runDynamicExport(btn, kind, currentPlan);
+          }
+        });
+      });
+    }
+  });
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+  function sanitizeFilenamePart(s) {
+    return String(s || '')
+      .replace(/\//g, ' & ')
+      .replace(/[\\:*?"<>|,]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function lensRoleSuffix(lens) {
+    if (lens === 'creative') return 'World Design & Interactive Systems';
+    if (lens === 'combined') return 'Verification, Evals & World Design';
+    return 'Verification, Evaluation & Systems';
+  }
+
+  function computeHeaderRole(activeObjs, lens) {
+    if (!activeObjs.length) return null;
+    if (activeObjs.length === 1) {
+      var r = activeObjs[0];
+      if (r.company) {
+        var extra = lens !== r.lens ? (' (' + data.lenses[lens].label + ')') : '';
+        return r.role + ' — Tailored for ' + r.company + extra;
+      }
+      return r.role + ' — ' + lensRoleSuffix(lens);
+    }
+    var joined = activeObjs.map(function (r) {
+      return r.company ? (r.company + ' — ' + r.role) : r.role;
+    }).join(' + ');
+    return joined + ' — ' + lensRoleSuffix(lens);
+  }
+
+  function activeBaseInfo() {
+    if (state.lens === 'creative') {
+      return {
+        label: data.lenses.creative.label,
+        docStem: data.lenses.creative.doc_stem,
+        sheetEl: document.querySelector('[data-creative-pane="resume"]'),
+        isNonPublicTab: false
+      };
+    }
+    if (state.lens === 'combined') {
+      return {
+        label: data.lenses.combined.label,
+        docStem: data.lenses.combined.doc_stem,
+        sheetEl: document.querySelector('[data-combined-pane="resume"]'),
+        isNonPublicTab: false
+      };
+    }
+    var tabs = data.eng_tabs || {};
+    var t = tabs[state.engTab] || tabs['public'] || { label: 'All Public Repos', doc_stem: data.lenses.engineer.doc_stem };
+    var sheetEl = document.getElementById(state.engTab) || document.getElementById('public');
+    return {
+      label: t.label,
+      docStem: t.doc_stem,
+      sheetEl: sheetEl,
+      isNonPublicTab: state.engTab !== 'public'
+    };
+  }
+
+  function dedupRows(activeObjs) {
+    var seen = {}, rows = [];
+    activeObjs.forEach(function (r) {
+      r.map.forEach(function (row) {
+        var key = row[0] + '|' + row[1];
+        if (!seen[key]) { seen[key] = 1; rows.push(row); }
+      });
+    });
+    return rows;
+  }
+
+  function buildDownloadPlan(activeObjs, featuredIds) {
+    var base = activeBaseInfo();
+    var L = data.lenses[state.lens] || data.lenses.engineer;
+    var basePdfUrl = dlPrefix + encodeURIComponent(base.docStem + '.pdf');
+    var baseDocxUrl = dlPrefix + encodeURIComponent(base.docStem + '.docx');
+
+    // Case 0: No roles selected -> exact pre-built base PDF/DOCX for active lens & sub-tab
+    if (!activeObjs.length) {
+      var viewName = (state.lens === 'engineer' && base.isNonPublicTab) ? base.label : L.label;
+      return {
+        mode: 'static',
+        sheetEl: base.sheetEl,
+        pdfUrl: basePdfUrl,
+        docxUrl: baseDocxUrl,
+        barLabel: null,
+        whyPdfLabel: 'Download ' + viewName + ' PDF',
+        whyDocxLabel: 'Download DOCX',
+        pdfFilename: base.docStem + '.pdf',
+        docxFilename: base.docStem + '.docx'
+      };
+    }
+
+    // Case 1: Single role on its canonical lens & default public scope -> exact pre-built role PDF/DOCX
+    if (
+      activeObjs.length === 1 &&
+      activeObjs[0].doc_stem &&
+      state.lens === activeObjs[0].lens &&
+      !base.isNonPublicTab
+    ) {
+      var r0 = activeObjs[0];
+      var rBase = dlPrefix + 'roles/' + encodeURIComponent(r0.doc_stem);
+      return {
+        mode: 'static',
+        sheetEl: base.sheetEl,
+        pdfUrl: rBase + '.pdf',
+        docxUrl: rBase + '.docx',
+        barLabel: (r0.company ? r0.company + ' — ' : '') + r0.role + ' (Tailored)',
+        whyPdfLabel: 'Download Role PDF',
+        whyDocxLabel: 'Download Role DOCX',
+        pdfFilename: r0.doc_stem + '.pdf',
+        docxFilename: r0.doc_stem + '.docx'
+      };
+    }
+
+    // Case 2: Dynamic exact match (2+ combined roles, OR 1 role + overridden lens, OR 1 role + sub-tab)
+    var headerRole = computeHeaderRole(activeObjs, state.lens);
+    var rows = dedupRows(activeObjs);
+    var featuredList = featuredIds.map(function (id) {
+      var c = data.cards[id];
+      if (!c) return null;
+      var desc = (state.lens === 'creative' && c.creative_line) ? c.creative_line : c.line;
+      var href = c.href || '';
+      var cleanHref = href.indexOf('http') === 0 ? href.replace(/^https?:\/\//, '') : '';
+      return { title: c.title, desc: desc, cleanHref: cleanHref };
+    }).filter(Boolean);
+
+    var scopeNote = base.isNonPublicTab ? (' · Scope: ' + base.label) : '';
+    var summaryText;
+    if (activeObjs.length === 1) {
+      summaryText = activeObjs[0].why + ' (Lens: ' + L.label + scopeNote + '.)';
+    } else {
+      var roleNames = activeObjs.map(function (r) {
+        return r.company ? (r.company + ' — ' + r.role) : r.role;
+      }).join(' + ');
+      summaryText = 'Combined view across ' + roleNames + '. Lens: ' + L.label + scopeNote + '.';
+    }
+
+    // Clean human-readable filename reflecting the exact selection
+    var shortNames = activeObjs.map(function (r) {
+      return sanitizeFilenamePart(r.company ? (r.company + ' ' + r.role) : r.role);
+    });
+    var rolePart = shortNames.length <= 3
+      ? shortNames.join(' + ')
+      : (shortNames.slice(0, 2).join(' + ') + ' + ' + (shortNames.length - 2) + ' more');
+    var qualifier = base.isNonPublicTab
+      ? (' (' + sanitizeFilenamePart(base.label) + ')')
+      : (activeObjs.length === 1 && state.lens !== activeObjs[0].lens
+          ? (' (' + sanitizeFilenamePart(L.label) + ')')
+          : (' (' + sanitizeFilenamePart(L.label) + ')'));
+    var fileStem = 'Alexander Sorrell Resume — ' + rolePart + qualifier;
+
+    var barName = activeObjs.length === 1
+      ? ((activeObjs[0].company ? activeObjs[0].company + ' — ' : '') + activeObjs[0].role)
+      : activeObjs.map(function (r) { return r.company ? (r.company + ' — ' + r.role) : r.role; }).join(' + ');
+    var barQual = base.isNonPublicTab ? (' · ' + base.label) : (' · ' + L.label);
+
+    return {
+      mode: 'dynamic',
+      sheetEl: base.sheetEl,
+      baseDocxUrl: baseDocxUrl,
+      barLabel: barName + barQual + ' (Tailored)',
+      whyPdfLabel: activeObjs.length > 1 ? 'Download Combined PDF' : 'Download Role PDF',
+      whyDocxLabel: activeObjs.length > 1 ? 'Download Combined DOCX' : 'Download Role DOCX',
+      pdfFilename: fileStem + '.pdf',
+      docxFilename: fileStem + '.docx',
+      spec: {
+        hasRoles: true,
+        headerRole: headerRole,
+        summaryText: summaryText,
+        rows: rows,
+        featured: featuredList
+      }
+    };
+  }
+
+  async function runDynamicExport(btnEl, kind, plan) {
+    if (!window.ResumeExport) {
+      alert('Resume exporter failed to load.');
+      return;
+    }
+    var origHtml = btnEl.innerHTML;
+    btnEl.setAttribute('aria-busy', 'true');
+    btnEl.textContent = kind === 'pdf' ? 'Building PDF…' : 'Building DOCX…';
+    try {
+      if (kind === 'pdf') {
+        await window.ResumeExport.downloadDynamicPdf(plan.sheetEl, plan.spec, plan.pdfFilename);
       } else {
-        if (pdf && bar.dataset.origPdf) pdf.setAttribute('href', bar.dataset.origPdf);
-        if (docx && bar.dataset.origDocx) docx.setAttribute('href', bar.dataset.origDocx);
+        await window.ResumeExport.downloadDynamicDocx(plan.baseDocxUrl, plan.spec, plan.docxFilename);
+      }
+    } catch (err) {
+      console.error('Dynamic resume export failed:', err);
+      alert('Could not generate ' + kind.toUpperCase() + ': ' + (err && err.message ? err.message : err));
+    } finally {
+      btnEl.innerHTML = origHtml;
+      btnEl.removeAttribute('aria-busy');
+    }
+  }
+
+  function syncSheetsAndBars(activeObjs, plan) {
+    var dynamicHeaderRole = computeHeaderRole(activeObjs, state.lens);
+    document.querySelectorAll('.resume-sheet').forEach(function (sheet) {
+      var isTarget = sheet === plan.sheetEl;
+      var hr = sheet.querySelector('.header-role');
+      if (hr && sheet.dataset.origRole) {
+        hr.textContent = (isTarget && dynamicHeaderRole) ? dynamicHeaderRole : sheet.dataset.origRole;
+      }
+      var bar = sheet.querySelector('.download-bar');
+      if (!bar) return;
+      var pdf = bar.querySelector('a.dl-pdf');
+      var docx = bar.querySelector('a.dl-docx');
+      var lbl = bar.querySelector('.download-label strong');
+      if (isTarget && plan.mode === 'static' && activeObjs.length === 1) {
+        if (pdf) { pdf.setAttribute('href', plan.pdfUrl); pdf.setAttribute('download', plan.pdfFilename); pdf.removeAttribute('title'); }
+        if (docx) { docx.setAttribute('href', plan.docxUrl); docx.setAttribute('download', plan.docxFilename); docx.removeAttribute('title'); }
+        if (lbl && plan.barLabel) lbl.textContent = plan.barLabel;
+      } else if (isTarget && plan.mode === 'dynamic') {
+        if (pdf) { pdf.setAttribute('href', '#download-pdf'); pdf.setAttribute('download', plan.pdfFilename); pdf.setAttribute('title', 'Generate and download ' + plan.pdfFilename); }
+        if (docx) { docx.setAttribute('href', '#download-docx'); docx.setAttribute('download', plan.docxFilename); docx.setAttribute('title', 'Generate and download ' + plan.docxFilename); }
+        if (lbl && plan.barLabel) lbl.textContent = plan.barLabel;
+      } else {
+        if (pdf && bar.dataset.origPdf) { pdf.setAttribute('href', bar.dataset.origPdf); pdf.setAttribute('download', ''); pdf.removeAttribute('title'); }
+        if (docx && bar.dataset.origDocx) { docx.setAttribute('href', bar.dataset.origDocx); docx.setAttribute('download', ''); docx.removeAttribute('title'); }
         if (lbl && bar.dataset.origTitle) lbl.textContent = bar.dataset.origTitle;
       }
     });
   }
-
-  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
   function cardHtml(id, lens) {
     var c = data.cards[id]; if (!c) return '';
@@ -104,45 +327,42 @@
       a.addEventListener('click', function (e) { e.preventDefault(); openStoriesTab(true); });
     });
 
-    updateDownloadBars(activeObjs);
+    currentPlan = buildDownloadPlan(activeObjs, ids);
+    syncSheetsAndBars(activeObjs, currentPlan);
+
     var actionsHtml = '';
-    if (activeObjs.length === 1 && activeObjs[0].doc_stem) {
-      var rBase = dlPrefix + 'roles/' + encodeURIComponent(activeObjs[0].doc_stem);
+    if (currentPlan.mode === 'static') {
       actionsHtml = '<div class="why-actions no-print">' +
-        '<a class="why-print-btn" href="' + rBase + '.pdf" download>Download Role PDF</a>' +
-        '<a class="why-dl-ghost" href="' + rBase + '.docx" download>Download Role DOCX</a>' +
+        '<a class="why-print-btn" href="' + currentPlan.pdfUrl + '" download="' + esc(currentPlan.pdfFilename) + '">' + esc(currentPlan.whyPdfLabel) + '</a>' +
+        '<a class="why-dl-ghost" href="' + currentPlan.docxUrl + '" download="' + esc(currentPlan.docxFilename) + '">' + esc(currentPlan.whyDocxLabel) + '</a>' +
+        (activeObjs.length ? '<button type="button" class="why-dl-ghost" id="why-print-btn">Print</button>' : '') +
+        '</div>';
+    } else {
+      actionsHtml = '<div class="why-actions no-print">' +
+        '<button type="button" class="why-print-btn" id="why-dyn-pdf" title="Generate and download ' + esc(currentPlan.pdfFilename) + '">' + esc(currentPlan.whyPdfLabel) + '</button>' +
+        '<button type="button" class="why-dl-ghost" id="why-dyn-docx" title="Generate and download ' + esc(currentPlan.docxFilename) + '">' + esc(currentPlan.whyDocxLabel) + '</button>' +
         '<button type="button" class="why-dl-ghost" id="why-print-btn">Print</button>' +
         '</div>';
-    } else if (activeObjs.length > 1) {
-      var lBase = dlPrefix + encodeURIComponent(L.doc_stem || 'Alexander Sorrell Resume — Engineer + Creative');
-      actionsHtml = '<div class="why-actions no-print">' +
-        '<button type="button" class="why-print-btn" id="why-print-btn">Print / Save Combined PDF</button>' +
-        '<a class="why-dl-ghost" href="' + lBase + '.pdf" download>Download Full ' + esc(L.label) + ' PDF</a>' +
-        '<a class="why-dl-ghost" href="' + lBase + '.docx" download>Download DOCX</a>' +
-        '</div>';
     }
+
     var h = '<div class="why-header"><h2>' + (activeObjs.length ? 'Tailored Role Alignment' : 'Why this view') + '</h2>' + actionsHtml + '</div>';
+    var baseInfo = activeBaseInfo();
+    var scopeTail = baseInfo.isNonPublicTab ? (' (' + esc(baseInfo.label) + ')') : '';
     if (activeObjs.length === 1) {
       var r = activeObjs[0];
       h += '<p>' + esc(r.why) + '</p>';
       h += '<p class="why-role">' + (r.company ? 'Tailored for <strong>' + esc(r.company) + '</strong> — ' : 'Role focus: <strong>') + esc(r.role) + (r.company ? '' : '</strong>') +
-           '. Lens: ' + esc(L.label) + '. Cards: ' + ids.map(function (i) { return esc(data.cards[i].title); }).join(' → ') + '.</p>';
+           '. Lens: ' + esc(L.label) + scopeTail + '. Cards: ' + ids.map(function (i) { return esc(data.cards[i].title); }).join(' → ') + '.</p>';
     } else if (activeObjs.length > 1) {
       h += '<p>Combined view across <strong>' + activeObjs.map(function (r) { return esc(r.role); }).join(' + ') + '</strong>.</p>';
-      h += '<p class="why-role">Lens: ' + esc(L.label) + '. Cards ranked by overlap across selected roles: ' + ids.map(function (i) { return esc(data.cards[i].title); }).join(' → ') + '.</p>';
+      h += '<p class="why-role">Lens: ' + esc(L.label) + scopeTail + '. Cards ranked by overlap across selected roles: ' + ids.map(function (i) { return esc(data.cards[i].title); }).join(' → ') + '.</p>';
     } else {
       h += '<p>' + esc(L.why) + '</p>';
       h += '<p class="why-role">Cards are ordered: ' + ids.map(function (i) { return esc(data.cards[i].title); }).join(' → ') + '.</p>';
     }
 
     if (activeObjs.length) {
-      var seen = {}, rows = [];
-      activeObjs.forEach(function (r) {
-        r.map.forEach(function (row) {
-          var key = row[0] + '|' + row[1];
-          if (!seen[key]) { seen[key] = 1; rows.push(row); }
-        });
-      });
+      var rows = dedupRows(activeObjs);
       h += '<table class="why-table"><thead><tr><th>What the role asks for</th><th>Proof</th></tr></thead><tbody>' +
            rows.map(function (r) {
              var p = r[2] === '#stories'
@@ -152,6 +372,11 @@
            }).join('') + '</tbody></table>';
     }
     why.innerHTML = h;
+
+    var dynPdfBtn = document.getElementById('why-dyn-pdf');
+    if (dynPdfBtn) dynPdfBtn.addEventListener('click', function () { runDynamicExport(dynPdfBtn, 'pdf', currentPlan); });
+    var dynDocxBtn = document.getElementById('why-dyn-docx');
+    if (dynDocxBtn) dynDocxBtn.addEventListener('click', function () { runDynamicExport(dynDocxBtn, 'docx', currentPlan); });
     var pBtn = document.getElementById('why-print-btn');
     if (pBtn) pBtn.addEventListener('click', function () { window.print(); });
     why.querySelectorAll('[data-open-stories]').forEach(function (a) {
@@ -246,6 +471,13 @@
     });
   }
 
+  window.addEventListener('resume:engtab', function (e) {
+    if (e && e.detail && ALIAS[e.detail]) {
+      state.engTab = e.detail;
+      render(false);
+    }
+  });
+
   function wireSubTabs(tabAttr, paneAttr) {
     document.querySelectorAll('[' + tabAttr + ']').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -261,6 +493,10 @@
   }
   wireSubTabs('data-creative-tab', 'data-creative-pane');
   wireSubTabs('data-combined-tab', 'data-combined-pane');
+
+  // Detect active Engineer sub-tab initialized from hash (by inline tab script)
+  var activeEngSheet = document.querySelector('div[data-lens="engineer"] .resume-sheet.active');
+  if (activeEngSheet && ALIAS[activeEngSheet.id]) state.engTab = activeEngSheet.id;
 
   var start = document.body.dataset.initialView || 'engineer';
   if (q.get('for') && data.roles[q.get('for')]) {
@@ -294,6 +530,7 @@
     var l = q.get('lens');
     if (ALIAS[l]) {
       if (document.getElementById(l)) { try { selectTab(l); } catch (e) {} }
+      state.engTab = l;
       state.lens = 'engineer';
     } else if (data.lenses[l]) {
       state.lens = l;

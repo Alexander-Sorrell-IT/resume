@@ -106,16 +106,103 @@ def clone_para_with_runs(template_p, runs_spec):
     return new_el
 
 
-def set_cell_text_preserve(cell, new_text):
+def set_cell_text_preserve(cell, new_text, bold_override=None):
     if not cell.paragraphs:
         cell.text = new_text
         return
     p0 = cell.paragraphs[0]
-    bold = bool(p0.runs and p0.runs[0].bold)
+    bold = (bool(p0.runs and p0.runs[0].bold) if bold_override is None else bold_override)
     for extra in list(cell.paragraphs)[1:]:
         extra._p.getparent().remove(extra._p)
     replaced = clone_para_with_runs(p0, [(new_text, bold)])
     p0._p.getparent().replace(p0._p, replaced)
+
+
+def set_tc_text_and_style(tc_el, new_text, bold, shade_fill=None, bottom_border=None):
+    """Update a raw <w:tc> element's text, bold weight, optional fill shading, and bottom border."""
+    ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    tcPr = tc_el.find(f"{ns}tcPr")
+    if tcPr is not None:
+        if shade_fill:
+            old_shd = tcPr.find(f"{ns}shd")
+            if old_shd is not None:
+                tcPr.remove(old_shd)
+            shd = OxmlElement("w:shd")
+            shd.set(f"{ns}val", "clear")
+            shd.set(f"{ns}color", "auto")
+            shd.set(f"{ns}fill", shade_fill)
+            tcPr.append(shd)
+        if bottom_border:
+            sz, color = bottom_border
+            tcBorders = tcPr.find(f"{ns}tcBorders")
+            if tcBorders is None:
+                tcBorders = OxmlElement("w:tcBorders")
+                tcPr.append(tcBorders)
+            old_b = tcBorders.find(f"{ns}bottom")
+            if old_b is not None:
+                tcBorders.remove(old_b)
+            b = OxmlElement("w:bottom")
+            b.set(f"{ns}val", "single")
+            b.set(f"{ns}sz", sz)
+            b.set(f"{ns}color", color)
+            tcBorders.append(b)
+    ps = tc_el.findall(f"{ns}p")
+    if not ps:
+        return
+    p0_el = ps[0]
+    for extra in ps[1:]:
+        tc_el.remove(extra)
+    # Build replacement paragraph keeping p0_el's pPr & rPr
+    new_p = copy.deepcopy(p0_el)
+    template_rPr = None
+    for child in list(new_p):
+        if child.tag == f"{ns}r":
+            rPr = child.find(f"{ns}rPr")
+            if rPr is not None and template_rPr is None:
+                template_rPr = copy.deepcopy(rPr)
+            new_p.remove(child)
+    r = OxmlElement("w:r")
+    rPr = copy.deepcopy(template_rPr) if template_rPr is not None else OxmlElement("w:rPr")
+    for tag in ("b", "bCs"):
+        ex = rPr.find(f"{ns}{tag}")
+        if ex is not None:
+            rPr.remove(ex)
+    if bold:
+        rPr.append(OxmlElement("w:b"))
+    r.append(rPr)
+    t = OxmlElement("w:t")
+    t.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
+    t.text = new_text
+    r.append(t)
+    new_p.append(r)
+    tc_el.replace(p0_el, new_p)
+
+
+def build_alignment_table_el(skills_tbl_el, rows):
+    """Clone the 2-column Skills table XML into a crisp 'What the role asks for | Proof' table."""
+    ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    tbl = copy.deepcopy(skills_tbl_el)
+    existing_trs = tbl.findall(f"{ns}tr")
+    row_tpl = copy.deepcopy(existing_trs[0])
+    for tr in existing_trs:
+        tbl.remove(tr)
+
+    # Header row
+    hdr_tr = copy.deepcopy(row_tpl)
+    hdr_tcs = hdr_tr.findall(f"{ns}tc")
+    set_tc_text_and_style(hdr_tcs[0], "What the role asks for", True, shade_fill="F2F4F7", bottom_border=("6", "999999"))
+    set_tc_text_and_style(hdr_tcs[1], "Proof", True, shade_fill="F2F4F7", bottom_border=("6", "999999"))
+    tbl.append(hdr_tr)
+
+    # Data rows
+    for req, proof, href in rows:
+        tr = copy.deepcopy(row_tpl)
+        tcs = tr.findall(f"{ns}tc")
+        link_txt = f" ({href.replace('https://', '')})" if href and href.startswith("http") else ""
+        set_tc_text_and_style(tcs[0], req, True)
+        set_tc_text_and_style(tcs[1], proof + link_txt, False)
+        tbl.append(tr)
+    return tbl
 
 
 def update_header_role(doc, new_role):
@@ -375,6 +462,23 @@ def build_combined_docx(engineer_public_path, out_path):
                 p._p.getparent().replace(p._p, replaced)
             break
 
+    # Ensure Creative World Design & Written Work row is in the Skills table (1:1 with website)
+    if len(doc.tables) > 1:
+        skills_tbl = doc.tables[1]
+        has_world_row = any("World Design" in r.cells[0].text for r in skills_tbl.rows)
+        if not has_world_row:
+            ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+            new_tr = copy.deepcopy(skills_tbl.rows[-1]._tr)
+            tcs = new_tr.findall(f"{ns}tc")
+            set_tc_text_and_style(tcs[0], "World Design & Written Work", True)
+            set_tc_text_and_style(
+                tcs[1],
+                "Rule-bound agent environments (Absence Ledger on Labelbox Meridian), interactive world "
+                "modeling (Bastion Fold), shared-physics fiction (Universe 01: The City), dramatic speeches",
+                False,
+            )
+            skills_tbl._tbl.append(new_tr)
+
     p_heading = doc.paragraphs[0]
     p_bullet = doc.paragraphs[3]
     anchor = next((p for p in doc.paragraphs if p.text.strip().startswith("BY THE NUMBERS")), None)
@@ -390,14 +494,16 @@ def build_combined_docx(engineer_public_path, out_path):
             clone_para_with_runs(p_bullet, [
                 ("• ", False),
                 ("Universe 01 — The City (4 connected stories).", True),
-                (" Shared fiction universe with written physics across The Gift of Death, Ink, Another Path "
-                 "to the City, and You've Heard of the City, plus a crossover outline — readable on the site.", False),
+                (" Shared fiction universe with written physics across 01 The Gift of Death (2,446 words) · "
+                 "02 Ink (3,631 words) · 03 Another Path to the City (925 words) · 04 You've Heard of the City "
+                 "(2,989 words), plus a crossover outline — readable directly in the Stories & Speeches tab on the site.", False),
             ]),
             clone_para_with_runs(p_bullet, [
                 ("• ", False),
                 ("Selected dramatic speeches.", True),
-                (" Fish Speech, We Were Wrong (The Permafrost), The 2004 Tsunami (God's Eraser), and "
-                 "The Lost Colony — readable directly in the Stories & Speeches tab on the site.", False),
+                (" Fish Speech (1,225 words) · We Were Wrong — The Permafrost (651 words) · "
+                 "The 2004 Tsunami — God's Eraser (408 words) · The Lost Colony (4,621 words) — "
+                 "readable directly in the Stories & Speeches tab on the site.", False),
             ]),
         ]
         for el in elements:
@@ -406,10 +512,19 @@ def build_combined_docx(engineer_public_path, out_path):
     doc.save(out_path)
 
 
+def lens_role_suffix(lens):
+    if lens == "creative":
+        return "World Design & Interactive Systems"
+    if lens == "combined":
+        return "Verification, Evals & World Design"
+    return "Verification, Evaluation & Systems"
+
+
 def build_role_docx(slug, role_dict, base_paths, out_path):
     """Generate a tailored traditional-format .docx for a specific role, placing
-    ROLE ALIGNMENT & FEATURED PROOF right after PROFESSIONAL SUMMARY on top of the
-    complete matching lens resume (Engineer, Creative, or Engineer + Creative)."""
+    ROLE ALIGNMENT & FEATURED PROOF (with the exact 2-column requirement/proof table
+    and 3 featured cards shown on the site) right after PROFESSIONAL SUMMARY on top of
+    the complete matching lens resume (Engineer, Creative, or Engineer + Creative)."""
     lens = role_dict["lens"]
     base_path = base_paths[lens]
     doc = docx.Document(base_path)
@@ -417,27 +532,22 @@ def build_role_docx(slug, role_dict, base_paths, out_path):
     if role_dict.get("company"):
         hdr_role = f"{role_dict['role']} — Tailored for {role_dict['company']}"
     else:
-        hdr_role = f"{role_dict['role']} — Verification, Evaluation & Systems" if lens != "creative" else f"{role_dict['role']} — World Design & Interactive Systems"
+        hdr_role = f"{role_dict['role']} — {lens_role_suffix(lens)}"
     update_header_role(doc, hdr_role)
     update_qr_caption(doc)
 
     p_heading = doc.paragraphs[0]
     p_normal = doc.paragraphs[1]
     p_bullet = doc.paragraphs[3]
+    skills_tbl_el = doc.tables[1]._tbl
 
     # Insert ROLE ALIGNMENT right before the 2nd major heading (PROOF OF WORK / SELECTED WORLDS)
     anchor = doc.paragraphs[2]
     elems = [
         clone_para_with_runs(p_heading, [("ROLE ALIGNMENT & FEATURED PROOF", True)]),
         clone_para_with_runs(p_normal, [(role_dict["why"], False)]),
+        build_alignment_table_el(skills_tbl_el, role_dict["map"]),
     ]
-    for req, proof, href in role_dict["map"]:
-        link_txt = f" ({href.replace('https://', '')})" if href and href.startswith("http") else ""
-        elems.append(clone_para_with_runs(p_bullet, [
-            ("• ", False),
-            (req + ":", True),
-            (" " + proof + link_txt, False),
-        ]))
     for cid in role_dict["featured"]:
         c = CARDS.get(cid)
         if not c:

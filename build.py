@@ -717,8 +717,16 @@ def build_all():
         "creative": "Alexander Sorrell Resume — Creative",
         "combined": "Alexander Sorrell Resume — Engineer + Creative",
     }
+    eng_tabs_meta = {
+        cfg["id"]: {
+            "label": cfg["title"],
+            "doc_stem": os.path.splitext(cfg["docx_name"])[0],
+        }
+        for cfg in RESUME_CONFIGS
+    }
     lens_data = json.dumps({
         "lenses": {k: {**v, "doc_stem": lens_doc_stems[k]} for k, v in LENSES.items()},
+        "eng_tabs": eng_tabs_meta,
         "cards": CARDS,
         "roles": {
             k: {**{f: v[f] for f in ("lens", "company", "role", "featured", "why", "map")}, "doc_stem": role_doc_stem(k)}
@@ -754,6 +762,7 @@ def build_all():
     if ci and "[TODO" in CREATIVE_HTML + COMBINED_HTML + json.dumps(CARDS):
         sys.exit("creative lens / cards still have TODO placeholders")
     LENS_JS = (f'<script id="lens-data" type="application/json">{lens_data}</script>'
+               f'<script>{open(os.path.join(ROOT, "resume_export.js"), encoding="utf-8").read()}</script>'
                f'<script>{open(os.path.join(ROOT, "lens.js"), encoding="utf-8").read()}</script>')
 
     index_html = f"""<!DOCTYPE html>
@@ -854,6 +863,9 @@ def build_all():
                     history.replaceState(null, '', u);
                 }} catch (e) {{}}
             }}
+            try {{
+                window.dispatchEvent(new CustomEvent('resume:engtab', {{ detail: tabId }}));
+            }} catch (e) {{}}
         }}
 
         tabBtns.forEach(btn => {{

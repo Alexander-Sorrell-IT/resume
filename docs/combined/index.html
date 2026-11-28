@@ -2445,6 +2445,12 @@
                         <td class='skills-val'>NVIDIA DGX/HGX A100/H100 bring-up, diagnostics &amp; firmware (retimer, NVSwitch, FPGA registers), Linux, macOS sandbox confinement, smart-contract &amp; web vulnerability analysis, DFIR</td>
                     </tr>
                     
+
+                    <tr>
+                        <td class='skills-cat'>World Design &amp; Written Work</td>
+                        <td class='skills-val'>Rule-bound agent environments (Absence Ledger on Labelbox Meridian), interactive world modeling (Bastion Fold), shared-physics fiction (Universe 01: The City), dramatic speeches</td>
+                    </tr>
+                    
 </tbody></table></div>
 <h3 class='resume-heading'>PROFESSIONAL EXPERIENCE</h3>
 <h4 class='exp-role-title'>Founder &amp; Principal AI Systems Architect — SignalCore Inc (DE) &amp; Bastion Fold LLC (NM) · Remote · 2025 – Present</h4>
@@ -2457,8 +2463,8 @@
 <p class='resume-p'>Reviewed and validated property-insurance claims data; structured evaluation workflows and deterministic policy checks.</p>
 <h3 class='resume-heading'>CREATIVE WORLDS &amp; WRITTEN WORK</h3>
 <div class='resume-bullet'><span class='bullet-dot'>•</span><div class='bullet-content'><strong>Bastion Fold.</strong> A living model of the whole Earth, explored across past, present, and probable futures (interactive product and world design; status: pre-launch, waitlist open).</div></div>
-<div class='resume-bullet'><span class='bullet-dot'>•</span><div class='bullet-content'><strong>Universe 01 — The City (4 connected stories).</strong> Shared fiction universe with written physics across The Gift of Death, Ink, Another Path to the City, and You&#x27;ve Heard of the City, plus a crossover outline — readable on the site.</div></div>
-<div class='resume-bullet'><span class='bullet-dot'>•</span><div class='bullet-content'><strong>Selected dramatic speeches.</strong> Fish Speech, We Were Wrong (The Permafrost), The 2004 Tsunami (God&#x27;s Eraser), and The Lost Colony — readable directly in the Stories &amp; Speeches tab on the site.</div></div>
+<div class='resume-bullet'><span class='bullet-dot'>•</span><div class='bullet-content'><strong>Universe 01 — The City (4 connected stories).</strong> Shared fiction universe with written physics across 01 The Gift of Death (2,446 words) · 02 Ink (3,631 words) · 03 Another Path to the City (925 words) · 04 You&#x27;ve Heard of the City (2,989 words), plus a crossover outline — readable directly in the Stories &amp; Speeches tab on the site.</div></div>
+<div class='resume-bullet'><span class='bullet-dot'>•</span><div class='bullet-content'><strong>Selected dramatic speeches.</strong> Fish Speech (1,225 words) · We Were Wrong — The Permafrost (651 words) · The 2004 Tsunami — God&#x27;s Eraser (408 words) · The Lost Colony (4,621 words) — readable directly in the Stories &amp; Speeches tab on the site.</div></div>
 <h3 class='resume-heading'>BY THE NUMBERS (MEASURED ACROSS EVERY PUBLIC REPOSITORY)</h3>
 <div class='resume-bullet'><span class='bullet-dot'>•</span><div class='bullet-content'>38 public repositories of my own across both GitHub accounts: 170,650 lines, 3,342 named tests, 1,010 commits on 96 active days, 2026-05-20 → 2026-10-31.</div></div>
 <div class='resume-bullet'><span class='bullet-dot'>•</span><div class='bullet-content'><strong>By language:</strong> Python 88,245, JavaScript 57,250, TypeScript 13,036, Shell 4,285, HTML 3,280, Solidity 3,167, Rust 866, CSS 370 lines.</div></div>
@@ -3784,6 +3790,9 @@
                     history.replaceState(null, '', u);
                 } catch (e) {}
             }
+            try {
+                window.dispatchEvent(new CustomEvent('resume:engtab', { detail: tabId }));
+            } catch (e) {}
         }
 
         tabBtns.forEach(btn => {
@@ -3797,7 +3806,1145 @@
             selectTab(initialHash);
         }
     </script>
-    <script id="lens-data" type="application/json">{"lenses": {"engineer": {"label": "Engineer", "blurb": "verification, evals, agent infrastructure", "featured": ["absence-ledger", "hexbreaker", "two-counters"], "why": "Default view. Leads with Absence Ledger and the work where a deterministic check owns the verdict.", "doc_stem": "Alexander Sorrell Resume \u2014 Public"}, "creative": {"label": "Creative", "blurb": "world design, experiences, stories & speeches", "featured": ["story-universe", "bastion-fold", "absence-ledger"], "why": "Leads with original world design and shared-physics fiction, backed by rule-bound agent environments.", "doc_stem": "Alexander Sorrell Resume \u2014 Creative"}, "combined": {"label": "Engineer + Creative", "blurb": "both lenses in one r\u00e9sum\u00e9 \u2014 evals, systems & worlds", "featured": ["absence-ledger", "hexbreaker", "story-universe"], "why": "Combined view: pairs deterministic verification and evaluation infrastructure with world design and original fiction.", "doc_stem": "Alexander Sorrell Resume \u2014 Engineer + Creative"}}, "cards": {"hexbreaker": {"title": "hexbreaker", "line": "Generates the exam, then sits it. Forge synthesizes deterministic DFIR cases (seed \u2192 manifest + separate answer key) while Court runs a five-role adversarial agent with a pure-Python judge and a live prompt-injection provocateur. F1 = 1.0 across five signed runs on NIST CFReDS; under live injection trying to poison the judge, F1 halved while planted false positives stayed at zero and every degraded run abstained \u2014 failing silent, not wrong. 10,278 lines of Python, 175 tests passing (SANS Find Evil! 2026).", "href": "https://github.com/Alexander-Sorrell-IT/hexbreaker"}, "two-counters": {"title": "Two independent token counters", "line": "My token counter (starforge) and an independently written one by a different author \u2014 different language, no shared code \u2014 read the same 20,217 transcripts from 5 computers in read-only containers. They agree exactly on sessions, active days, hours, input, and cache tokens, and differ by 0.07% on output. The designed failure mode is INCONCLUSIVE, never PASS.", "href": "https://github.com/Alexander-Sorrell-IT/starreckon-core"}, "hgx-cleanroom": {"title": "HGX clean-room reconstruction", "line": "Clean-room reconstruction of an NVIDIA HGX factory tool's output to an identical md5 against the closed-source Windows original, non-circular by control. Replaying 10 real H100 boards matched the factory's disposition 10/10 and caught two boards shipped as BBX Pass while carrying 8 row-remaps."}, "verdict-bench": {"title": "verdict-bench", "line": "Harness-vs-harness benchmark: same model, same tasks, same budget, graded in code with zero LLM judge. On World 1 (Halvorsen Freight, 125 synthetic company files, 25 tasks, 87 binary criteria), OmniCLI + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock and 68% Google Harness\u00b2 stock (+32% paired, 95% CI +16% to +52%; gates frozen on a separate dev world).", "href": "https://github.com/Alexander-Sorrell-IT/verdict-bench"}, "absence-ledger": {"title": "Absence Ledger", "line": "Author of absence-ledger, an RL environment task live on Labelbox Meridian. Agents decide whether a claimed ledger entry is genuine or forged using only the slots that survived a lossy write. I tested it through Claude 5.1; the platform then logged 86 rollouts in total (Aug to Oct 2026), the later ones across newer Claude, Gemini, Grok, Kimi and GLM models, started by others after I had finished. Scored by a calibrated scorer over private held-out data.", "creative_line": "An agent-eval world with rules that agents must reason inside: they separate genuine historical entries from forged ones using only the slot masks that survive a lossy write, scored by the environment itself. Tested through Claude 5.1; 86 rollouts logged (Aug\u2013Oct 2026) across newer Claude, Gemini, Grok, Kimi, and GLM models started by others after my final commit."}, "bastion-fold": {"title": "Bastion Fold", "line": "A living model of the whole Earth explored across past, present, and probable futures \u2014 designed as an interactive world and product experience where every layer follows one principle: the machine proposes, verifiable computation proves. Status: pre-launch, waitlist open."}, "story-universe": {"title": "Universe 01: The City", "line": "A shared fiction universe with written rules: Ink, The Gift of Death, You've Heard of the City and Another Path to the City each work a different part of one world (afterlife, curses, a book that traps its reader, a living city), with a crossover outline that ties them together.", "href": "#stories"}, "proof-of-work": {"title": "ai-architect-proof-of-work", "line": "Reproducible AI-security and evaluation demos where every verdict is proven by execution: no LLM in any verdict path, no network at runtime. 418 tests.", "href": "https://github.com/Alexander-Sorrell-IT/ai-architect-proof-of-work"}, "kernel-boundary": {"title": "starreckon: kernel-enforced boundary", "line": "Local-only audit engine for AI-coding sessions where the no-egress guarantee is certified by the OS kernel (EPERM from a socket probe under sandbox-exec / unshare -rn) rather than an application boolean. 1,206 of 1,207 tests passing, zero dependencies, 3,354 npm downloads \u2014 reproducible with npx starreckon prove.", "href": "https://github.com/Alexander-Sorrell-IT/starreckon"}, "payout-gate": {"title": "Refund agent that cannot be jailbroken", "line": "The payout function cannot receive an AI verdict: policy is re-derived deterministically server-side. 8 of 8 scripted adversarial attacks held, zero violations.", "href": "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"}, "measured-velocity": {"title": "Measured output", "line": "38 public repos since May 2026: 170,650 lines, 3,342 named tests, 1,010 commits on 96 active days, counted by my own auditor with vendored and others' code excluded."}, "agent-tooling": {"title": "Agent tooling", "line": "CLI-Fleet (parallel enforced agent teams), models4me (every reachable model in one CLI), and MCP servers that give agents structured awareness of sites and files.", "href": "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"}, "transcript-truth": {"title": "transcript-truth", "line": "Seven ASR witnesses vote across 14 languages, deduplicated by model family so a shared-lineage error cannot win; model-proposed flags carry zero weight. 20,796 lines of Python, 548 of 549 tests passing.", "href": "https://github.com/Alexander-Sorrell-IT/transcript-truth"}, "doomcaller": {"title": "doomcaller", "line": "An adversarial patient that phones a healthcare voice agent and holds a real conversation; a role guard keeps the LLM caller in character while the grade is deterministic. Caught 8 findings in 10 calls with 0 false positives.", "href": "https://github.com/Alexander-Sorrell-IT/doomcaller"}, "starreckon-card": {"title": "starreckon audit card", "line": "109.4B tokens of agent usage across 14,264 sessions and 1,290 hours, tracked locally by a zero-dependency audit instrument I built (3,354 npm downloads; 1,206 of 1,207 tests passing).", "href": "https://github.com/Alexander-Sorrell-IT/starreckon"}}, "roles": {"runway-evals": {"lens": "engineer", "company": "Runway", "role": "MTS, ML Platform (Evals)", "featured": ["absence-ledger", "verdict-bench", "hexbreaker"], "why": "Eval-first order: the work that grades models and agent harnesses in code comes before everything else.", "map": [["Build the eval platform", "Absence Ledger on Labelbox Meridian (86 rollouts), verdict-bench harness, and hexbreaker", "https://github.com/Alexander-Sorrell-IT/verdict-bench"], ["Reproducible grading in code", "verdict-bench: 25/25 (87/87 criteria) with OmniCLI + deterministic gates vs. 68% stock Harness\u00b2", "https://github.com/Alexander-Sorrell-IT/verdict-bench"], ["Calibrated failure under attack", "hexbreaker: F1 = 1.0 on NIST CFReDS; 0 planted false positives under live prompt injection", "https://github.com/Alexander-Sorrell-IT/hexbreaker"]], "doc_stem": "Alexander Sorrell Resume \u2014 Runway (ML Platform Evals)"}, "openart": {"lens": "engineer", "company": "OpenArt", "role": "Senior/Staff Software Engineer, Agent", "featured": ["verdict-bench", "agent-tooling", "absence-ledger"], "why": "Leads with the agent and tool layer, deterministic gates, and how agents are evaluated.", "map": [["Own the agent and tool layer", "OmniCLI + deterministic gates: 100% (25/25, 87/87 criteria) on verdict-bench World 1", "https://github.com/Alexander-Sorrell-IT/verdict-bench"], ["Agent orchestration & tooling", "CLI-Fleet, models4me, and MCP servers giving agents structured awareness of sites and files", "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"], ["Evaluate agents in rule-bound tasks", "Absence Ledger on Labelbox Meridian: 86 rollouts across Claude, Gemini, Grok, Kimi, and GLM", ""]], "doc_stem": "Alexander Sorrell Resume \u2014 OpenArt (Agent Engineer)"}, "philo-labs": {"lens": "combined", "company": "Philo Labs", "role": "Founding MTS, Parallel Universes", "featured": ["absence-ledger", "bastion-fold", "story-universe"], "why": "Leads with rule-bound worlds that agents and people reason inside, backed by full engineering proof underneath.", "map": [["Worlds with rules agents reason inside", "Absence Ledger on Labelbox Meridian: environment-scored RL task where surviving masks carry the proof", ""], ["Model a whole world", "Bastion Fold: a living model of the Earth across past, present, and probable futures", ""], ["Coherent universe with shared physics", "Universe 01: The City \u2014 four connected stories plus crossover outline sharing written rules", "#stories"]], "doc_stem": "Alexander Sorrell Resume \u2014 Philo Labs (Parallel Universes)"}, "ai-architect": {"lens": "engineer", "company": "", "role": "AI Architect", "featured": ["proof-of-work", "kernel-boundary", "payout-gate"], "why": "Leads with designs where the component that decides is physically separate from the component that acts.", "map": [["Design AI systems with enforceable guarantees", "starreckon: the OS kernel, not application code, certifies the boundary", "https://github.com/Alexander-Sorrell-IT/starreckon"], ["Keep model output away from consequential actions", "acme-refund-agent: payout function cannot receive an AI verdict; 8/8 attacks held", "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"], ["Show the architecture working", "ai-architect-proof-of-work: reproducible demos, 418 tests", "https://github.com/Alexander-Sorrell-IT/ai-architect-proof-of-work"]], "doc_stem": "Alexander Sorrell Resume \u2014 AI Architect"}, "ai-engineer": {"lens": "engineer", "company": "", "role": "AI Engineer", "featured": ["agent-tooling", "payout-gate", "transcript-truth"], "why": "Leads with agents and tooling that run, with tests behind them.", "map": [["Build agent and tool layers", "CLI-Fleet, models4me and MCP servers for sites and files", "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"], ["Ship LLM features with guardrails", "acme-refund-agent: deterministic policy verdict plus adversarial tests", "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"], ["Multi-model pipelines", "transcript-truth: seven ASR witnesses, 14 languages", "https://github.com/Alexander-Sorrell-IT/transcript-truth"]], "doc_stem": "Alexander Sorrell Resume \u2014 AI Engineer"}, "principal-engineer": {"lens": "engineer", "company": "", "role": "Principal Engineer", "featured": ["measured-velocity", "two-counters", "hgx-cleanroom"], "why": "Leads with scope, rigor and output that can be re-counted by someone else.", "map": [["Set technical direction across systems", "Every system separates the component that proposes from the one that decides (28 repos written up)", ""], ["Raise the bar on correctness", "Two independently written token counters reconcile on 20,217 transcripts", "https://github.com/Alexander-Sorrell-IT/starreckon-core"], ["Deliver at scale", "38 public repos, 170,650 lines, 3,342 named tests since May 2026", ""]], "doc_stem": "Alexander Sorrell Resume \u2014 Principal Engineer"}, "evals-red-team": {"lens": "engineer", "company": "", "role": "AI Evaluation & Red-Team Engineer", "featured": ["absence-ledger", "hexbreaker", "doomcaller"], "why": "Eval-first order: the work that grades models and attacks them comes before everything else.", "map": [["Author evals and benchmarks", "Absence Ledger on Labelbox Meridian", ""], ["Red-team systems", "hexbreaker: adversarial DFIR triage and benchmark; F1 halved under live injection, planted false positives stayed zero", "https://github.com/Alexander-Sorrell-IT/hexbreaker"], ["Test agents adversarially", "doomcaller: adversarial patient that grades a healthcare voice agent deterministically", "https://github.com/Alexander-Sorrell-IT/doomcaller"]], "doc_stem": "Alexander Sorrell Resume \u2014 AI Evaluation & Red-Team Engineer"}, "ai-safety": {"lens": "engineer", "company": "", "role": "AI Safety / Trust Engineer", "featured": ["payout-gate", "kernel-boundary", "hexbreaker"], "why": "Leads with guardrails and verdicts that hold under attack.", "map": [["Guardrails that survive jailbreaks", "acme-refund-agent: 8 of 8 scripted attacks held", "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"], ["Verifiable claims", "starreckon: kernel-enforced no-egress, reproducible with one command", "https://github.com/Alexander-Sorrell-IT/starreckon"], ["Calibrated abstention", "hexbreaker: system keeps false positives at zero when the judge is attacked", "https://github.com/Alexander-Sorrell-IT/hexbreaker"]], "doc_stem": "Alexander Sorrell Resume \u2014 AI Safety & Trust Engineer"}, "founding-engineer": {"lens": "engineer", "company": "", "role": "Founding Engineer / Technical Founder", "featured": ["measured-velocity", "agent-tooling", "proof-of-work"], "why": "Leads with range and shipped output from one person: products, tooling and evaluation.", "map": [["Ship end to end", "38 public repos in about five months, with tests", ""], ["Build the tools the team needs", "CLI-Fleet, models4me, package telemetry behind every download number", "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"], ["Run a company", "Founder, SignalCore Inc (DE) and Bastion Fold LLC (NM), 2025 to present", ""]], "doc_stem": "Alexander Sorrell Resume \u2014 Founding Engineer"}, "creative-director": {"lens": "creative", "company": "", "role": "Creative Director (AI / interactive)", "featured": ["story-universe", "absence-ledger", "bastion-fold"], "why": "Leads with worlds designed as systems, then the experiences built from them.", "map": [["Build a coherent world", "Universe 01: The City: four stories, one set of written rules", "#stories"], ["Design rules agents and people reason inside", "Absence Ledger: an RL environment task live on Labelbox Meridian", ""], ["Direct the whole experience", "I design the whole system first, then build every piece to fit it", ""]], "doc_stem": "Alexander Sorrell Resume \u2014 Creative Director"}, "ml-platform-evals": {"lens": "engineer", "company": "", "role": "ML Platform (Evals)", "featured": ["verdict-bench", "absence-ledger", "hexbreaker"], "why": "Eval-platform order: harness-vs-harness code grading, RL environments, and adversarial benchmarks first.", "map": [["Own the eval platform", "verdict-bench: 100% (25/25, 87/87 criteria) with OmniCLI + deterministic gates vs. 68% stock Harness\u00b2", "https://github.com/Alexander-Sorrell-IT/verdict-bench"], ["Frontier RL environments", "Absence Ledger on Labelbox Meridian: 86 rollouts across Claude, Gemini, Grok, Kimi, and GLM", ""], ["Adversarial benchmark design", "hexbreaker: Forge synthesizes cases + separate keys; 0 planted false positives under live injection", "https://github.com/Alexander-Sorrell-IT/hexbreaker"]], "doc_stem": "Alexander Sorrell Resume \u2014 ML Platform (Evals)"}, "agent-systems": {"lens": "engineer", "company": "", "role": "Agent Systems Engineer", "featured": ["verdict-bench", "agent-tooling", "payout-gate"], "why": "Leads with agent harnesses, deterministic execution gates, and multi-agent tooling.", "map": [["Own the agent and tool layer", "OmniCLI + deterministic gates: 25/25 on verdict-bench World 1 (+32% over stock Harness\u00b2)", "https://github.com/Alexander-Sorrell-IT/verdict-bench"], ["Parallel agent fleets & MCP servers", "CLI-Fleet, models4me, sitemap-mcp, and filelens-mcp", "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"], ["Keep agents safe in production", "acme-refund-agent: payout function cannot receive an AI verdict; 8/8 attacks held", "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"]], "doc_stem": "Alexander Sorrell Resume \u2014 Agent Systems Engineer"}, "world-systems": {"lens": "combined", "company": "", "role": "World & Parallel-Universe Systems", "featured": ["absence-ledger", "bastion-fold", "story-universe"], "why": "Leads with rule-bound worlds that agents and people reason inside, pairing systems engineering with world design.", "map": [["Rule-bound agent environments", "Absence Ledger on Labelbox Meridian: agents reconstruct history from surviving slot masks", ""], ["Interactive world modeling", "Bastion Fold: a living model of the Earth across past, present, and probable futures", ""], ["Shared-physics fiction universe", "Universe 01: The City \u2014 four connected stories plus crossover outline with written rules", "#stories"]], "doc_stem": "Alexander Sorrell Resume \u2014 World & Parallel-Universe Systems"}}}</script><script>(function () {
+    <script id="lens-data" type="application/json">{"lenses": {"engineer": {"label": "Engineer", "blurb": "verification, evals, agent infrastructure", "featured": ["absence-ledger", "hexbreaker", "two-counters"], "why": "Default view. Leads with Absence Ledger and the work where a deterministic check owns the verdict.", "doc_stem": "Alexander Sorrell Resume \u2014 Public"}, "creative": {"label": "Creative", "blurb": "world design, experiences, stories & speeches", "featured": ["story-universe", "bastion-fold", "absence-ledger"], "why": "Leads with original world design and shared-physics fiction, backed by rule-bound agent environments.", "doc_stem": "Alexander Sorrell Resume \u2014 Creative"}, "combined": {"label": "Engineer + Creative", "blurb": "both lenses in one r\u00e9sum\u00e9 \u2014 evals, systems & worlds", "featured": ["absence-ledger", "hexbreaker", "story-universe"], "why": "Combined view: pairs deterministic verification and evaluation infrastructure with world design and original fiction.", "doc_stem": "Alexander Sorrell Resume \u2014 Engineer + Creative"}}, "eng_tabs": {"public": {"label": "All Public Repos", "doc_stem": "Alexander Sorrell Resume \u2014 Public"}, "alexander-sorrell-it": {"label": "Alexander-Sorrell-IT", "doc_stem": "Alexander Sorrell Resume \u2014 Public (Alexander-Sorrell-IT)"}, "matrixbuilderops": {"label": "matrixbuilderops", "doc_stem": "Alexander Sorrell Resume \u2014 Public (matrixbuilderops)"}}, "cards": {"hexbreaker": {"title": "hexbreaker", "line": "Generates the exam, then sits it. Forge synthesizes deterministic DFIR cases (seed \u2192 manifest + separate answer key) while Court runs a five-role adversarial agent with a pure-Python judge and a live prompt-injection provocateur. F1 = 1.0 across five signed runs on NIST CFReDS; under live injection trying to poison the judge, F1 halved while planted false positives stayed at zero and every degraded run abstained \u2014 failing silent, not wrong. 10,278 lines of Python, 175 tests passing (SANS Find Evil! 2026).", "href": "https://github.com/Alexander-Sorrell-IT/hexbreaker"}, "two-counters": {"title": "Two independent token counters", "line": "My token counter (starforge) and an independently written one by a different author \u2014 different language, no shared code \u2014 read the same 20,217 transcripts from 5 computers in read-only containers. They agree exactly on sessions, active days, hours, input, and cache tokens, and differ by 0.07% on output. The designed failure mode is INCONCLUSIVE, never PASS.", "href": "https://github.com/Alexander-Sorrell-IT/starreckon-core"}, "hgx-cleanroom": {"title": "HGX clean-room reconstruction", "line": "Clean-room reconstruction of an NVIDIA HGX factory tool's output to an identical md5 against the closed-source Windows original, non-circular by control. Replaying 10 real H100 boards matched the factory's disposition 10/10 and caught two boards shipped as BBX Pass while carrying 8 row-remaps."}, "verdict-bench": {"title": "verdict-bench", "line": "Harness-vs-harness benchmark: same model, same tasks, same budget, graded in code with zero LLM judge. On World 1 (Halvorsen Freight, 125 synthetic company files, 25 tasks, 87 binary criteria), OmniCLI + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock and 68% Google Harness\u00b2 stock (+32% paired, 95% CI +16% to +52%; gates frozen on a separate dev world).", "href": "https://github.com/Alexander-Sorrell-IT/verdict-bench"}, "absence-ledger": {"title": "Absence Ledger", "line": "Author of absence-ledger, an RL environment task live on Labelbox Meridian. Agents decide whether a claimed ledger entry is genuine or forged using only the slots that survived a lossy write. I tested it through Claude 5.1; the platform then logged 86 rollouts in total (Aug to Oct 2026), the later ones across newer Claude, Gemini, Grok, Kimi and GLM models, started by others after I had finished. Scored by a calibrated scorer over private held-out data.", "creative_line": "An agent-eval world with rules that agents must reason inside: they separate genuine historical entries from forged ones using only the slot masks that survive a lossy write, scored by the environment itself. Tested through Claude 5.1; 86 rollouts logged (Aug\u2013Oct 2026) across newer Claude, Gemini, Grok, Kimi, and GLM models started by others after my final commit."}, "bastion-fold": {"title": "Bastion Fold", "line": "A living model of the whole Earth explored across past, present, and probable futures \u2014 designed as an interactive world and product experience where every layer follows one principle: the machine proposes, verifiable computation proves. Status: pre-launch, waitlist open."}, "story-universe": {"title": "Universe 01: The City", "line": "A shared fiction universe with written rules: Ink, The Gift of Death, You've Heard of the City and Another Path to the City each work a different part of one world (afterlife, curses, a book that traps its reader, a living city), with a crossover outline that ties them together.", "href": "#stories"}, "proof-of-work": {"title": "ai-architect-proof-of-work", "line": "Reproducible AI-security and evaluation demos where every verdict is proven by execution: no LLM in any verdict path, no network at runtime. 418 tests.", "href": "https://github.com/Alexander-Sorrell-IT/ai-architect-proof-of-work"}, "kernel-boundary": {"title": "starreckon: kernel-enforced boundary", "line": "Local-only audit engine for AI-coding sessions where the no-egress guarantee is certified by the OS kernel (EPERM from a socket probe under sandbox-exec / unshare -rn) rather than an application boolean. 1,206 of 1,207 tests passing, zero dependencies, 3,354 npm downloads \u2014 reproducible with npx starreckon prove.", "href": "https://github.com/Alexander-Sorrell-IT/starreckon"}, "payout-gate": {"title": "Refund agent that cannot be jailbroken", "line": "The payout function cannot receive an AI verdict: policy is re-derived deterministically server-side. 8 of 8 scripted adversarial attacks held, zero violations.", "href": "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"}, "measured-velocity": {"title": "Measured output", "line": "38 public repos since May 2026: 170,650 lines, 3,342 named tests, 1,010 commits on 96 active days, counted by my own auditor with vendored and others' code excluded."}, "agent-tooling": {"title": "Agent tooling", "line": "CLI-Fleet (parallel enforced agent teams), models4me (every reachable model in one CLI), and MCP servers that give agents structured awareness of sites and files.", "href": "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"}, "transcript-truth": {"title": "transcript-truth", "line": "Seven ASR witnesses vote across 14 languages, deduplicated by model family so a shared-lineage error cannot win; model-proposed flags carry zero weight. 20,796 lines of Python, 548 of 549 tests passing.", "href": "https://github.com/Alexander-Sorrell-IT/transcript-truth"}, "doomcaller": {"title": "doomcaller", "line": "An adversarial patient that phones a healthcare voice agent and holds a real conversation; a role guard keeps the LLM caller in character while the grade is deterministic. Caught 8 findings in 10 calls with 0 false positives.", "href": "https://github.com/Alexander-Sorrell-IT/doomcaller"}, "starreckon-card": {"title": "starreckon audit card", "line": "109.4B tokens of agent usage across 14,264 sessions and 1,290 hours, tracked locally by a zero-dependency audit instrument I built (3,354 npm downloads; 1,206 of 1,207 tests passing).", "href": "https://github.com/Alexander-Sorrell-IT/starreckon"}}, "roles": {"runway-evals": {"lens": "engineer", "company": "Runway", "role": "MTS, ML Platform (Evals)", "featured": ["absence-ledger", "verdict-bench", "hexbreaker"], "why": "Eval-first order: the work that grades models and agent harnesses in code comes before everything else.", "map": [["Build the eval platform", "Absence Ledger on Labelbox Meridian (86 rollouts), verdict-bench harness, and hexbreaker", "https://github.com/Alexander-Sorrell-IT/verdict-bench"], ["Reproducible grading in code", "verdict-bench: 25/25 (87/87 criteria) with OmniCLI + deterministic gates vs. 68% stock Harness\u00b2", "https://github.com/Alexander-Sorrell-IT/verdict-bench"], ["Calibrated failure under attack", "hexbreaker: F1 = 1.0 on NIST CFReDS; 0 planted false positives under live prompt injection", "https://github.com/Alexander-Sorrell-IT/hexbreaker"]], "doc_stem": "Alexander Sorrell Resume \u2014 Runway (ML Platform Evals)"}, "openart": {"lens": "engineer", "company": "OpenArt", "role": "Senior/Staff Software Engineer, Agent", "featured": ["verdict-bench", "agent-tooling", "absence-ledger"], "why": "Leads with the agent and tool layer, deterministic gates, and how agents are evaluated.", "map": [["Own the agent and tool layer", "OmniCLI + deterministic gates: 100% (25/25, 87/87 criteria) on verdict-bench World 1", "https://github.com/Alexander-Sorrell-IT/verdict-bench"], ["Agent orchestration & tooling", "CLI-Fleet, models4me, and MCP servers giving agents structured awareness of sites and files", "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"], ["Evaluate agents in rule-bound tasks", "Absence Ledger on Labelbox Meridian: 86 rollouts across Claude, Gemini, Grok, Kimi, and GLM", ""]], "doc_stem": "Alexander Sorrell Resume \u2014 OpenArt (Agent Engineer)"}, "philo-labs": {"lens": "combined", "company": "Philo Labs", "role": "Founding MTS, Parallel Universes", "featured": ["absence-ledger", "bastion-fold", "story-universe"], "why": "Leads with rule-bound worlds that agents and people reason inside, backed by full engineering proof underneath.", "map": [["Worlds with rules agents reason inside", "Absence Ledger on Labelbox Meridian: environment-scored RL task where surviving masks carry the proof", ""], ["Model a whole world", "Bastion Fold: a living model of the Earth across past, present, and probable futures", ""], ["Coherent universe with shared physics", "Universe 01: The City \u2014 four connected stories plus crossover outline sharing written rules", "#stories"]], "doc_stem": "Alexander Sorrell Resume \u2014 Philo Labs (Parallel Universes)"}, "ai-architect": {"lens": "engineer", "company": "", "role": "AI Architect", "featured": ["proof-of-work", "kernel-boundary", "payout-gate"], "why": "Leads with designs where the component that decides is physically separate from the component that acts.", "map": [["Design AI systems with enforceable guarantees", "starreckon: the OS kernel, not application code, certifies the boundary", "https://github.com/Alexander-Sorrell-IT/starreckon"], ["Keep model output away from consequential actions", "acme-refund-agent: payout function cannot receive an AI verdict; 8/8 attacks held", "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"], ["Show the architecture working", "ai-architect-proof-of-work: reproducible demos, 418 tests", "https://github.com/Alexander-Sorrell-IT/ai-architect-proof-of-work"]], "doc_stem": "Alexander Sorrell Resume \u2014 AI Architect"}, "ai-engineer": {"lens": "engineer", "company": "", "role": "AI Engineer", "featured": ["agent-tooling", "payout-gate", "transcript-truth"], "why": "Leads with agents and tooling that run, with tests behind them.", "map": [["Build agent and tool layers", "CLI-Fleet, models4me and MCP servers for sites and files", "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"], ["Ship LLM features with guardrails", "acme-refund-agent: deterministic policy verdict plus adversarial tests", "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"], ["Multi-model pipelines", "transcript-truth: seven ASR witnesses, 14 languages", "https://github.com/Alexander-Sorrell-IT/transcript-truth"]], "doc_stem": "Alexander Sorrell Resume \u2014 AI Engineer"}, "principal-engineer": {"lens": "engineer", "company": "", "role": "Principal Engineer", "featured": ["measured-velocity", "two-counters", "hgx-cleanroom"], "why": "Leads with scope, rigor and output that can be re-counted by someone else.", "map": [["Set technical direction across systems", "Every system separates the component that proposes from the one that decides (28 repos written up)", ""], ["Raise the bar on correctness", "Two independently written token counters reconcile on 20,217 transcripts", "https://github.com/Alexander-Sorrell-IT/starreckon-core"], ["Deliver at scale", "38 public repos, 170,650 lines, 3,342 named tests since May 2026", ""]], "doc_stem": "Alexander Sorrell Resume \u2014 Principal Engineer"}, "evals-red-team": {"lens": "engineer", "company": "", "role": "AI Evaluation & Red-Team Engineer", "featured": ["absence-ledger", "hexbreaker", "doomcaller"], "why": "Eval-first order: the work that grades models and attacks them comes before everything else.", "map": [["Author evals and benchmarks", "Absence Ledger on Labelbox Meridian", ""], ["Red-team systems", "hexbreaker: adversarial DFIR triage and benchmark; F1 halved under live injection, planted false positives stayed zero", "https://github.com/Alexander-Sorrell-IT/hexbreaker"], ["Test agents adversarially", "doomcaller: adversarial patient that grades a healthcare voice agent deterministically", "https://github.com/Alexander-Sorrell-IT/doomcaller"]], "doc_stem": "Alexander Sorrell Resume \u2014 AI Evaluation & Red-Team Engineer"}, "ai-safety": {"lens": "engineer", "company": "", "role": "AI Safety / Trust Engineer", "featured": ["payout-gate", "kernel-boundary", "hexbreaker"], "why": "Leads with guardrails and verdicts that hold under attack.", "map": [["Guardrails that survive jailbreaks", "acme-refund-agent: 8 of 8 scripted attacks held", "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"], ["Verifiable claims", "starreckon: kernel-enforced no-egress, reproducible with one command", "https://github.com/Alexander-Sorrell-IT/starreckon"], ["Calibrated abstention", "hexbreaker: system keeps false positives at zero when the judge is attacked", "https://github.com/Alexander-Sorrell-IT/hexbreaker"]], "doc_stem": "Alexander Sorrell Resume \u2014 AI Safety & Trust Engineer"}, "founding-engineer": {"lens": "engineer", "company": "", "role": "Founding Engineer / Technical Founder", "featured": ["measured-velocity", "agent-tooling", "proof-of-work"], "why": "Leads with range and shipped output from one person: products, tooling and evaluation.", "map": [["Ship end to end", "38 public repos in about five months, with tests", ""], ["Build the tools the team needs", "CLI-Fleet, models4me, package telemetry behind every download number", "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"], ["Run a company", "Founder, SignalCore Inc (DE) and Bastion Fold LLC (NM), 2025 to present", ""]], "doc_stem": "Alexander Sorrell Resume \u2014 Founding Engineer"}, "creative-director": {"lens": "creative", "company": "", "role": "Creative Director (AI / interactive)", "featured": ["story-universe", "absence-ledger", "bastion-fold"], "why": "Leads with worlds designed as systems, then the experiences built from them.", "map": [["Build a coherent world", "Universe 01: The City: four stories, one set of written rules", "#stories"], ["Design rules agents and people reason inside", "Absence Ledger: an RL environment task live on Labelbox Meridian", ""], ["Direct the whole experience", "I design the whole system first, then build every piece to fit it", ""]], "doc_stem": "Alexander Sorrell Resume \u2014 Creative Director"}, "ml-platform-evals": {"lens": "engineer", "company": "", "role": "ML Platform (Evals)", "featured": ["verdict-bench", "absence-ledger", "hexbreaker"], "why": "Eval-platform order: harness-vs-harness code grading, RL environments, and adversarial benchmarks first.", "map": [["Own the eval platform", "verdict-bench: 100% (25/25, 87/87 criteria) with OmniCLI + deterministic gates vs. 68% stock Harness\u00b2", "https://github.com/Alexander-Sorrell-IT/verdict-bench"], ["Frontier RL environments", "Absence Ledger on Labelbox Meridian: 86 rollouts across Claude, Gemini, Grok, Kimi, and GLM", ""], ["Adversarial benchmark design", "hexbreaker: Forge synthesizes cases + separate keys; 0 planted false positives under live injection", "https://github.com/Alexander-Sorrell-IT/hexbreaker"]], "doc_stem": "Alexander Sorrell Resume \u2014 ML Platform (Evals)"}, "agent-systems": {"lens": "engineer", "company": "", "role": "Agent Systems Engineer", "featured": ["verdict-bench", "agent-tooling", "payout-gate"], "why": "Leads with agent harnesses, deterministic execution gates, and multi-agent tooling.", "map": [["Own the agent and tool layer", "OmniCLI + deterministic gates: 25/25 on verdict-bench World 1 (+32% over stock Harness\u00b2)", "https://github.com/Alexander-Sorrell-IT/verdict-bench"], ["Parallel agent fleets & MCP servers", "CLI-Fleet, models4me, sitemap-mcp, and filelens-mcp", "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"], ["Keep agents safe in production", "acme-refund-agent: payout function cannot receive an AI verdict; 8/8 attacks held", "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"]], "doc_stem": "Alexander Sorrell Resume \u2014 Agent Systems Engineer"}, "world-systems": {"lens": "combined", "company": "", "role": "World & Parallel-Universe Systems", "featured": ["absence-ledger", "bastion-fold", "story-universe"], "why": "Leads with rule-bound worlds that agents and people reason inside, pairing systems engineering with world design.", "map": [["Rule-bound agent environments", "Absence Ledger on Labelbox Meridian: agents reconstruct history from surviving slot masks", ""], ["Interactive world modeling", "Bastion Fold: a living model of the Earth across past, present, and probable futures", ""], ["Shared-physics fiction universe", "Universe 01: The City \u2014 four connected stories plus crossover outline with written rules", "#stories"]], "doc_stem": "Alexander Sorrell Resume \u2014 World & Parallel-Universe Systems"}}}</script><script>/* Zero-dependency dynamic DOCX & vector PDF exporter for Alexander Sorrell's resume site.
+ * Ensures any combination of Lens (Engineer / Creative / Engineer + Creative),
+ * Engineer sub-tab (All Public / Alexander-Sorrell-IT / matrixbuilderops), and
+ * selected Role(s) (1 role with lens/tab override, or 2+ combined roles) downloads
+ * an exact matching Menlo-template .docx and crisp selectable-text vector .pdf.
+ */
+(function (global) {
+  'use strict';
+
+  var W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  var XML_NS = 'http://www.w3.org/XML/1998/namespace';
+  var STARRECKON_CARD_URL = 'https://alexander-sorrell-it.github.io/starreckon/#s=30.1&g=MASTERWORK&a=The_Systems_Architect&v=7.0%2C6.6%2C6.1%2C5.1%2C5.3&ss=14264&h=1290&d=75&k=49&tok=109.4B&n=Alexander+Sorrell&gh=Alexander-Sorrell-IT&li=alexander-sorrell-it&em=alexander.sorrell.it%40gmail.com&web=github.com%2FAlexander-Sorrell-IT';
+
+  // ---- CRC-32 & UTF-8 helpers ----
+  var CRC_TABLE = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(u8) {
+    var c = 0xffffffff;
+    for (var i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  var _enc = new TextEncoder();
+  var _dec = new TextDecoder('utf-8');
+  function utf8Encode(s) { return _enc.encode(s); }
+  function utf8Decode(u8) { return _dec.decode(u8); }
+
+  function concatU8(parts) {
+    var total = 0;
+    for (var i = 0; i < parts.length; i++) total += parts[i].length;
+    var out = new Uint8Array(total);
+    var off = 0;
+    for (var j = 0; j < parts.length; j++) {
+      out.set(parts[j], off);
+      off += parts[j].length;
+    }
+    return out;
+  }
+
+  async function streamTransform(u8, StreamCtor, format) {
+    var cs = new StreamCtor(format);
+    var writer = cs.writable.getWriter();
+    var writePromise = writer.write(u8).then(function () { return writer.close(); });
+    var reader = cs.readable.getReader();
+    var chunks = [];
+    while (true) {
+      var res = await reader.read();
+      if (res.done) break;
+      chunks.push(res.value);
+    }
+    await writePromise;
+    return concatU8(chunks);
+  }
+
+  async function inflateRaw(u8) {
+    if (typeof DecompressionStream !== 'function') {
+      throw new Error('This browser does not support DecompressionStream required for dynamic DOCX assembly.');
+    }
+    return streamTransform(u8, DecompressionStream, 'deflate-raw');
+  }
+
+  async function deflateRaw(u8) {
+    if (typeof CompressionStream !== 'function') return null;
+    try { return await streamTransform(u8, CompressionStream, 'deflate-raw'); }
+    catch (e) { return null; }
+  }
+
+  async function deflateZlib(u8) {
+    if (typeof CompressionStream !== 'function') return null;
+    try { return await streamTransform(u8, CompressionStream, 'deflate'); }
+    catch (e) { return null; }
+  }
+
+  // ---- Minimal ZIP reader/writer (preserves untouched entries raw) ----
+  function readU16(u8, o) { return u8[o] | (u8[o + 1] << 8); }
+  function readU32(u8, o) { return (u8[o] | (u8[o + 1] << 8) | (u8[o + 2] << 16) | (u8[o + 3] << 24)) >>> 0; }
+  function writeU16(dv, o, v) { dv.setUint16(o, v & 0xffff, true); }
+  function writeU32(dv, o, v) { dv.setUint32(o, v >>> 0, true); }
+
+  function readZip(u8) {
+    var eocd = -1;
+    var minOff = Math.max(0, u8.length - 65558);
+    for (var i = u8.length - 22; i >= minOff; i--) {
+      if (readU32(u8, i) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('Invalid DOCX archive (missing ZIP EOCD)');
+    var cdCount = readU16(u8, eocd + 10);
+    var cdOff = readU32(u8, eocd + 16);
+    var entries = [];
+    var pos = cdOff;
+    for (var idx = 0; idx < cdCount; idx++) {
+      if (readU32(u8, pos) !== 0x02014b50) throw new Error('Invalid ZIP central directory entry');
+      var versionMade = readU16(u8, pos + 4);
+      var versionNeed = readU16(u8, pos + 6);
+      var flags = readU16(u8, pos + 8);
+      var method = readU16(u8, pos + 10);
+      var modTime = readU16(u8, pos + 12);
+      var modDate = readU16(u8, pos + 14);
+      var crc = readU32(u8, pos + 16);
+      var compSize = readU32(u8, pos + 20);
+      var uncompSize = readU32(u8, pos + 24);
+      var nameLen = readU16(u8, pos + 28);
+      var extraLen = readU16(u8, pos + 30);
+      var commentLen = readU16(u8, pos + 32);
+      var intAttr = readU16(u8, pos + 36);
+      var extAttr = readU32(u8, pos + 38);
+      var localOff = readU32(u8, pos + 42);
+      var nameBytes = u8.subarray(pos + 46, pos + 46 + nameLen);
+      var name = utf8Decode(nameBytes);
+      pos += 46 + nameLen + extraLen + commentLen;
+
+      if (readU32(u8, localOff) !== 0x04034b50) throw new Error('Invalid ZIP local header for ' + name);
+      var lNameLen = readU16(u8, localOff + 26);
+      var lExtraLen = readU16(u8, localOff + 28);
+      var dataStart = localOff + 30 + lNameLen + lExtraLen;
+      var compData = u8.subarray(dataStart, dataStart + compSize);
+
+      entries.push({
+        name: name,
+        nameBytes: nameBytes,
+        versionMade: versionMade,
+        versionNeed: versionNeed,
+        flags: flags & ~0x0008, // clear data-descriptor bit since we write exact sizes in local header
+        method: method,
+        modTime: modTime,
+        modDate: modDate,
+        crc: crc,
+        compSize: compSize,
+        uncompSize: uncompSize,
+        intAttr: intAttr,
+        extAttr: extAttr,
+        compData: compData
+      });
+    }
+    return entries;
+  }
+
+  function writeZip(entries) {
+    var localParts = [];
+    var cdParts = [];
+    var offset = 0;
+
+    for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      var nameBytes = e.nameBytes || utf8Encode(e.name);
+      var lh = new Uint8Array(30 + nameBytes.length);
+      var ldv = new DataView(lh.buffer);
+      writeU32(ldv, 0, 0x04034b50);
+      writeU16(ldv, 4, e.versionNeed || 20);
+      writeU16(ldv, 6, e.flags || 0);
+      writeU16(ldv, 8, e.method);
+      writeU16(ldv, 10, e.modTime || 0);
+      writeU16(ldv, 12, e.modDate || 0);
+      writeU32(ldv, 14, e.crc);
+      writeU32(ldv, 18, e.compSize);
+      writeU32(ldv, 22, e.uncompSize);
+      writeU16(ldv, 26, nameBytes.length);
+      writeU16(ldv, 28, 0);
+      lh.set(nameBytes, 30);
+
+      localParts.push(lh, e.compData);
+
+      var cd = new Uint8Array(46 + nameBytes.length);
+      var cdv = new DataView(cd.buffer);
+      writeU32(cdv, 0, 0x02014b50);
+      writeU16(cdv, 4, e.versionMade || 20);
+      writeU16(cdv, 6, e.versionNeed || 20);
+      writeU16(cdv, 8, e.flags || 0);
+      writeU16(cdv, 10, e.method);
+      writeU16(cdv, 12, e.modTime || 0);
+      writeU16(cdv, 14, e.modDate || 0);
+      writeU32(cdv, 16, e.crc);
+      writeU32(cdv, 20, e.compSize);
+      writeU32(cdv, 24, e.uncompSize);
+      writeU16(cdv, 28, nameBytes.length);
+      writeU16(cdv, 30, 0);
+      writeU16(cdv, 32, 0);
+      writeU16(cdv, 34, 0);
+      writeU16(cdv, 36, e.intAttr || 0);
+      writeU32(cdv, 38, e.extAttr || 0);
+      writeU32(cdv, 42, offset);
+      cd.set(nameBytes, 46);
+      cdParts.push(cd);
+
+      offset += lh.length + e.compData.length;
+    }
+
+    var cdBytes = concatU8(cdParts);
+    var eocd = new Uint8Array(22);
+    var edv = new DataView(eocd.buffer);
+    writeU32(edv, 0, 0x06054b50);
+    writeU16(edv, 4, 0);
+    writeU16(edv, 6, 0);
+    writeU16(edv, 8, entries.length);
+    writeU16(edv, 10, entries.length);
+    writeU32(edv, 12, cdBytes.length);
+    writeU32(edv, 16, offset);
+    writeU16(edv, 20, 0);
+
+    return concatU8(localParts.concat([cdBytes, eocd]));
+  }
+
+  // ---- OOXML word/document.xml patcher (matches generate_lens_resumes.py 1:1) ----
+  function directChildren(el, localName) {
+    var out = [];
+    for (var n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 1 && n.localName === localName && n.namespaceURI === W_NS) out.push(n);
+    }
+    return out;
+  }
+
+  function findFirstChild(el, localName) {
+    for (var n = el.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 1 && n.localName === localName && n.namespaceURI === W_NS) return n;
+    }
+    return null;
+  }
+
+  function cloneParaWithRuns(xmlDoc, templateP, runsSpec) {
+    var newEl = templateP.cloneNode(true);
+    var templateRPr = null;
+    var toRemove = [];
+    for (var n = newEl.firstChild; n; n = n.nextSibling) {
+      if (n.nodeType === 1 && n.localName === 'r' && n.namespaceURI === W_NS) {
+        if (!templateRPr) {
+          var rp = findFirstChild(n, 'rPr');
+          if (rp) templateRPr = rp.cloneNode(true);
+        }
+        toRemove.push(n);
+      }
+    }
+    for (var i = 0; i < toRemove.length; i++) newEl.removeChild(toRemove[i]);
+
+    for (var s = 0; s < runsSpec.length; s++) {
+      var text = runsSpec[s][0];
+      var bold = runsSpec[s][1];
+      var r = xmlDoc.createElementNS(W_NS, 'w:r');
+      var rPr = templateRPr ? templateRPr.cloneNode(true) : xmlDoc.createElementNS(W_NS, 'w:rPr');
+      ['b', 'bCs'].forEach(function (tag) {
+        var ex = findFirstChild(rPr, tag);
+        if (ex) rPr.removeChild(ex);
+      });
+      if (bold) rPr.appendChild(xmlDoc.createElementNS(W_NS, 'w:b'));
+      r.appendChild(rPr);
+
+      var parts = String(text).split('\n');
+      for (var pi = 0; pi < parts.length; pi++) {
+        if (pi > 0) r.appendChild(xmlDoc.createElementNS(W_NS, 'w:br'));
+        if (parts[pi]) {
+          var t = xmlDoc.createElementNS(W_NS, 'w:t');
+          t.setAttributeNS(XML_NS, 'xml:space', 'preserve');
+          t.textContent = parts[pi];
+          r.appendChild(t);
+        }
+      }
+      newEl.appendChild(r);
+    }
+    return newEl;
+  }
+
+  function setTcTextAndStyle(xmlDoc, tcEl, newText, bold, shadeFill, bottomBorder) {
+    var tcPr = findFirstChild(tcEl, 'tcPr');
+    if (tcPr) {
+      if (shadeFill) {
+        var oldShd = findFirstChild(tcPr, 'shd');
+        if (oldShd) tcPr.removeChild(oldShd);
+        var shd = xmlDoc.createElementNS(W_NS, 'w:shd');
+        shd.setAttributeNS(W_NS, 'w:val', 'clear');
+        shd.setAttributeNS(W_NS, 'w:color', 'auto');
+        shd.setAttributeNS(W_NS, 'w:fill', shadeFill);
+        tcPr.appendChild(shd);
+      }
+      if (bottomBorder) {
+        var tcBorders = findFirstChild(tcPr, 'tcBorders');
+        if (!tcBorders) {
+          tcBorders = xmlDoc.createElementNS(W_NS, 'w:tcBorders');
+          tcPr.appendChild(tcBorders);
+        }
+        var oldB = findFirstChild(tcBorders, 'bottom');
+        if (oldB) tcBorders.removeChild(oldB);
+        var b = xmlDoc.createElementNS(W_NS, 'w:bottom');
+        b.setAttributeNS(W_NS, 'w:val', 'single');
+        b.setAttributeNS(W_NS, 'w:sz', bottomBorder[0]);
+        b.setAttributeNS(W_NS, 'w:color', bottomBorder[1]);
+        tcBorders.appendChild(b);
+      }
+    }
+    var ps = directChildren(tcEl, 'p');
+    if (!ps.length) return;
+    var p0 = ps[0];
+    for (var i = 1; i < ps.length; i++) tcEl.removeChild(ps[i]);
+    var replaced = cloneParaWithRuns(xmlDoc, p0, [[newText, bold]]);
+    tcEl.replaceChild(replaced, p0);
+  }
+
+  function buildAlignmentTableXml(xmlDoc, skillsTbl, rows) {
+    var tbl = skillsTbl.cloneNode(true);
+    var trs = directChildren(tbl, 'tr');
+    var rowTpl = trs[0].cloneNode(true);
+    for (var i = 0; i < trs.length; i++) tbl.removeChild(trs[i]);
+
+    var hdrTr = rowTpl.cloneNode(true);
+    var hdrTcs = directChildren(hdrTr, 'tc');
+    setTcTextAndStyle(xmlDoc, hdrTcs[0], 'What the role asks for', true, 'F2F4F7', ['6', '999999']);
+    setTcTextAndStyle(xmlDoc, hdrTcs[1], 'Proof', true, 'F2F4F7', ['6', '999999']);
+    tbl.appendChild(hdrTr);
+
+    for (var r = 0; r < rows.length; r++) {
+      var tr = rowTpl.cloneNode(true);
+      var tcs = directChildren(tr, 'tc');
+      var req = rows[r][0];
+      var proof = rows[r][1];
+      var href = rows[r][2] || '';
+      var linkTxt = (href && href.indexOf('http') === 0) ? (' (' + href.replace(/^https?:\/\//, '') + ')') : '';
+      setTcTextAndStyle(xmlDoc, tcs[0], req, true, null, null);
+      setTcTextAndStyle(xmlDoc, tcs[1], proof + linkTxt, false, null, null);
+      tbl.appendChild(tr);
+    }
+    return tbl;
+  }
+
+  function patchDocumentXml(xmlText, spec) {
+    var parser = new DOMParser();
+    var xmlDoc = parser.parseFromString(xmlText, 'application/xml');
+    var parseErr = xmlDoc.getElementsByTagName('parsererror');
+    if (parseErr && parseErr.length) throw new Error('Failed to parse DOCX word/document.xml');
+
+    var body = xmlDoc.getElementsByTagNameNS(W_NS, 'body')[0];
+    var bodyTables = directChildren(body, 'tbl');
+    var bodyParas = directChildren(body, 'p');
+
+    // 1. Update header role line in Table 0, Row 0, Cell 0
+    if (spec.headerRole && bodyTables.length > 0) {
+      var tr0 = directChildren(bodyTables[0], 'tr')[0];
+      var tc0 = tr0 && directChildren(tr0, 'tc')[0];
+      if (tc0) {
+        var hdrParas = directChildren(tc0, 'p');
+        var ROLE_KEYS = ['AI Principal', 'Creative Technologist', 'Verification'];
+        for (var hp = 0; hp < hdrParas.length; hp++) {
+          var pText = hdrParas[hp].textContent || '';
+          var matched = ROLE_KEYS.some(function (k) { return pText.indexOf(k) !== -1; });
+          if (matched) {
+            var runs = directChildren(hdrParas[hp], 'r');
+            var replacedRun = false;
+            for (var ri = 0; ri < runs.length; ri++) {
+              var rt = runs[ri].textContent || '';
+              if (ROLE_KEYS.some(function (k) { return rt.indexOf(k) !== -1; })) {
+                var ts = directChildren(runs[ri], 't');
+                if (ts.length) {
+                  ts[0].textContent = spec.headerRole;
+                  for (var ti = 1; ti < ts.length; ti++) runs[ri].removeChild(ts[ti]);
+                  replacedRun = true;
+                  break;
+                }
+              }
+            }
+            if (!replacedRun) {
+              var newP = cloneParaWithRuns(xmlDoc, hdrParas[hp], [[spec.headerRole, true]]);
+              tc0.replaceChild(newP, hdrParas[hp]);
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    // 2. Insert ROLE ALIGNMENT & FEATURED PROOF before 2nd heading (bodyParas[2])
+    if (spec.hasRoles && bodyParas.length >= 4 && bodyTables.length >= 2) {
+      var pHeading = bodyParas[0];
+      var pNormal = bodyParas[1];
+      var anchor = bodyParas[2];
+      var pBullet = bodyParas[3];
+      var skillsTbl = bodyTables[1];
+
+      var elems = [
+        cloneParaWithRuns(xmlDoc, pHeading, [['ROLE ALIGNMENT & FEATURED PROOF', true]]),
+        cloneParaWithRuns(xmlDoc, pNormal, [[spec.summaryText, false]])
+      ];
+      if (spec.rows && spec.rows.length) {
+        elems.push(buildAlignmentTableXml(xmlDoc, skillsTbl, spec.rows));
+      }
+      for (var fi = 0; fi < (spec.featured || []).length; fi++) {
+        var fc = spec.featured[fi];
+        var ltxt = fc.cleanHref ? (' (' + fc.cleanHref + ')') : '';
+        elems.push(cloneParaWithRuns(xmlDoc, pBullet, [
+          ['• ', false],
+          ['Featured — ' + fc.title + '.', true],
+          [' ' + fc.desc + ltxt, false]
+        ]));
+      }
+      for (var ei = 0; ei < elems.length; ei++) {
+        body.insertBefore(elems[ei], anchor);
+      }
+    }
+
+    var outXml = new XMLSerializer().serializeToString(xmlDoc);
+    if (outXml.indexOf('<?xml') !== 0) {
+      outXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + outXml;
+    }
+    return outXml;
+  }
+
+  async function buildDocxBytes(baseDocxU8, spec) {
+    var entries = readZip(baseDocxU8);
+    var docEntry = null;
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i].name === 'word/document.xml') { docEntry = entries[i]; break; }
+    }
+    if (!docEntry) throw new Error('Base DOCX missing word/document.xml');
+
+    var xmlU8 = docEntry.method === 0 ? docEntry.compData : await inflateRaw(docEntry.compData);
+    var patchedXml = patchDocumentXml(utf8Decode(xmlU8), spec);
+    var newRaw = utf8Encode(patchedXml);
+    var deflated = await deflateRaw(newRaw);
+
+    docEntry.crc = crc32(newRaw);
+    docEntry.uncompSize = newRaw.length;
+    if (deflated) {
+      docEntry.method = 8;
+      docEntry.compData = deflated;
+      docEntry.compSize = deflated.length;
+    } else {
+      docEntry.method = 0;
+      docEntry.compData = newRaw;
+      docEntry.compSize = newRaw.length;
+    }
+    return writeZip(entries);
+  }
+
+  // ---- Zero-dependency Vector PDF 1.4 Generator ----
+  var WINANSI_MAP = {
+    0x2013: 0x96, // –
+    0x2014: 0x97, // —
+    0x2018: 0x91, // ‘
+    0x2019: 0x92, // ’
+    0x201c: 0x93, // “
+    0x201d: 0x94, // ”
+    0x2022: 0x95, // •
+    0x2026: 0x85, // …
+    0x2122: 0x99  // ™
+  };
+
+  function normalizeTextForPdf(s) {
+    return String(s || '')
+      .replace(/\u00a0/g, ' ')
+      .replace(/\u2192/g, '->')
+      .replace(/\u2190/g, '<-')
+      .replace(/\s+/g, ' ');
+  }
+
+  function pdfStr(s) {
+    var txt = normalizeTextForPdf(s);
+    var out = '(';
+    for (var i = 0; i < txt.length; i++) {
+      var cp = txt.charCodeAt(i);
+      var b;
+      if (cp < 128) b = cp;
+      else if (cp <= 255) b = cp;
+      else if (WINANSI_MAP[cp]) b = WINANSI_MAP[cp];
+      else b = 0x3f; // '?'
+      if (b === 0x28 || b === 0x29 || b === 0x5c) {
+        out += '\\' + String.fromCharCode(b);
+      } else if (b < 32 || b >= 127) {
+        var oct = b.toString(8);
+        while (oct.length < 3) oct = '0' + oct;
+        out += '\\' + oct;
+      } else {
+        out += String.fromCharCode(b);
+      }
+    }
+    return out + ')';
+  }
+
+  function charWidth(size) { return size * 0.6; }
+
+  // Wrap rich runs: [{ text, font }] into lines of [{ text, font }] fitting maxWidth
+  function wrapRuns(runs, size, maxWidth) {
+    var cw = charWidth(size);
+    var maxChars = Math.max(8, Math.floor(maxWidth / cw));
+    var tokens = [];
+    for (var r = 0; r < runs.length; r++) {
+      var font = runs[r].font || 'F1';
+      var norm = normalizeTextForPdf(runs[r].text);
+      // Split preserving spaces as separate attachable tokens
+      var parts = norm.match(/\S+|\s+/g) || [];
+      for (var pi = 0; pi < parts.length; pi++) {
+        var tok = parts[pi];
+        if (tok.length > maxChars && !/^\s+$/.test(tok)) {
+          // Break very long URLs/identifiers cleanly across lines
+          for (var cut = 0; cut < tok.length; cut += maxChars) {
+            tokens.push({ text: tok.slice(cut, cut + maxChars), font: font, space: false });
+          }
+        } else {
+          tokens.push({ text: tok, font: font, space: /^\s+$/.test(tok) });
+        }
+      }
+    }
+    var lines = [];
+    var cur = [];
+    var curLen = 0;
+
+    function pushCur() {
+      // Trim trailing whitespace run
+      while (cur.length && /^\s+$/.test(cur[cur.length - 1].text)) cur.pop();
+      if (cur.length) lines.push(cur);
+      cur = [];
+      curLen = 0;
+    }
+
+    for (var ti = 0; ti < tokens.length; ti++) {
+      var t = tokens[ti];
+      if (t.space && curLen === 0) continue; // skip leading space on wrapped line
+      if (curLen + t.text.length > maxChars && curLen > 0) {
+        pushCur();
+        if (t.space) continue;
+      }
+      if (cur.length && cur[cur.length - 1].font === t.font) {
+        cur[cur.length - 1].text += t.text;
+      } else {
+        cur.push({ text: t.text, font: t.font });
+      }
+      curLen += t.text.length;
+    }
+    pushCur();
+    return lines.length ? lines : [[{ text: '', font: 'F1' }]];
+  }
+
+  function wrapPlain(text, size, maxWidth, font) {
+    return wrapRuns([{ text: text, font: font || 'F1' }], size, maxWidth);
+  }
+
+  function extractSheetData(sheetEl) {
+    var blocks = [];
+    var content = sheetEl.querySelector('.resume-sheet-content');
+    if (!content) return blocks;
+
+    for (var child = content.firstElementChild; child; child = child.nextElementSibling) {
+      var cls = child.className || '';
+      if (child.tagName === 'H3' && cls.indexOf('resume-heading') !== -1) {
+        blocks.push({ type: 'heading', text: child.textContent.trim() });
+      } else if (child.tagName === 'P' && cls.indexOf('resume-p') !== -1) {
+        blocks.push({ type: 'para', text: child.textContent.trim() });
+      } else if (cls.indexOf('resume-bullet') !== -1) {
+        var bc = child.querySelector('.bullet-content');
+        if (bc) {
+          var st = bc.querySelector('strong');
+          if (st && bc.firstChild === st) {
+            var head = st.textContent.trim();
+            var full = bc.textContent.trim();
+            var tail = full.indexOf(head) === 0 ? full.slice(head.length).trim() : full;
+            blocks.push({ type: 'bullet', head: head, tail: tail });
+          } else {
+            blocks.push({ type: 'bullet', head: '', tail: bc.textContent.trim() });
+          }
+        }
+      } else if (cls.indexOf('skills-table-wrap') !== -1) {
+        var sRows = [];
+        child.querySelectorAll('tr').forEach(function (tr) {
+          var tds = tr.querySelectorAll('td');
+          if (tds.length >= 2) sRows.push([tds[0].textContent.trim(), tds[1].textContent.trim()]);
+        });
+        if (sRows.length) blocks.push({ type: 'skills', rows: sRows });
+      } else if (child.tagName === 'H4' && cls.indexOf('exp-role-title') !== -1) {
+        var et = child.textContent.trim();
+        var sep = et.indexOf(' — ');
+        if (sep !== -1) blocks.push({ type: 'exp', head: et.slice(0, sep), rest: et.slice(sep) });
+        else blocks.push({ type: 'exp', head: et, rest: '' });
+      } else if (cls.indexOf('project-entry') !== -1) {
+        var pn = child.querySelector('.proj-name');
+        var ps = child.querySelector('.proj-summary');
+        var sub = [];
+        child.querySelectorAll('.proj-metrics-line, .proj-code-line, .proj-run-line').forEach(function (el) {
+          sub.push(el.textContent.trim());
+        });
+        blocks.push({
+          type: 'project',
+          name: pn ? pn.textContent.trim() : '',
+          summary: ps ? ps.textContent.trim() : '',
+          details: sub
+        });
+      } else if (cls.indexOf('resume-table-wrapper') !== -1) {
+        var headers = [];
+        child.querySelectorAll('thead th').forEach(function (th) { headers.push(th.textContent.trim()); });
+        var tRows = [];
+        child.querySelectorAll('tbody tr').forEach(function (tr) {
+          var cells = [];
+          tr.querySelectorAll('td').forEach(function (td) { cells.push(td.textContent.trim()); });
+          tRows.push({ cells: cells, highlight: tr.className.indexOf('highlight-row') !== -1 });
+        });
+        if (headers.length || tRows.length) blocks.push({ type: 'table', headers: headers, rows: tRows });
+      } else if (child.tagName === 'PRE' && cls.indexOf('code-block') !== -1) {
+        blocks.push({ type: 'code', text: child.textContent.trim() });
+      }
+    }
+    return blocks;
+  }
+
+  async function extractQrGrayscale(sheetEl) {
+    try {
+      var img = (sheetEl && sheetEl.querySelector('.resume-qr-img')) || document.querySelector('.resume-qr-img');
+      if (!img || !img.complete || !img.naturalWidth) return null;
+      var size = 140;
+      var canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0, size, size);
+      var rgba = ctx.getImageData(0, 0, size, size).data;
+      var gray = new Uint8Array(size * size);
+      for (var i = 0, j = 0; i < rgba.length; i += 4, j++) {
+        gray[j] = Math.round(0.299 * rgba[i] + 0.587 * rgba[i + 1] + 0.114 * rgba[i + 2]);
+      }
+      var compressed = await deflateZlib(gray);
+      return { width: size, height: size, data: compressed || gray, flate: !!compressed };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function buildPdfBytes(blocks, spec, qrImage) {
+    var W = 612, H = 792;
+    var ML = 36, MR = 36, MT = 34, MB = 34;
+    var CW = W - ML - MR; // 540 pt
+
+    var pages = [];
+    var ops = [];
+    var annots = [];
+    var y = H - MT;
+
+    function newPage() {
+      if (ops.length) pages.push({ ops: ops.join('\n'), annots: annots });
+      ops = [];
+      annots = [];
+      y = H - MT;
+    }
+
+    function ensure(pts) {
+      if (y - pts < MB + 12) newPage();
+    }
+
+    function fmt(n) { return (Math.round(n * 100) / 100).toString(); }
+
+    function setRgbFill(r, g, b) { ops.push(fmt(r) + ' ' + fmt(g) + ' ' + fmt(b) + ' rg'); }
+    function setRgbStroke(r, g, b) { ops.push(fmt(r) + ' ' + fmt(g) + ' ' + fmt(b) + ' RG'); }
+
+    function drawRect(x, bottomY, w, h, fillRgb, strokeRgb, lineW) {
+      ops.push('q');
+      if (fillRgb) setRgbFill(fillRgb[0], fillRgb[1], fillRgb[2]);
+      if (strokeRgb) {
+        setRgbStroke(strokeRgb[0], strokeRgb[1], strokeRgb[2]);
+        ops.push(fmt(lineW || 0.5) + ' w');
+      }
+      ops.push(fmt(x) + ' ' + fmt(bottomY) + ' ' + fmt(w) + ' ' + fmt(h) + ' re ' + (fillRgb && strokeRgb ? 'B' : (fillRgb ? 'f' : 'S')));
+      ops.push('Q');
+    }
+
+    function drawLine(x1, y1, x2, y2, rgb, lw) {
+      ops.push('q');
+      setRgbStroke(rgb[0], rgb[1], rgb[2]);
+      ops.push(fmt(lw || 0.5) + ' w');
+      ops.push(fmt(x1) + ' ' + fmt(y1) + ' m ' + fmt(x2) + ' ' + fmt(y2) + ' l S');
+      ops.push('Q');
+    }
+
+    function addUriAnnot(x1, y1, x2, y2, url) {
+      if (!url) return;
+      annots.push({ rect: [fmt(x1), fmt(y1), fmt(x2), fmt(y2)], uri: url });
+    }
+
+    function drawLineRuns(x, baselineY, runs, size, rgb) {
+      var curX = x;
+      var cw = charWidth(size);
+      ops.push('q');
+      if (rgb) setRgbFill(rgb[0], rgb[1], rgb[2]);
+      else setRgbFill(0.08, 0.08, 0.08);
+      for (var i = 0; i < runs.length; i++) {
+        var r = runs[i];
+        if (!r.text) continue;
+        ops.push('BT /' + r.font + ' ' + fmt(size) + ' Tf ' + fmt(curX) + ' ' + fmt(baselineY) + ' Td ' + pdfStr(r.text) + ' Tj ET');
+        // Detect URLs inside run for clickable annotations
+        var norm = normalizeTextForPdf(r.text);
+        var urlRx = /(https?:\/\/[^\s),;]+|github\.com\/[A-Za-z0-9_.\-\/]+|linkedin\.com\/in\/[A-Za-z0-9_\-]+|[A-Za-z0-9_.+-]+@[A-Za-z0-9-]+\.[A-Za-z0-9-.]+)/g;
+        var m;
+        while ((m = urlRx.exec(norm)) !== null) {
+          var raw = m[0];
+          var href = raw.indexOf('@') !== -1 && raw.indexOf('http') !== 0 ? ('mailto:' + raw)
+            : (raw.indexOf('http') === 0 ? raw : ('https://' + raw));
+          var lx1 = curX + m.index * cw;
+          var lx2 = lx1 + raw.length * cw;
+          addUriAnnot(lx1, baselineY - 2, lx2, baselineY + size, href);
+        }
+        curX += norm.length * cw;
+      }
+      ops.push('Q');
+    }
+
+    function drawCentered(cx, baselineY, text, size, font, rgb) {
+      var norm = normalizeTextForPdf(text);
+      var tw = norm.length * charWidth(size);
+      drawLineRuns(cx - tw / 2, baselineY, [{ text: norm, font: font || 'F1' }], size, rgb);
+    }
+
+    function drawHeading(text) {
+      ensure(42);
+      y -= 8;
+      var size = 8.4;
+      drawLineRuns(ML, y - size, [{ text: text, font: 'F2' }], size, [0.05, 0.05, 0.05]);
+      y -= (size + 3);
+      drawLine(ML, y, ML + CW, y, [0.15, 0.15, 0.15], 0.75);
+      y -= 6;
+    }
+
+    function drawParagraph(text, size, lead, rgb) {
+      size = size || 7.4;
+      lead = lead || 10.2;
+      var lines = wrapPlain(text, size, CW, 'F1');
+      for (var i = 0; i < lines.length; i++) {
+        ensure(lead + 2);
+        drawLineRuns(ML, y - size, lines[i], size, rgb);
+        y -= lead;
+      }
+      y -= 3;
+    }
+
+    function drawBullet(head, tail) {
+      var size = 7.3;
+      var lead = 10.0;
+      var indent = 10;
+      var runs = [];
+      if (head) runs.push({ text: head + (tail ? ' ' : ''), font: 'F2' });
+      if (tail) runs.push({ text: tail, font: 'F1' });
+      var lines = wrapRuns(runs, size, CW - indent);
+      ensure(Math.min(lines.length, 2) * lead + 3);
+      for (var i = 0; i < lines.length; i++) {
+        ensure(lead + 2);
+        if (i === 0) drawLineRuns(ML + 2, y - size, [{ text: '•', font: 'F2' }], size, [0.08, 0.08, 0.08]);
+        drawLineRuns(ML + indent, y - size, lines[i], size);
+        y -= lead;
+      }
+      y -= 2.5;
+    }
+
+    function drawTwoColTable(headers, rows, col1Ratio) {
+      var w1 = Math.round(CW * (col1Ratio || 0.27));
+      var w2 = CW - w1;
+      var padX = 5, padY = 4;
+      var size = 7.0, lead = 9.4;
+
+      function renderHeader() {
+        if (!headers) return;
+        var h1 = wrapPlain(headers[0], size, w1 - padX * 2, 'F2');
+        var h2 = wrapPlain(headers[1], size, w2 - padX * 2, 'F2');
+        var nLines = Math.max(h1.length, h2.length);
+        var rowH = nLines * lead + padY * 2;
+        ensure(rowH + 18);
+        drawRect(ML, y - rowH, CW, rowH, [0.95, 0.96, 0.97], null, 0);
+        for (var i = 0; i < h1.length; i++) drawLineRuns(ML + padX, y - padY - size - i * lead, h1[i], size, [0.06, 0.06, 0.06]);
+        for (var j = 0; j < h2.length; j++) drawLineRuns(ML + w1 + padX, y - padY - size - j * lead, h2[j], size, [0.06, 0.06, 0.06]);
+        drawLine(ML, y - rowH, ML + CW, y - rowH, [0.55, 0.55, 0.55], 0.7);
+        y -= rowH;
+      }
+
+      renderHeader();
+      for (var ri = 0; ri < rows.length; ri++) {
+        var c1Lines = wrapPlain(rows[ri][0], size, w1 - padX * 2, 'F2');
+        var c2Lines = wrapPlain(rows[ri][1], size, w2 - padX * 2, 'F1');
+        var nLines = Math.max(c1Lines.length, c2Lines.length);
+        var rowH = nLines * lead + padY * 2;
+        if (y - rowH < MB + 12) {
+          newPage();
+          renderHeader();
+        }
+        for (var a = 0; a < c1Lines.length; a++) drawLineRuns(ML + padX, y - padY - size - a * lead, c1Lines[a], size, [0.06, 0.06, 0.06]);
+        for (var b = 0; b < c2Lines.length; b++) drawLineRuns(ML + w1 + padX, y - padY - size - b * lead, c2Lines[b], size, [0.12, 0.12, 0.12]);
+        drawLine(ML, y - rowH, ML + CW, y - rowH, [0.85, 0.85, 0.85], 0.45);
+        y -= rowH;
+      }
+      y -= 5;
+    }
+
+    function drawDataTable(headers, rows) {
+      var nCols = headers.length || (rows[0] ? rows[0].cells.length : 0);
+      if (!nCols) return;
+      var size = nCols >= 8 ? 5.6 : (nCols >= 6 ? 6.1 : 6.6);
+      var lead = size + 2.4;
+      var padX = 3, padY = 3;
+
+      // Measure natural char width per column
+      var maxLens = [];
+      for (var c = 0; c < nCols; c++) maxLens[c] = Math.max(4, (headers[c] || '').length);
+      for (var r = 0; r < rows.length; r++) {
+        for (var c2 = 0; c2 < nCols; c2++) {
+          var v = (rows[r].cells[c2] || '').length;
+          if (v > maxLens[c2]) maxLens[c2] = Math.min(v, 48);
+        }
+      }
+      var sumLen = 0;
+      for (var c3 = 0; c3 < nCols; c3++) sumLen += maxLens[c3];
+      var colW = [];
+      var used = 0;
+      for (var c4 = 0; c4 < nCols; c4++) {
+        var w = c4 === nCols - 1 ? (CW - used) : Math.max(28, Math.floor((maxLens[c4] / sumLen) * CW));
+        colW.push(w);
+        used += w;
+      }
+
+      function renderRow(cells, isHeader, isHighlight) {
+        var wrapped = [];
+        var maxL = 1;
+        for (var ci = 0; ci < nCols; ci++) {
+          var fnt = (isHeader || isHighlight || ci === 0) ? 'F2' : 'F1';
+          var wl = wrapPlain(cells[ci] || '', size, Math.max(16, colW[ci] - padX * 2), fnt);
+          wrapped.push(wl);
+          if (wl.length > maxL) maxL = wl.length;
+        }
+        var rowH = maxL * lead + padY * 2;
+        if (!isHeader && y - rowH < MB + 12) {
+          newPage();
+          if (headers.length) renderRow(headers, true, false);
+        }
+        if (isHeader) drawRect(ML, y - rowH, CW, rowH, [0.94, 0.95, 0.97], null, 0);
+        else if (isHighlight) drawRect(ML, y - rowH, CW, rowH, [0.96, 0.96, 0.94], null, 0);
+
+        var cx = ML;
+        for (var ci2 = 0; ci2 < nCols; ci2++) {
+          var lines = wrapped[ci2];
+          for (var li = 0; li < lines.length; li++) {
+            drawLineRuns(cx + padX, y - padY - size - li * lead, lines[li], size, isHeader ? [0.05, 0.05, 0.05] : [0.1, 0.1, 0.1]);
+          }
+          cx += colW[ci2];
+        }
+        drawLine(ML, y - rowH, ML + CW, y - rowH, isHeader ? [0.55, 0.55, 0.55] : [0.86, 0.86, 0.86], isHeader ? 0.7 : 0.4);
+        y -= rowH;
+      }
+
+      ensure(36);
+      if (headers.length) renderRow(headers, true, false);
+      for (var ri = 0; ri < rows.length; ri++) renderRow(rows[ri].cells, false, rows[ri].highlight);
+      y -= 5;
+    }
+
+    // ---- Page 1 Header (matches Menlo Word/LibreOffice Header Table) ----
+    var topY = y;
+    var leftW = 412;
+    var rightX = ML + 422;
+    var rightW = CW - 422; // 118 pt
+    var rightCx = rightX + rightW / 2;
+
+    // Left column: Name, dynamic role headline, contact lines
+    var ly = topY;
+    drawLineRuns(ML, ly - 17, [{ text: 'Alexander Sorrell', font: 'F2' }], 17.5, [0.04, 0.04, 0.04]);
+    ly -= 24;
+
+    var roleLineText = (spec.headerRole || 'AI Principal / Builder / Breaker — Verification & Evaluation') + ' · (817) 996-6123 · alexander.sorrell.it@gmail.com';
+    var roleLines = wrapRuns([
+      { text: spec.headerRole || 'AI Principal / Builder / Breaker — Verification & Evaluation', font: 'F2' },
+      { text: ' · (817) 996-6123 · alexander.sorrell.it@gmail.com', font: 'F1' }
+    ], 7.6, leftW);
+    for (var rl = 0; rl < roleLines.length; rl++) {
+      drawLineRuns(ML, ly - 7.6, roleLines[rl], 7.6, [0.06, 0.06, 0.06]);
+      ly -= 10.6;
+    }
+    ly -= 1;
+    drawLineRuns(ML, ly - 7.5, [{ text: 'linkedin.com/in/alexander-sorrell-it · github.com/Alexander-Sorrell-IT', font: 'F1' }], 7.5, [0.1, 0.1, 0.1]);
+    ly -= 11;
+    drawLineRuns(ML, ly - 7.2, [{ text: 'Colleyville, TX (Dallas–Fort Worth) — open to remote, onsite, or relocation', font: 'F3' }], 7.2, [0.22, 0.22, 0.22]);
+    ly -= 12;
+
+    // Right column: Starreckon QR code & verified audit caption
+    var ry = topY;
+    drawCentered(rightCx, ry - 5.2, 'github.com/Alexander-Sorrell-IT/', 5.1, 'F1', [0.22, 0.22, 0.22]);
+    ry -= 6.8;
+    drawCentered(rightCx, ry - 5.2, 'starreckon', 5.1, 'F1', [0.22, 0.22, 0.22]);
+    ry -= 6.8;
+    drawCentered(rightCx, ry - 5.2, 'npx starreckon', 5.1, 'F1', [0.22, 0.22, 0.22]);
+    ry -= 8.5;
+
+    var qrSize = 72;
+    var qrX = rightCx - qrSize / 2;
+    var qrBottom = ry - qrSize;
+    if (qrImage) {
+      ops.push('q ' + fmt(qrSize) + ' 0 0 ' + fmt(qrSize) + ' ' + fmt(qrX) + ' ' + fmt(qrBottom) + ' cm /Im1 Do Q');
+    } else {
+      drawRect(qrX, qrBottom, qrSize, qrSize, [0.97, 0.97, 0.97], [0.7, 0.7, 0.7], 0.6);
+      drawCentered(rightCx, qrBottom + qrSize / 2, 'STARRECKON QR', 5.5, 'F2', [0.2, 0.2, 0.2]);
+    }
+    addUriAnnot(qrX, qrBottom, qrX + qrSize, qrBottom + qrSize, STARRECKON_CARD_URL);
+    ry = qrBottom - 3;
+
+    drawCentered(rightCx, ry - 5.2, 'VERIFIED AUDIT · 30.1', 5.1, 'F2', [0.12, 0.12, 0.12]);
+    ry -= 6.6;
+    drawCentered(rightCx, ry - 5.2, 'MASTERWORK', 5.1, 'F2', [0.12, 0.12, 0.12]);
+    ry -= 6.8;
+    drawCentered(rightCx, ry - 4.8, 'Scan: audited AI-work & token card', 4.7, 'F1', [0.28, 0.28, 0.28]);
+    ry -= 6.2;
+    drawCentered(rightCx, ry - 4.8, '(109.4B tokens)', 4.7, 'F1', [0.28, 0.28, 0.28]);
+    ry -= 6;
+
+    y = Math.min(ly, ry) - 4;
+
+    // ---- Splice ROLE ALIGNMENT & FEATURED PROOF right after PROFESSIONAL SUMMARY ----
+    var finalBlocks = [];
+    var injected = false;
+    var headingCount = 0;
+    for (var bi = 0; bi < blocks.length; bi++) {
+      var blk = blocks[bi];
+      if (blk.type === 'heading') {
+        headingCount++;
+        if (headingCount === 2 && spec.hasRoles && !injected) {
+          injected = true;
+          finalBlocks.push({ type: 'heading', text: 'ROLE ALIGNMENT & FEATURED PROOF' });
+          if (spec.summaryText) finalBlocks.push({ type: 'para', text: spec.summaryText });
+          if (spec.rows && spec.rows.length) {
+            finalBlocks.push({
+              type: 'align_table',
+              rows: spec.rows.map(function (r) {
+                var lt = (r[2] && r[2].indexOf('http') === 0) ? (' (' + r[2].replace(/^https?:\/\//, '') + ')') : '';
+                return [r[0], r[1] + lt];
+              })
+            });
+          }
+          for (var fi = 0; fi < (spec.featured || []).length; fi++) {
+            var fc = spec.featured[fi];
+            var ltxt = fc.cleanHref ? (' (' + fc.cleanHref + ')') : '';
+            finalBlocks.push({
+              type: 'bullet',
+              head: 'Featured — ' + fc.title + '.',
+              tail: fc.desc + ltxt
+            });
+          }
+        }
+      }
+      finalBlocks.push(blk);
+    }
+
+    // ---- Render all blocks ----
+    for (var k = 0; k < finalBlocks.length; k++) {
+      var b = finalBlocks[k];
+      if (b.type === 'heading') {
+        drawHeading(b.text);
+      } else if (b.type === 'para') {
+        drawParagraph(b.text);
+      } else if (b.type === 'bullet') {
+        drawBullet(b.head, b.tail);
+      } else if (b.type === 'align_table') {
+        drawTwoColTable(['What the role asks for', 'Proof'], b.rows, 0.30);
+      } else if (b.type === 'skills') {
+        drawTwoColTable(null, b.rows, 0.27);
+      } else if (b.type === 'exp') {
+        ensure(32);
+        y -= 3;
+        var expLines = wrapRuns([
+          { text: b.head, font: 'F2' },
+          { text: b.rest || '', font: 'F1' }
+        ], 7.5, CW);
+        for (var ei = 0; ei < expLines.length; ei++) {
+          ensure(11);
+          drawLineRuns(ML, y - 7.5, expLines[ei], 7.5, [0.05, 0.05, 0.05]);
+          y -= 10.2;
+        }
+        y -= 1.5;
+      } else if (b.type === 'project') {
+        ensure(26);
+        var pRuns = [{ text: b.name, font: 'F2' }];
+        if (b.summary) pRuns.push({ text: ' — ' + b.summary, font: 'F1' });
+        var pLines = wrapRuns(pRuns, 7.2, CW);
+        for (var pl = 0; pl < pLines.length; pl++) {
+          ensure(10);
+          drawLineRuns(ML, y - 7.2, pLines[pl], 7.2, [0.08, 0.08, 0.08]);
+          y -= 9.6;
+        }
+        for (var di = 0; di < (b.details || []).length; di++) {
+          var dLines = wrapPlain(b.details[di], 6.4, CW - 4, 'F1');
+          for (var dl = 0; dl < dLines.length; dl++) {
+            ensure(9);
+            drawLineRuns(ML + 4, y - 6.4, dLines[dl], 6.4, [0.28, 0.28, 0.28]);
+            y -= 8.6;
+          }
+        }
+        y -= 4;
+      } else if (b.type === 'table') {
+        drawDataTable(b.headers, b.rows);
+      } else if (b.type === 'code') {
+        var cLines = wrapPlain(b.text, 6.8, CW - 12, 'F1');
+        var boxH = cLines.length * 9.2 + 8;
+        ensure(boxH + 4);
+        drawRect(ML, y - boxH, CW, boxH, [0.96, 0.97, 0.98], [0.82, 0.84, 0.86], 0.5);
+        for (var ci = 0; ci < cLines.length; ci++) {
+          drawLineRuns(ML + 6, y - 4 - 6.8 - ci * 9.2, cLines[ci], 6.8, [0.1, 0.1, 0.1]);
+        }
+        y -= (boxH + 4);
+      }
+    }
+
+    if (ops.length) pages.push({ ops: ops.join('\n'), annots: annots });
+
+    // Add crisp subtle page numbers on multi-page PDFs
+    if (pages.length > 1) {
+      for (var pi = 0; pi < pages.length; pi++) {
+        var foot = 'Alexander Sorrell · Page ' + (pi + 1) + ' of ' + pages.length;
+        var fw = foot.length * charWidth(6.2);
+        pages[pi].ops += '\nq 0.42 0.42 0.42 rg BT /F1 6.2 Tf ' + fmt(W - MR - fw) + ' 18 Td ' + pdfStr(foot) + ' Tj ET Q\n';
+      }
+    }
+
+    // ---- Assemble valid PDF 1.4 binary with exact byte offsets ----
+    var objects = []; // 1-indexed via objects[id - 1]
+    function addObj(parts) {
+      objects.push(parts);
+      return objects.length;
+    }
+
+    var catalogId = addObj([]); // 1
+    var pagesId = addObj([]);   // 2
+    var f1Id = addObj([utf8Encode('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>')]);
+    var f2Id = addObj([utf8Encode('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>')]);
+    var f3Id = addObj([utf8Encode('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Oblique /Encoding /WinAnsiEncoding >>')]);
+
+    var qrObjId = null;
+    if (qrImage) {
+      var imgDict = '<< /Type /XObject /Subtype /Image /Width ' + qrImage.width +
+        ' /Height ' + qrImage.height +
+        ' /ColorSpace /DeviceGray /BitsPerComponent 8' +
+        (qrImage.flate ? ' /Filter /FlateDecode' : '') +
+        ' /Length ' + qrImage.data.length + ' >>\nstream\n';
+      qrObjId = addObj([utf8Encode(imgDict), qrImage.data, utf8Encode('\nendstream')]);
+    }
+
+    var xobjEntry = qrObjId ? (' /XObject << /Im1 ' + qrObjId + ' 0 R >>') : '';
+    var resDict = '<< /Font << /F1 ' + f1Id + ' 0 R /F2 ' + f2Id + ' 0 R /F3 ' + f3Id + ' 0 R >>' + xobjEntry + ' >>';
+
+    var pageIds = [];
+    for (var p = 0; p < pages.length; p++) {
+      var rawStream = utf8Encode(pages[p].ops);
+      var compStream = await deflateZlib(rawStream);
+      var sBytes = compStream || rawStream;
+      var sHdr = '<< ' + (compStream ? '/Filter /FlateDecode ' : '') + '/Length ' + sBytes.length + ' >>\nstream\n';
+      var contentId = addObj([utf8Encode(sHdr), sBytes, utf8Encode('\nendstream')]);
+
+      var annotIds = [];
+      for (var ai = 0; ai < pages[p].annots.length; ai++) {
+        var an = pages[p].annots[ai];
+        var aStr = '<< /Type /Annot /Subtype /Link /Rect [' + an.rect.join(' ') + '] /Border [0 0 0] /A << /S /URI /URI ' + pdfStr(an.uri) + ' >> >>';
+        annotIds.push(addObj([utf8Encode(aStr)]) + ' 0 R');
+      }
+      var annotsStr = annotIds.length ? (' /Annots [' + annotIds.join(' ') + ']') : '';
+      var pageStr = '<< /Type /Page /Parent ' + pagesId + ' 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources ' + resDict + ' /Contents ' + contentId + ' 0 R' + annotsStr + ' >>';
+      pageIds.push(addObj([utf8Encode(pageStr)]));
+    }
+
+    objects[catalogId - 1] = [utf8Encode('<< /Type /Catalog /Pages ' + pagesId + ' 0 R >>')];
+    objects[pagesId - 1] = [utf8Encode('<< /Type /Pages /Kids [' + pageIds.map(function (id) { return id + ' 0 R'; }).join(' ') + '] /Count ' + pageIds.length + ' >>')];
+
+    var pdfHeader = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]);
+    var chunks = [pdfHeader];
+    var byteLen = pdfHeader.length;
+    var offsets = [0]; // object 0
+
+    for (var oi = 0; oi < objects.length; oi++) {
+      offsets.push(byteLen);
+      var hdr = utf8Encode((oi + 1) + ' 0 obj\n');
+      var ftr = utf8Encode('\nendobj\n');
+      chunks.push(hdr);
+      byteLen += hdr.length;
+      for (var partIdx = 0; partIdx < objects[oi].length; partIdx++) {
+        chunks.push(objects[oi][partIdx]);
+        byteLen += objects[oi][partIdx].length;
+      }
+      chunks.push(ftr);
+      byteLen += ftr.length;
+    }
+
+    var xrefOff = byteLen;
+    var xref = 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
+    for (var xi = 1; xi < offsets.length; xi++) {
+      var sOff = String(offsets[xi]);
+      while (sOff.length < 10) sOff = '0' + sOff;
+      xref += sOff + ' 00000 n \n';
+    }
+    xref += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root ' + catalogId + ' 0 R >>\nstartxref\n' + xrefOff + '\n%%EOF\n';
+    chunks.push(utf8Encode(xref));
+
+    return concatU8(chunks);
+  }
+
+  function triggerDownload(bytes, mime, filename) {
+    var blob = new Blob([bytes], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 60000);
+  }
+
+  var _docxCache = {};
+  async function downloadDynamicDocx(baseDocxUrl, spec, filename) {
+    var baseU8 = _docxCache[baseDocxUrl];
+    if (!baseU8) {
+      var resp = await fetch(baseDocxUrl);
+      if (!resp.ok) throw new Error('Failed to fetch base DOCX (' + resp.status + '): ' + baseDocxUrl);
+      baseU8 = new Uint8Array(await resp.arrayBuffer());
+      _docxCache[baseDocxUrl] = baseU8;
+    }
+    var outBytes = await buildDocxBytes(baseU8, spec);
+    triggerDownload(outBytes, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', filename);
+  }
+
+  async function downloadDynamicPdf(sheetEl, spec, filename) {
+    var blocks = extractSheetData(sheetEl);
+    var qrImg = await extractQrGrayscale(sheetEl);
+    var outBytes = await buildPdfBytes(blocks, spec, qrImg);
+    triggerDownload(outBytes, 'application/pdf', filename);
+  }
+
+  global.ResumeExport = {
+    buildDocxBytes: buildDocxBytes,
+    buildPdfBytes: buildPdfBytes,
+    extractSheetData: extractSheetData,
+    downloadDynamicDocx: downloadDynamicDocx,
+    downloadDynamicPdf: downloadDynamicPdf
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script><script>(function () {
   var data = JSON.parse(document.getElementById('lens-data').textContent);
   var lensBtns = Array.prototype.slice.call(document.querySelectorAll('[data-lens-btn]'));
   var roleBtns = document.querySelectorAll('[data-role-btn]');
@@ -3807,41 +4954,264 @@
   var q = new URLSearchParams(location.search);
   var ALIAS = { 'public': 1, 'alexander-sorrell-it': 1, 'matrixbuilderops': 1 };
 
-  var state = { lens: 'engineer', roles: [], pinnedCompanyRole: null, manualLens: false };
+  var state = { lens: 'engineer', engTab: 'public', roles: [], pinnedCompanyRole: null, manualLens: false };
+  var currentPlan = null;
   var sampleDl = document.querySelector('.download-bar a.dl-pdf');
   var dlPrefix = (sampleDl && sampleDl.getAttribute('href').indexOf('/assets/downloads/') === 0) ? '/assets/downloads/' : 'downloads/';
 
-  // Snapshot original download bar targets so clearing roles restores base files
-  document.querySelectorAll('.download-bar').forEach(function (bar) {
-    var pdf = bar.querySelector('a.dl-pdf');
-    var docx = bar.querySelector('a.dl-docx');
-    var lbl = bar.querySelector('.download-label strong');
-    if (pdf) bar.dataset.origPdf = pdf.getAttribute('href');
-    if (docx) bar.dataset.origDocx = docx.getAttribute('href');
-    if (lbl) bar.dataset.origTitle = lbl.textContent;
-  });
-
-  function updateDownloadBars(activeObjs) {
-    var single = activeObjs.length === 1 ? activeObjs[0] : null;
-    document.querySelectorAll('.download-bar').forEach(function (bar) {
+  // Snapshot original download bars & header role titles so clearing roles restores base views
+  document.querySelectorAll('.resume-sheet').forEach(function (sheet) {
+    var hr = sheet.querySelector('.header-role');
+    if (hr) sheet.dataset.origRole = hr.textContent;
+    var bar = sheet.querySelector('.download-bar');
+    if (bar) {
       var pdf = bar.querySelector('a.dl-pdf');
       var docx = bar.querySelector('a.dl-docx');
       var lbl = bar.querySelector('.download-label strong');
-      var inActiveLens = bar.closest('div[data-lens]') && bar.closest('div[data-lens]').dataset.lens === state.lens;
-      if (single && single.doc_stem && inActiveLens) {
-        var base = dlPrefix + 'roles/' + encodeURIComponent(single.doc_stem);
-        if (pdf) pdf.setAttribute('href', base + '.pdf');
-        if (docx) docx.setAttribute('href', base + '.docx');
-        if (lbl) lbl.textContent = (single.company ? single.company + ' — ' : '') + single.role + ' (Tailored)';
+      if (pdf) bar.dataset.origPdf = pdf.getAttribute('href');
+      if (docx) bar.dataset.origDocx = docx.getAttribute('href');
+      if (lbl) bar.dataset.origTitle = lbl.textContent;
+
+      [pdf, docx].forEach(function (btn, idx) {
+        if (!btn) return;
+        var kind = idx === 0 ? 'pdf' : 'docx';
+        btn.addEventListener('click', function (e) {
+          if (currentPlan && currentPlan.mode === 'dynamic' && currentPlan.sheetEl === sheet) {
+            e.preventDefault();
+            runDynamicExport(btn, kind, currentPlan);
+          }
+        });
+      });
+    }
+  });
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+  function sanitizeFilenamePart(s) {
+    return String(s || '')
+      .replace(/\//g, ' & ')
+      .replace(/[\\:*?"<>|,]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function lensRoleSuffix(lens) {
+    if (lens === 'creative') return 'World Design & Interactive Systems';
+    if (lens === 'combined') return 'Verification, Evals & World Design';
+    return 'Verification, Evaluation & Systems';
+  }
+
+  function computeHeaderRole(activeObjs, lens) {
+    if (!activeObjs.length) return null;
+    if (activeObjs.length === 1) {
+      var r = activeObjs[0];
+      if (r.company) {
+        var extra = lens !== r.lens ? (' (' + data.lenses[lens].label + ')') : '';
+        return r.role + ' — Tailored for ' + r.company + extra;
+      }
+      return r.role + ' — ' + lensRoleSuffix(lens);
+    }
+    var joined = activeObjs.map(function (r) {
+      return r.company ? (r.company + ' — ' + r.role) : r.role;
+    }).join(' + ');
+    return joined + ' — ' + lensRoleSuffix(lens);
+  }
+
+  function activeBaseInfo() {
+    if (state.lens === 'creative') {
+      return {
+        label: data.lenses.creative.label,
+        docStem: data.lenses.creative.doc_stem,
+        sheetEl: document.querySelector('[data-creative-pane="resume"]'),
+        isNonPublicTab: false
+      };
+    }
+    if (state.lens === 'combined') {
+      return {
+        label: data.lenses.combined.label,
+        docStem: data.lenses.combined.doc_stem,
+        sheetEl: document.querySelector('[data-combined-pane="resume"]'),
+        isNonPublicTab: false
+      };
+    }
+    var tabs = data.eng_tabs || {};
+    var t = tabs[state.engTab] || tabs['public'] || { label: 'All Public Repos', doc_stem: data.lenses.engineer.doc_stem };
+    var sheetEl = document.getElementById(state.engTab) || document.getElementById('public');
+    return {
+      label: t.label,
+      docStem: t.doc_stem,
+      sheetEl: sheetEl,
+      isNonPublicTab: state.engTab !== 'public'
+    };
+  }
+
+  function dedupRows(activeObjs) {
+    var seen = {}, rows = [];
+    activeObjs.forEach(function (r) {
+      r.map.forEach(function (row) {
+        var key = row[0] + '|' + row[1];
+        if (!seen[key]) { seen[key] = 1; rows.push(row); }
+      });
+    });
+    return rows;
+  }
+
+  function buildDownloadPlan(activeObjs, featuredIds) {
+    var base = activeBaseInfo();
+    var L = data.lenses[state.lens] || data.lenses.engineer;
+    var basePdfUrl = dlPrefix + encodeURIComponent(base.docStem + '.pdf');
+    var baseDocxUrl = dlPrefix + encodeURIComponent(base.docStem + '.docx');
+
+    // Case 0: No roles selected -> exact pre-built base PDF/DOCX for active lens & sub-tab
+    if (!activeObjs.length) {
+      var viewName = (state.lens === 'engineer' && base.isNonPublicTab) ? base.label : L.label;
+      return {
+        mode: 'static',
+        sheetEl: base.sheetEl,
+        pdfUrl: basePdfUrl,
+        docxUrl: baseDocxUrl,
+        barLabel: null,
+        whyPdfLabel: 'Download ' + viewName + ' PDF',
+        whyDocxLabel: 'Download DOCX',
+        pdfFilename: base.docStem + '.pdf',
+        docxFilename: base.docStem + '.docx'
+      };
+    }
+
+    // Case 1: Single role on its canonical lens & default public scope -> exact pre-built role PDF/DOCX
+    if (
+      activeObjs.length === 1 &&
+      activeObjs[0].doc_stem &&
+      state.lens === activeObjs[0].lens &&
+      !base.isNonPublicTab
+    ) {
+      var r0 = activeObjs[0];
+      var rBase = dlPrefix + 'roles/' + encodeURIComponent(r0.doc_stem);
+      return {
+        mode: 'static',
+        sheetEl: base.sheetEl,
+        pdfUrl: rBase + '.pdf',
+        docxUrl: rBase + '.docx',
+        barLabel: (r0.company ? r0.company + ' — ' : '') + r0.role + ' (Tailored)',
+        whyPdfLabel: 'Download Role PDF',
+        whyDocxLabel: 'Download Role DOCX',
+        pdfFilename: r0.doc_stem + '.pdf',
+        docxFilename: r0.doc_stem + '.docx'
+      };
+    }
+
+    // Case 2: Dynamic exact match (2+ combined roles, OR 1 role + overridden lens, OR 1 role + sub-tab)
+    var headerRole = computeHeaderRole(activeObjs, state.lens);
+    var rows = dedupRows(activeObjs);
+    var featuredList = featuredIds.map(function (id) {
+      var c = data.cards[id];
+      if (!c) return null;
+      var desc = (state.lens === 'creative' && c.creative_line) ? c.creative_line : c.line;
+      var href = c.href || '';
+      var cleanHref = href.indexOf('http') === 0 ? href.replace(/^https?:\/\//, '') : '';
+      return { title: c.title, desc: desc, cleanHref: cleanHref };
+    }).filter(Boolean);
+
+    var scopeNote = base.isNonPublicTab ? (' · Scope: ' + base.label) : '';
+    var summaryText;
+    if (activeObjs.length === 1) {
+      summaryText = activeObjs[0].why + ' (Lens: ' + L.label + scopeNote + '.)';
+    } else {
+      var roleNames = activeObjs.map(function (r) {
+        return r.company ? (r.company + ' — ' + r.role) : r.role;
+      }).join(' + ');
+      summaryText = 'Combined view across ' + roleNames + '. Lens: ' + L.label + scopeNote + '.';
+    }
+
+    // Clean human-readable filename reflecting the exact selection
+    var shortNames = activeObjs.map(function (r) {
+      return sanitizeFilenamePart(r.company ? (r.company + ' ' + r.role) : r.role);
+    });
+    var rolePart = shortNames.length <= 3
+      ? shortNames.join(' + ')
+      : (shortNames.slice(0, 2).join(' + ') + ' + ' + (shortNames.length - 2) + ' more');
+    var qualifier = base.isNonPublicTab
+      ? (' (' + sanitizeFilenamePart(base.label) + ')')
+      : (activeObjs.length === 1 && state.lens !== activeObjs[0].lens
+          ? (' (' + sanitizeFilenamePart(L.label) + ')')
+          : (' (' + sanitizeFilenamePart(L.label) + ')'));
+    var fileStem = 'Alexander Sorrell Resume — ' + rolePart + qualifier;
+
+    var barName = activeObjs.length === 1
+      ? ((activeObjs[0].company ? activeObjs[0].company + ' — ' : '') + activeObjs[0].role)
+      : activeObjs.map(function (r) { return r.company ? (r.company + ' — ' + r.role) : r.role; }).join(' + ');
+    var barQual = base.isNonPublicTab ? (' · ' + base.label) : (' · ' + L.label);
+
+    return {
+      mode: 'dynamic',
+      sheetEl: base.sheetEl,
+      baseDocxUrl: baseDocxUrl,
+      barLabel: barName + barQual + ' (Tailored)',
+      whyPdfLabel: activeObjs.length > 1 ? 'Download Combined PDF' : 'Download Role PDF',
+      whyDocxLabel: activeObjs.length > 1 ? 'Download Combined DOCX' : 'Download Role DOCX',
+      pdfFilename: fileStem + '.pdf',
+      docxFilename: fileStem + '.docx',
+      spec: {
+        hasRoles: true,
+        headerRole: headerRole,
+        summaryText: summaryText,
+        rows: rows,
+        featured: featuredList
+      }
+    };
+  }
+
+  async function runDynamicExport(btnEl, kind, plan) {
+    if (!window.ResumeExport) {
+      alert('Resume exporter failed to load.');
+      return;
+    }
+    var origHtml = btnEl.innerHTML;
+    btnEl.setAttribute('aria-busy', 'true');
+    btnEl.textContent = kind === 'pdf' ? 'Building PDF…' : 'Building DOCX…';
+    try {
+      if (kind === 'pdf') {
+        await window.ResumeExport.downloadDynamicPdf(plan.sheetEl, plan.spec, plan.pdfFilename);
       } else {
-        if (pdf && bar.dataset.origPdf) pdf.setAttribute('href', bar.dataset.origPdf);
-        if (docx && bar.dataset.origDocx) docx.setAttribute('href', bar.dataset.origDocx);
+        await window.ResumeExport.downloadDynamicDocx(plan.baseDocxUrl, plan.spec, plan.docxFilename);
+      }
+    } catch (err) {
+      console.error('Dynamic resume export failed:', err);
+      alert('Could not generate ' + kind.toUpperCase() + ': ' + (err && err.message ? err.message : err));
+    } finally {
+      btnEl.innerHTML = origHtml;
+      btnEl.removeAttribute('aria-busy');
+    }
+  }
+
+  function syncSheetsAndBars(activeObjs, plan) {
+    var dynamicHeaderRole = computeHeaderRole(activeObjs, state.lens);
+    document.querySelectorAll('.resume-sheet').forEach(function (sheet) {
+      var isTarget = sheet === plan.sheetEl;
+      var hr = sheet.querySelector('.header-role');
+      if (hr && sheet.dataset.origRole) {
+        hr.textContent = (isTarget && dynamicHeaderRole) ? dynamicHeaderRole : sheet.dataset.origRole;
+      }
+      var bar = sheet.querySelector('.download-bar');
+      if (!bar) return;
+      var pdf = bar.querySelector('a.dl-pdf');
+      var docx = bar.querySelector('a.dl-docx');
+      var lbl = bar.querySelector('.download-label strong');
+      if (isTarget && plan.mode === 'static' && activeObjs.length === 1) {
+        if (pdf) { pdf.setAttribute('href', plan.pdfUrl); pdf.setAttribute('download', plan.pdfFilename); pdf.removeAttribute('title'); }
+        if (docx) { docx.setAttribute('href', plan.docxUrl); docx.setAttribute('download', plan.docxFilename); docx.removeAttribute('title'); }
+        if (lbl && plan.barLabel) lbl.textContent = plan.barLabel;
+      } else if (isTarget && plan.mode === 'dynamic') {
+        if (pdf) { pdf.setAttribute('href', '#download-pdf'); pdf.setAttribute('download', plan.pdfFilename); pdf.setAttribute('title', 'Generate and download ' + plan.pdfFilename); }
+        if (docx) { docx.setAttribute('href', '#download-docx'); docx.setAttribute('download', plan.docxFilename); docx.setAttribute('title', 'Generate and download ' + plan.docxFilename); }
+        if (lbl && plan.barLabel) lbl.textContent = plan.barLabel;
+      } else {
+        if (pdf && bar.dataset.origPdf) { pdf.setAttribute('href', bar.dataset.origPdf); pdf.setAttribute('download', ''); pdf.removeAttribute('title'); }
+        if (docx && bar.dataset.origDocx) { docx.setAttribute('href', bar.dataset.origDocx); docx.setAttribute('download', ''); docx.removeAttribute('title'); }
         if (lbl && bar.dataset.origTitle) lbl.textContent = bar.dataset.origTitle;
       }
     });
   }
-
-  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
   function cardHtml(id, lens) {
     var c = data.cards[id]; if (!c) return '';
@@ -3903,45 +5273,42 @@
       a.addEventListener('click', function (e) { e.preventDefault(); openStoriesTab(true); });
     });
 
-    updateDownloadBars(activeObjs);
+    currentPlan = buildDownloadPlan(activeObjs, ids);
+    syncSheetsAndBars(activeObjs, currentPlan);
+
     var actionsHtml = '';
-    if (activeObjs.length === 1 && activeObjs[0].doc_stem) {
-      var rBase = dlPrefix + 'roles/' + encodeURIComponent(activeObjs[0].doc_stem);
+    if (currentPlan.mode === 'static') {
       actionsHtml = '<div class="why-actions no-print">' +
-        '<a class="why-print-btn" href="' + rBase + '.pdf" download>Download Role PDF</a>' +
-        '<a class="why-dl-ghost" href="' + rBase + '.docx" download>Download Role DOCX</a>' +
+        '<a class="why-print-btn" href="' + currentPlan.pdfUrl + '" download="' + esc(currentPlan.pdfFilename) + '">' + esc(currentPlan.whyPdfLabel) + '</a>' +
+        '<a class="why-dl-ghost" href="' + currentPlan.docxUrl + '" download="' + esc(currentPlan.docxFilename) + '">' + esc(currentPlan.whyDocxLabel) + '</a>' +
+        (activeObjs.length ? '<button type="button" class="why-dl-ghost" id="why-print-btn">Print</button>' : '') +
+        '</div>';
+    } else {
+      actionsHtml = '<div class="why-actions no-print">' +
+        '<button type="button" class="why-print-btn" id="why-dyn-pdf" title="Generate and download ' + esc(currentPlan.pdfFilename) + '">' + esc(currentPlan.whyPdfLabel) + '</button>' +
+        '<button type="button" class="why-dl-ghost" id="why-dyn-docx" title="Generate and download ' + esc(currentPlan.docxFilename) + '">' + esc(currentPlan.whyDocxLabel) + '</button>' +
         '<button type="button" class="why-dl-ghost" id="why-print-btn">Print</button>' +
         '</div>';
-    } else if (activeObjs.length > 1) {
-      var lBase = dlPrefix + encodeURIComponent(L.doc_stem || 'Alexander Sorrell Resume — Engineer + Creative');
-      actionsHtml = '<div class="why-actions no-print">' +
-        '<button type="button" class="why-print-btn" id="why-print-btn">Print / Save Combined PDF</button>' +
-        '<a class="why-dl-ghost" href="' + lBase + '.pdf" download>Download Full ' + esc(L.label) + ' PDF</a>' +
-        '<a class="why-dl-ghost" href="' + lBase + '.docx" download>Download DOCX</a>' +
-        '</div>';
     }
+
     var h = '<div class="why-header"><h2>' + (activeObjs.length ? 'Tailored Role Alignment' : 'Why this view') + '</h2>' + actionsHtml + '</div>';
+    var baseInfo = activeBaseInfo();
+    var scopeTail = baseInfo.isNonPublicTab ? (' (' + esc(baseInfo.label) + ')') : '';
     if (activeObjs.length === 1) {
       var r = activeObjs[0];
       h += '<p>' + esc(r.why) + '</p>';
       h += '<p class="why-role">' + (r.company ? 'Tailored for <strong>' + esc(r.company) + '</strong> — ' : 'Role focus: <strong>') + esc(r.role) + (r.company ? '' : '</strong>') +
-           '. Lens: ' + esc(L.label) + '. Cards: ' + ids.map(function (i) { return esc(data.cards[i].title); }).join(' → ') + '.</p>';
+           '. Lens: ' + esc(L.label) + scopeTail + '. Cards: ' + ids.map(function (i) { return esc(data.cards[i].title); }).join(' → ') + '.</p>';
     } else if (activeObjs.length > 1) {
       h += '<p>Combined view across <strong>' + activeObjs.map(function (r) { return esc(r.role); }).join(' + ') + '</strong>.</p>';
-      h += '<p class="why-role">Lens: ' + esc(L.label) + '. Cards ranked by overlap across selected roles: ' + ids.map(function (i) { return esc(data.cards[i].title); }).join(' → ') + '.</p>';
+      h += '<p class="why-role">Lens: ' + esc(L.label) + scopeTail + '. Cards ranked by overlap across selected roles: ' + ids.map(function (i) { return esc(data.cards[i].title); }).join(' → ') + '.</p>';
     } else {
       h += '<p>' + esc(L.why) + '</p>';
       h += '<p class="why-role">Cards are ordered: ' + ids.map(function (i) { return esc(data.cards[i].title); }).join(' → ') + '.</p>';
     }
 
     if (activeObjs.length) {
-      var seen = {}, rows = [];
-      activeObjs.forEach(function (r) {
-        r.map.forEach(function (row) {
-          var key = row[0] + '|' + row[1];
-          if (!seen[key]) { seen[key] = 1; rows.push(row); }
-        });
-      });
+      var rows = dedupRows(activeObjs);
       h += '<table class="why-table"><thead><tr><th>What the role asks for</th><th>Proof</th></tr></thead><tbody>' +
            rows.map(function (r) {
              var p = r[2] === '#stories'
@@ -3951,6 +5318,11 @@
            }).join('') + '</tbody></table>';
     }
     why.innerHTML = h;
+
+    var dynPdfBtn = document.getElementById('why-dyn-pdf');
+    if (dynPdfBtn) dynPdfBtn.addEventListener('click', function () { runDynamicExport(dynPdfBtn, 'pdf', currentPlan); });
+    var dynDocxBtn = document.getElementById('why-dyn-docx');
+    if (dynDocxBtn) dynDocxBtn.addEventListener('click', function () { runDynamicExport(dynDocxBtn, 'docx', currentPlan); });
     var pBtn = document.getElementById('why-print-btn');
     if (pBtn) pBtn.addEventListener('click', function () { window.print(); });
     why.querySelectorAll('[data-open-stories]').forEach(function (a) {
@@ -4045,6 +5417,13 @@
     });
   }
 
+  window.addEventListener('resume:engtab', function (e) {
+    if (e && e.detail && ALIAS[e.detail]) {
+      state.engTab = e.detail;
+      render(false);
+    }
+  });
+
   function wireSubTabs(tabAttr, paneAttr) {
     document.querySelectorAll('[' + tabAttr + ']').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -4060,6 +5439,10 @@
   }
   wireSubTabs('data-creative-tab', 'data-creative-pane');
   wireSubTabs('data-combined-tab', 'data-combined-pane');
+
+  // Detect active Engineer sub-tab initialized from hash (by inline tab script)
+  var activeEngSheet = document.querySelector('div[data-lens="engineer"] .resume-sheet.active');
+  if (activeEngSheet && ALIAS[activeEngSheet.id]) state.engTab = activeEngSheet.id;
 
   var start = document.body.dataset.initialView || 'engineer';
   if (q.get('for') && data.roles[q.get('for')]) {
@@ -4093,6 +5476,7 @@
     var l = q.get('lens');
     if (ALIAS[l]) {
       if (document.getElementById(l)) { try { selectTab(l); } catch (e) {} }
+      state.engTab = l;
       state.lens = 'engineer';
     } else if (data.lenses[l]) {
       state.lens = l;
