@@ -28,6 +28,7 @@ BASTION_RESUME = os.path.join(BASTION, "src", "resume.njk")
 NAV_MARKER = '<nav class="tabs-header-nav no-print">'
 BASTION_FOOTER_MARKER = '<div class="no-print" style="margin-top:36px'
 DOCS_DIR = os.path.join(ROOT, "docs")
+GITHUB_URL = "https://alexander-sorrell-it.github.io/resume/"
 SITE_DIR = os.path.join(ROOT, "_site")
 
 OWNED_ACCOUNTS = {"Alexander-Sorrell-IT", "matrixbuilderops"}
@@ -37,6 +38,12 @@ PUBLIC_RESUMES = [
     "Alexander Sorrell Resume — Public",
     "Alexander Sorrell Resume — Public (Alexander-Sorrell-IT)",
     "Alexander Sorrell Resume — Public (matrixbuilderops)",
+]
+
+# Derived lens variants generated from the Public resume; published alongside the three scopes.
+EXTRA_PUBLIC_RESUMES = [
+    "Alexander Sorrell Resume — Creative",
+    "Alexander Sorrell Resume — Engineer + Creative",
 ]
 
 # Covers private repositories. Stays on disk, never published, never committed.
@@ -111,24 +118,54 @@ def refresh_telemetry(tool_dir):
     print("[pdf  ] regenerated all four PDFs")
 
 
+BODY_START = "<!--RESUME-BODY-START-->"
+BODY_END = "<!--RESUME-BODY-END-->"
+SCRIPTS_START = "<!--SCRIPTS-START-->"
+SCRIPTS_END = "<!--SCRIPTS-END-->"
+LENS_CSS_START = "/* ---- Lens / role view switch ---- */"
+LENS_CSS_END = "/* ---- end lens ---- */"
+BASTION_CSS = os.path.join(BASTION, "src", "style.css")
+
+
+def sync_lens_css():
+    """Keep the lens/role switch styles in the Bastion stylesheet identical to the resume's."""
+    css = open(os.path.join(ROOT, "style.css"), encoding="utf-8").read()
+    block = css[css.index(LENS_CSS_START):css.index(LENS_CSS_END) + len(LENS_CSS_END)]
+    target = open(BASTION_CSS, encoding="utf-8").read()
+    if LENS_CSS_START in target:
+        target = target[:target.index(LENS_CSS_START)] + block + target[target.index(LENS_CSS_END) + len(LENS_CSS_END):]
+    else:
+        target = target.rstrip("\n") + "\n\n" + block + "\n"
+    with open(BASTION_CSS, "w", encoding="utf-8") as handle:
+        handle.write(target)
+    print("[sync ] lens styles copied into the Bastion stylesheet")
+
+
 def regenerate_nested_resume():
     """Rebuild the Bastion Fold copy of the resume page from the fresh build.
 
     The page is the Bastion header and back-links around the resume site's own
-    body and tab script, with paths pointed at the Bastion asset folder.
+    body (lens switch, tabs, sheets) and scripts, with paths pointed at the
+    Bastion asset folder. The standalone sites never link to Bastion Fold; the
+    back-navigation exists only here.
     """
     page = open(BASTION_RESUME, encoding="utf-8").read()
     site = open(os.path.join(SITE_DIR, "index.html"), encoding="utf-8").read()
-    for text, marker in ((page, NAV_MARKER), (page, BASTION_FOOTER_MARKER), (site, NAV_MARKER)):
-        if text.count(marker) != 1:
-            raise SystemExit(f"expected one {marker!r} marker")
-    body = site[site.index(NAV_MARKER):site.index("</main>")].rstrip() + "\n"
+    for marker in (BODY_START, BODY_END, SCRIPTS_START, SCRIPTS_END):
+        if site.count(marker) != 1:
+            raise SystemExit(f"expected one {marker!r} in the built site")
+    if page.count(BASTION_FOOTER_MARKER) != 1:
+        raise SystemExit(f"expected one {BASTION_FOOTER_MARKER!r} marker in {BASTION_RESUME}")
+    body = site[site.index(BODY_START):site.index(BODY_END) + len(BODY_END)] + "\n"
     body = body.replace('href="downloads/', 'href="/assets/downloads/').replace('src="assets/', 'src="/assets/')
-    script = site[site.rindex("<script>"):site.rindex("</script>") + len("</script>")]
-    prefix = page[:page.index(NAV_MARKER)]
-    footer = page[page.index(BASTION_FOOTER_MARKER):page.rindex("<script>")]
+    scripts = site[site.index(SCRIPTS_START):site.index(SCRIPTS_END) + len(SCRIPTS_END)]
+    # first run: the page predates the markers, so cut at the tabs nav instead
+    cut = BODY_START if BODY_START in page else NAV_MARKER
+    prefix = page[:page.index(cut)]
+    foot_end = page.index(SCRIPTS_START) if SCRIPTS_START in page else page.rindex("<script>")
+    footer = page[page.index(BASTION_FOOTER_MARKER):foot_end]
     with open(BASTION_RESUME, "w", encoding="utf-8") as handle:
-        handle.write(prefix + body + "\n" + footer + script + "\n")
+        handle.write(prefix + body + "\n" + footer + scripts + "\n")
     print("[sync ] Bastion Fold nested resume page regenerated")
 
 
@@ -151,11 +188,13 @@ RESUME_FOLDER = os.path.normpath(os.path.join(ROOT, "..", "Alexander Sorrell Res
 
 
 def sync_resume_folder():
-    """Local folder holding all four resumes, DOCX and PDF. Never in git, never published."""
+    """Local folder holding all resumes (public + lens variants + private), DOCX and PDF. Never in git, never published."""
     os.makedirs(RESUME_FOLDER, exist_ok=True)
-    for name in PUBLIC_RESUMES + [PRIVATE_RESUME]:
+    for name in PUBLIC_RESUMES + EXTRA_PUBLIC_RESUMES + [PRIVATE_RESUME]:
         for ext in (".docx", ".pdf"):
-            shutil.copy2(os.path.join(ROOT, name + ext), os.path.join(RESUME_FOLDER, name + ext))
+            src = os.path.join(ROOT, name + ext)
+            if os.path.exists(src):
+                shutil.copy2(src, os.path.join(RESUME_FOLDER, name + ext))
     print(f"[sync ] {RESUME_FOLDER}")
 
 
@@ -163,12 +202,13 @@ def sync_bastion():
     if not os.path.isdir(BASTION_DOWNLOADS):
         print(f"[warn ] no Bastion Fold checkout at {BASTION}; skipping")
         return False
-    for name in PUBLIC_RESUMES:
+    for name in PUBLIC_RESUMES + EXTRA_PUBLIC_RESUMES:
         for ext in (".docx", ".pdf"):
             shutil.copy2(os.path.join(ROOT, name + ext),
                          os.path.join(BASTION_DOWNLOADS, name + ext))
-        shutil.copy2(os.path.join(ROOT, name + ".docx"),
-                     os.path.join(BASTION_DOWNLOADS, BASTION_ALIASES[name]))
+        if name in BASTION_ALIASES:
+            shutil.copy2(os.path.join(ROOT, name + ".docx"),
+                         os.path.join(BASTION_DOWNLOADS, BASTION_ALIASES[name]))
     shutil.copy2(os.path.join(ROOT, "assets", "starreckon-qr.png"),  # the header QR the nested page shows
                  os.path.join(BASTION, "src", "assets", "starreckon-qr.png"))
     print("[sync ] Bastion Fold downloads and header QR")
@@ -203,12 +243,14 @@ def main():
                         help="folder build_master_resume.py wrote the resumes to")
     parser.add_argument("--telemetry", metavar="DIR",
                         help="package-stats folder; refresh live package numbers before building")
+    parser.add_argument("--sync-only", action="store_true",
+                        help="rebuild and sync all three sites from the current repo resumes")
     parser.add_argument("--no-push", action="store_true",
                         help="stage and build, but do not commit or push")
     args = parser.parse_args()
 
-    if not args.source and not args.telemetry:
-        raise SystemExit("nothing to do: give --from, --telemetry, or both")
+    if not args.source and not args.telemetry and not args.sync_only:
+        raise SystemExit("nothing to do: give --from, --telemetry, or --sync-only")
     if args.source:
         source_dir = os.path.expanduser(args.source)
         if not os.path.isdir(source_dir):
@@ -216,19 +258,28 @@ def main():
         stage(source_dir)
     if args.telemetry:
         refresh_telemetry(os.path.expanduser(args.telemetry))
+    if args.source or args.telemetry:
+        run([sys.executable, "generate_lens_resumes.py"], ROOT)
 
     sync_resumes_folder()
-    run([sys.executable, "build.py"], ROOT)
-    run(["rsync", "-a", "--delete", SITE_DIR + "/", DOCS_DIR + "/"], ROOT)
+    prod_env = {**os.environ, "CI": "1"}
+    subprocess.run([sys.executable, "build.py"], cwd=ROOT, check=True, env=prod_env)
+    # github.io copy: same build, but its canonical / og:url must be the github.io address
+    # (the Cloudflare .dev address is not accepted by LinkedIn).
+    shutil.rmtree(DOCS_DIR, ignore_errors=True)
+    subprocess.run([sys.executable, "build.py"], cwd=ROOT, check=True,
+                   env={**prod_env, "SITE_OUT": DOCS_DIR, "SITE_URL": GITHUB_URL})
     open(os.path.join(DOCS_DIR, ".nojekyll"), "a").close()
     print("[build] site rebuilt and docs/ synced")
 
     have_bastion = sync_bastion()
     if have_bastion:
+        sync_lens_css()
         regenerate_nested_resume()
         run(["npm", "run", "build"], BASTION)
 
     verify_published()
+    run([sys.executable, "verify_sync.py"], ROOT)
     sync_resume_folder()
 
     if args.no_push:

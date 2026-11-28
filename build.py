@@ -13,10 +13,17 @@ import subprocess
 import tempfile
 import zipfile
 import docx
+import json
+import sys
+from lens_content import LENSES, CARDS, ROLES
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 RESUMES_DIR = os.path.join(ROOT, "resumes")
-SITE_DIR = os.path.join(ROOT, "_site")
+SITE_DIR = os.environ.get("SITE_OUT") or os.path.join(ROOT, "_site")
+# Public URL this build will be served from (drives canonical / og:url / link previews).
+# The github.io copy is built with SITE_URL=https://alexander-sorrell-it.github.io/resume/
+SITE_URL = (os.environ.get("SITE_URL") or "https://alexander-sorrell-resume.pages.dev").rstrip("/") + "/"
+SITE_HOST = SITE_URL.split("://", 1)[1].rstrip("/")
 ASSETS_DIR = os.path.join(SITE_DIR, "assets")
 DOWNLOADS_DIR = os.path.join(SITE_DIR, "downloads")
 
@@ -253,7 +260,8 @@ STARRECKON_QR_HTML = """                <div class="header-right-col">
                     <div class="qr-caption">
                         <a href="https://github.com/Alexander-Sorrell-IT/starreckon" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/starreckon</a><br>
                         <code>npx starreckon</code><br>
-                        <strong class="audit-verdict">VERIFIED AUDIT · 30.1 MASTERWORK</strong>
+                        <strong class="audit-verdict">VERIFIED AUDIT · 30.1 MASTERWORK</strong><br>
+                        <span class="qr-purpose">Scan: audited AI-work &amp; token card (109.4B tokens)</span>
                     </div>
                 </div>
 """
@@ -311,12 +319,230 @@ def convert_docx_to_pdf(src_docx, outdir):
         shutil.move(produced, os.path.join(outdir, stem + ".pdf"))
 
 
+def _md_to_html(md_text):
+    """Minimal safe markdown-to-HTML renderer for embedded story files."""
+    out = []
+    para = []
+    def flush():
+        if para:
+            txt = html.escape(" ".join(para))
+            txt = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", txt)
+            txt = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", txt)
+            out.append(f"<p>{txt}</p>")
+            para.clear()
+    for raw in md_text.splitlines():
+        line = raw.strip()
+        if not line:
+            flush()
+        elif line == "---":
+            flush()
+            out.append("<hr>")
+        elif line.startswith("### "):
+            flush()
+            out.append(f"<h4>{html.escape(line[4:])}</h4>")
+        elif line.startswith("## "):
+            flush()
+            out.append(f"<h3>{html.escape(line[3:])}</h3>")
+        elif line.startswith("# "):
+            flush()
+        elif line.startswith("> "):
+            flush()
+            out.append(f"<blockquote><p>{html.escape(line[2:])}</p></blockquote>")
+        elif line.startswith("- "):
+            flush()
+            out.append(f"<p>• {html.escape(line[2:])}</p>")
+        else:
+            para.append(line)
+    flush()
+    return "\n".join(out)
+
+
+def render_stories_pane():
+    """Render Universe 01: The City stories and selected speeches for reading directly on the site."""
+    stories_dir = os.path.join(ROOT, "stories")
+    story_entries = [
+        ("Universe 01 — The City (Rules & Reading Order)", "README.md"),
+        ("01 · The Gift of Death (2,446 words)", "01_The_Gift_of_Death.md"),
+        ("02 · Ink (3,631 words)", "02_Ink.md"),
+        ("03 · Another Path to the City (925 words)", "03_Another_Path_to_the_City.md"),
+        ("04 · You've Heard of the City (2,989 words)", "04_You_Heard_of_the_City.md"),
+    ]
+    speech_entries = [
+        ("Fish Speech (1,225 words)", "Fish_Speech.md"),
+        ("We Were Wrong — The Permafrost (651 words)", "We_Were_Wrong.md"),
+        ("The 2004 Tsunami — God's Eraser (408 words)", "The_2004_Tsunami.md"),
+        ("The Lost Colony (4,621 words)", "The_Lost_Colony.md"),
+    ]
+    def render_group(entries, open_first=False):
+        blocks = []
+        for idx, (title, fname) in enumerate(entries):
+            path = os.path.join(stories_dir, fname)
+            if not os.path.exists(path):
+                continue
+            body = _md_to_html(open(path, encoding="utf-8").read())
+            open_attr = " open" if (open_first and idx == 0) else ""
+            blocks.append(f'<details class="story-card"{open_attr}><summary>{html.escape(title)}</summary><div class="story-body">{body}</div></details>')
+        return "\n".join(blocks)
+
+    return (
+        "<h3>Universe 01 — The City</h3>\n"
+        + render_group(story_entries, open_first=True)
+        + "\n<h3>Selected Speeches</h3>\n"
+        + render_group(speech_entries, open_first=False)
+    )
+
+
+CREATIVE_CFG = {
+    "id": "creative",
+    "title": "Creative Technologist & World-Builder",
+    "role_line": "Creative Technologist &amp; World-Builder",
+    "badge": "World Design · Evals · Written Work",
+    "docx_src": "Alexander Sorrell Resume — Creative.docx",
+    "pdf_name": "Alexander Sorrell Resume — Creative.pdf",
+    "docx_name": "Alexander Sorrell Resume — Creative.docx",
+}
+
+COMBINED_CFG = {
+    "id": "combined",
+    "title": "Engineer + Creative (Combined)",
+    "role_line": "AI Principal / Systems Architect &amp; Creative Technologist — Verification, Evals &amp; World Design",
+    "badge": "All Public Repos + World Design &amp; Written Work",
+    "docx_src": "Alexander Sorrell Resume — Engineer + Creative.docx",
+    "pdf_name": "Alexander Sorrell Resume — Engineer + Creative.pdf",
+    "docx_name": "Alexander Sorrell Resume — Engineer + Creative.docx",
+}
+
+
+def render_doc_sheet(cfg, active=True, extra_attrs=""):
+    """Render any .docx resume faithfully with matching header, QR, and download bar."""
+    src_docx = os.path.join(ROOT, cfg["docx_src"])
+    skills, paras = parse_docx_resume(src_docx)
+    rendered_body = render_resume_body(skills, paras)
+    role_line = cfg.get("role_line", "AI Principal / Builder / Breaker — Verification &amp; Evaluation")
+    active_cls = "active" if active else ""
+    id_attr = f' id="{cfg["id"]}"' if not extra_attrs else ""
+    return f"""
+        <article{id_attr} class="resume-sheet {active_cls}"{extra_attrs}>
+            <header class="resume-doc-header">
+                <div class="header-left-col">
+                    <h1 class="header-name">Alexander Sorrell</h1>
+                    <p class="header-role">{role_line}</p>
+                    <p class="header-contact">
+                        (817) 996-6123 · <a href="mailto:alexander.sorrell.it@gmail.com">alexander.sorrell.it@gmail.com</a><br>
+                        <a href="https://www.linkedin.com/in/alexander-sorrell-it/" target="_blank" rel="noopener">linkedin.com/in/alexander-sorrell-it</a> · 
+                        <a href="https://github.com/Alexander-Sorrell-IT" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT</a><br>
+                        Colleyville, TX (Dallas–Fort Worth) — open to remote, onsite, or relocation
+                    </p>
+                </div>
+                
+{STARRECKON_QR_HTML}            </header>
+
+            <div class="download-bar no-print">
+                <div class="download-label">
+                    <span>Active Version: <strong>{cfg['title']}</strong></span>
+                    <span class="download-badge">{cfg['badge']}</span>
+                </div>
+                <div class="download-buttons">
+                    <a class="dl-btn dl-pdf" href="downloads/{cfg['pdf_name']}" download>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                        Download PDF
+                    </a>
+                    <a class="dl-btn dl-docx" href="downloads/{cfg['docx_name']}" download>
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Download DOCX
+                    </a>
+                    <button class="dl-btn dl-print" onclick="window.print()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        Print
+                    </button>
+                </div>
+            </div>
+
+            <div class="resume-sheet-content">
+                {rendered_body}
+            </div>
+        </article>
+        """
+
+
+def render_creative():
+    """Creative lens sheet (1:1 from Creative .docx) + Stories & Speeches reading tab."""
+    stories_html = render_stories_pane()
+    sheet_html = render_doc_sheet(CREATIVE_CFG, active=True, extra_attrs=' data-creative-pane="resume"')
+    return f"""
+        <div data-lens="creative" hidden>
+        <nav class="tabs-header-nav no-print">
+            <div class="tabs-label">Creative View:</div>
+            <div class="tabs-buttons-row">
+                <button class="resume-tab-btn active" data-creative-tab="resume">
+                    <span class="btn-name">Creative Résumé</span>
+                    <span class="btn-stat">World Design · Systems · Interactive</span>
+                </button>
+                <button class="resume-tab-btn" data-creative-tab="stories">
+                    <span class="btn-name">Stories &amp; Speeches</span>
+                    <span class="btn-stat">Universe 01 + 4 Speeches</span>
+                </button>
+            </div>
+        </nav>
+        <section class="resume-sheets-container">
+            {sheet_html}
+            <article class="resume-sheet" data-creative-pane="stories">
+                <header class="resume-doc-header"><div class="header-left-col">
+                    <h1 class="header-name">Stories &amp; Speeches</h1>
+                    <p class="header-role">Universe 01 — The City &amp; selected dramatic speeches</p>
+                    <p class="header-contact">Read directly on the site — expand any piece below.</p>
+                </div></header>
+                <div class="resume-sheet-content">
+                    {stories_html}
+                </div>
+            </article>
+        </section>
+        </div>
+"""
+
+
+def render_combined():
+    """Combined Engineer + Creative lens (1:1 from Combined .docx) + Stories & Speeches tab."""
+    stories_html = render_stories_pane()
+    sheet_html = render_doc_sheet(COMBINED_CFG, active=True, extra_attrs=' data-combined-pane="resume"')
+    return f"""
+        <div data-lens="combined" hidden>
+        <nav class="tabs-header-nav no-print">
+            <div class="tabs-label">Engineer + Creative View:</div>
+            <div class="tabs-buttons-row">
+                <button class="resume-tab-btn active" data-combined-tab="resume">
+                    <span class="btn-name">Engineer + Creative Résumé</span>
+                    <span class="btn-stat">Full Engineering Surface + World Design</span>
+                </button>
+                <button class="resume-tab-btn" data-combined-tab="stories">
+                    <span class="btn-name">Stories &amp; Speeches</span>
+                    <span class="btn-stat">Universe 01 + 4 Speeches</span>
+                </button>
+            </div>
+        </nav>
+        <section class="resume-sheets-container">
+            {sheet_html}
+            <article class="resume-sheet" data-combined-pane="stories">
+                <header class="resume-doc-header"><div class="header-left-col">
+                    <h1 class="header-name">Stories &amp; Speeches</h1>
+                    <p class="header-role">Universe 01 — The City &amp; selected dramatic speeches</p>
+                    <p class="header-contact">Read directly on the site — expand any piece below.</p>
+                </div></header>
+                <div class="resume-sheet-content">
+                    {stories_html}
+                </div>
+            </article>
+        </section>
+        </div>
+"""
+
+
 def build_all():
     os.makedirs(ASSETS_DIR, exist_ok=True)
     os.makedirs(DOWNLOADS_DIR, exist_ok=True)
     
-    # 1. Convert docx to exact 1:1 PDFs with LibreOffice
-    for cfg in RESUME_CONFIGS:
+    # 1. Convert docx to exact 1:1 PDFs with LibreOffice (Engineer + Creative + Combined)
+    for cfg in RESUME_CONFIGS + [CREATIVE_CFG, COMBINED_CFG]:
         src_docx = os.path.join(ROOT, cfg["docx_src"])
         if not os.path.exists(src_docx):
             src_docx = os.path.join("/home/phantomcore", cfg["docx_src"])
@@ -419,6 +645,44 @@ def build_all():
         </article>
         """)
 
+    # --- Lens / role views ---
+    ci = bool(os.environ.get("CI"))
+    roles = {k: v for k, v in ROLES.items() if v.get("verified") or not ci}
+    lens_data = json.dumps({
+        "lenses": LENSES, "cards": CARDS,
+        "roles": {k: {f: v[f] for f in ("lens", "company", "role", "featured", "why", "map")} for k, v in roles.items()},
+    }).replace("</", "<\\/")
+    lens_pills = "".join(
+        f'<button type="button" role="radio" aria-checked="{"true" if k == "engineer" else "false"}" '
+        f'class="lens-pill" data-lens-btn="{k}">{html.escape(v["label"])}'
+        f'<span>{html.escape(v["blurb"])}</span></button>'
+        for k, v in LENSES.items()
+    )
+    role_chips = "".join(
+        f'<button type="button" aria-pressed="false" class="role-chip" data-role-btn="{k}">'
+        f'{html.escape(v["role"])}</button>'
+        for k, v in roles.items() if not v["company"]
+    )
+    LENS_BAR = (
+        f'<div class="lens-bar no-print">'
+        f'<span class="lens-bar-label">View Alexander as</span>'
+        f'<div role="radiogroup" aria-label="View Alexander as" class="lens-switch-row">{lens_pills}</div>'
+        f'<span class="lens-bar-label">Focus by role (select one or combine multiple)</span>'
+        f'<div role="group" aria-label="Focus by role" class="role-chips-row">{role_chips}'
+        f'<button type="button" id="roles-clear-btn" class="role-clear" hidden>Clear</button></div>'
+        f'<p class="lens-hint">Toggle one or more roles to see how the featured proof and reasoning adapt. Combining Engineer and Creative roles automatically opens the Engineer + Creative view.</p>'
+        f'</div>'
+        f'<section id="why-panel" class="why-panel" aria-live="polite"></section>'
+    )
+    FEATURED_SLOT = ""
+    LENS_BAR += '<div id="featured-slot" class="featured-slot"></div>'
+    CREATIVE_HTML = render_creative()
+    COMBINED_HTML = render_combined()
+    if ci and "[TODO" in CREATIVE_HTML + COMBINED_HTML + json.dumps(CARDS):
+        sys.exit("creative lens / cards still have TODO placeholders")
+    LENS_JS = (f'<script id="lens-data" type="application/json">{lens_data}</script>'
+               f'<script>{open(os.path.join(ROOT, "lens.js"), encoding="utf-8").read()}</script>')
+
     index_html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -426,10 +690,10 @@ def build_all():
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Alexander Sorrell — Resume</title>
     <meta name="description" content="Alexander Sorrell — AI Principal / Builder / Breaker — Verification &amp; Evaluation.">
-    <link rel="canonical" href="https://alexander-sorrell-resume.pages.dev/">
+    <link rel="canonical" href="{SITE_URL}">
     <meta property="og:title" content="Alexander Sorrell — Resume">
     <meta property="og:description" content="Models propose. A deterministic function owns the verdict. Every decision ships with a receipt a stranger can re-check.">
-    <meta property="og:url" content="https://alexander-sorrell-it.github.io/resume/">
+    <meta property="og:url" content="{SITE_URL}">
     <meta property="og:type" content="website">
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="stylesheet" href="style.css">
@@ -444,7 +708,7 @@ def build_all():
                 <span>Alexander<strong>Sorrell</strong></span>
             </a>
             <div class="nav-domain-label">
-                <span>alexander-sorrell-it.github.io/resume</span>
+                <span>{SITE_HOST}</span>
             </div>
             <nav class="nav-links">
                 <a href="https://www.linkedin.com/in/alexander-sorrell-it/" target="_blank" rel="noopener">LinkedIn</a>
@@ -455,6 +719,9 @@ def build_all():
     </header>
 
     <main class="site-container main-wrapper">
+        <!--RESUME-BODY-START-->
+        {LENS_BAR}
+        <div data-lens="engineer">
         <!-- Resume Tabs Selector -->
         <nav class="tabs-header-nav no-print">
             <div class="tabs-label">Select Tailored Resume Version:</div>
@@ -467,18 +734,24 @@ def build_all():
         <section class="resume-sheets-container">
             {''.join(tab_panes)}
         </section>
+        </div>
+        {CREATIVE_HTML}
+        {COMBINED_HTML}
+        <!--RESUME-BODY-END-->
     </main>
 
     <footer class="site-footer no-print">
         <div class="site-container footer-inner">
-            <p>Alexander Sorrell · Sovereign Local Verification &amp; Deterministic Evaluation</p>
+            <p class="footer-engineer-line">Alexander Sorrell · Sovereign Local Verification &amp; Deterministic Evaluation</p>
+            <p class="footer-creative-line">Alexander Sorrell · Creative Technologist &amp; World-Builder</p>
             <p><a href="https://github.com/Alexander-Sorrell-IT" target="_blank" rel="noopener">GitHub Profile</a> · <a href="https://www.linkedin.com/in/alexander-sorrell-it/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/Alexander-Sorrell-IT/starreckon" target="_blank" rel="noopener">Starreckon Audit Card</a></p>
         </div>
     </footer>
 
+    <!--SCRIPTS-START-->
     <script>
-        const tabBtns = document.querySelectorAll('.resume-tab-btn');
-        const sheets = document.querySelectorAll('.resume-sheet');
+        const tabBtns = document.querySelectorAll('div[data-lens="engineer"] .resume-tab-btn');
+        const sheets = document.querySelectorAll('div[data-lens="engineer"] .resume-sheet');
 
         function selectTab(tabId) {{
             tabBtns.forEach(btn => {{
@@ -498,7 +771,11 @@ def build_all():
             }});
 
             if (history.replaceState) {{
-                history.replaceState(null, null, '#' + tabId);
+                try {{
+                    var u = new URL(location.href);
+                    u.hash = tabId;
+                    history.replaceState(null, '', u);
+                }} catch (e) {{}}
             }}
         }}
 
@@ -513,12 +790,42 @@ def build_all():
             selectTab(initialHash);
         }}
     </script>
+    {LENS_JS}
+    <!--SCRIPTS-END-->
 </body>
 </html>"""
 
     with open(os.path.join(SITE_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(index_html)
         
+
+    # Static per-view pages with their own link preview. Relative URLs need <base>.
+    def variant(path, view, title, desc, noindex):
+        out = os.path.join(SITE_DIR, *path)
+        os.makedirs(out, exist_ok=True)
+        base = "../" * len(path)
+        h = index_html.replace("<head>", f'<head>\n    <base href="{base}">', 1)
+        h = h.replace("<body>", f'<body data-initial-view="{view}">', 1)
+        h = re.sub(r"<title>.*?</title>", f"<title>{html.escape(title)}</title>", h, 1)
+        h = re.sub(r'(property="og:title" content=")[^"]*', lambda m: m.group(1) + html.escape(title, quote=True), h, 1)
+        h = re.sub(r'(property="og:description" content=")[^"]*', lambda m: m.group(1) + html.escape(desc, quote=True), h, 1)
+        url = SITE_URL + "/".join(path) + "/"
+        h = h.replace(f'rel="canonical" href="{SITE_URL}"', f'rel="canonical" href="{url}"', 1)
+        h = h.replace(f'property="og:url" content="{SITE_URL}"', f'property="og:url" content="{url}"', 1)
+        if noindex:
+            h = h.replace("</head>", '    <meta name="robots" content="noindex">\n</head>', 1)
+        with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
+            f.write(h)
+
+    variant(["creative"], "creative", "Alexander Sorrell — Creative Technologist & World-Builder",
+            "I design the whole system first, then build every piece to fit it.", False)
+    variant(["combined"], "combined", "Alexander Sorrell — AI Principal & Creative Technologist",
+            "Verification, deterministic evaluation, and world design in one résumé.", False)
+    for slug, r in roles.items():
+        variant(["for", slug], "role:" + slug, (f"Alexander Sorrell — {r['role']}, {r['company']}" if r["company"] else f"Alexander Sorrell — {r['role']}"),
+                r["why"], True)
+    with open(os.path.join(SITE_DIR, "_headers"), "w") as f:
+        f.write("/for/*\n  X-Robots-Tag: noindex\n")
     print(f"[build] Rendered authentic resumes into {SITE_DIR}")
 
 if __name__ == "__main__":
