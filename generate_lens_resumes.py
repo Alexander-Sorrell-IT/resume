@@ -7,6 +7,7 @@ Idempotent: safe to re-run without duplicating bullets or sections.
 """
 
 import copy
+import re
 import os
 import shutil
 import subprocess
@@ -257,10 +258,38 @@ def update_qr_caption(doc):
     return False
 
 
+LANGS = r"(?:Python|JavaScript|TypeScript|Shell|HTML|CSS|Solidity|Rust|C|Go|Bash|WASM)"
+_TAG_AT_END = re.compile(r" " + LANGS + r"(?:, " + LANGS + r")*(\n?)$")
+_META_START = re.compile(r"^" + LANGS + r"(?: \d| ·)")
+
+
+def fix_duplicate_language_tag(doc):
+    """Every project entry ends its description with a language tag ("... Python") and the next line
+    starts with the same languages as a line-count meta line ("Python 20,796 · Shell 117 lines ..." or,
+    for entries without counts, "Python · github.com/..."). Together they read "Python Python".
+    The meta line already names the languages, so drop the trailing tag from the description."""
+    fixed = False
+    for p in doc.paragraphs:
+        runs = p.runs
+        for i in range(len(runs) - 1):
+            a = runs[i]
+            if not _TAG_AT_END.search(a.text):
+                continue
+            j = i + 1
+            while j < len(runs) and runs[j].text == "\n":
+                j += 1
+            if j < len(runs) and _META_START.match(runs[j].text):
+                a.text = _TAG_AT_END.sub(lambda m: m.group(1), a.text)
+                fixed = True
+    return fixed
+
+
 def update_engineer_docx(path, include_primary_projects=True):
     """Ensure Absence Ledger, QR label, and (for primary account docs) verdict-bench + models4me are present."""
     doc = docx.Document(path)
     changed = update_qr_caption(doc)
+    if fix_duplicate_language_tag(doc):
+        changed = True
 
     # 1. Absence Ledger bullet in PROOF OF WORK
     has_absence = any("absence-ledger" in p.text.lower() and p.text.strip().startswith("•") for p in doc.paragraphs)
@@ -331,7 +360,7 @@ def update_engineer_docx(path, include_primary_projects=True):
                     first_proj,
                     [
                         ("verdict-bench", True, 7.5),
-                        (" — Harness-vs-harness benchmark: the model proposes; deterministic executed checks own the verdict. Compares OmniCLI against Google Harness² on World 1 (Halvorsen Freight: 125 synthetic company files, 25 tasks, 87 binary criteria graded in code with zero LLM judge) and Mercor APEX-Agents. OmniCLI + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock OmniCLI and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%). Python\n", False, 7.5),
+                        (" — Harness-vs-harness benchmark: the model proposes; deterministic executed checks own the verdict. Compares OmniCLI against Google Harness² on World 1 (Halvorsen Freight: 125 synthetic company files, 25 tasks, 87 binary criteria graded in code with zero LLM judge) and Mercor APEX-Agents. OmniCLI + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock OmniCLI and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%).\n", False, 7.5),
                         ("Python · github.com/Alexander-Sorrell-IT/verdict-bench", False, 6.5),
                     ],
                 ))
@@ -347,7 +376,7 @@ def update_engineer_docx(path, include_primary_projects=True):
                     first_proj,
                     [
                         ("models4me", True, 7.5),
-                        (" — One CLI that lists every model opencode can reach plus every model your own API keys unlock, and talks to either set. Includes Freebuff model/level reporting. Python\n", False, 7.5),
+                        (" — One CLI that lists every model opencode can reach plus every model your own API keys unlock, and talks to either set. Includes Freebuff model/level reporting.\n", False, 7.5),
                         ("Python · github.com/Alexander-Sorrell-IT/models4me", False, 6.5),
                     ],
                 ))
@@ -573,11 +602,47 @@ def lens_role_suffix(lens):
     return "Verification, Evaluation & Systems"
 
 
+# Opening words of the existing PROOF OF WORK / SELECTED WORLDS bullet that already says what each
+# featured card says, per base résumé. A role leads with those bullets (moved to the top) instead of
+# repeating them as separate "Featured" bullets.
+POW_HEADS = {
+    "engineer": {
+        "absence-ledger": "World-bound RL benchmark",
+        "verdict-bench": "Harness-vs-harness agent benchmark",
+        "hexbreaker": "Calibrated abstention under attack",
+        "two-counters": "Two counters, two authors",
+        "kernel-boundary": "The kernel certifies the boundary",
+        "hgx-cleanroom": "Byte-for-byte ground truth",
+        "payout-gate": "The payout function cannot receive",
+        "measured-velocity": "Measured, not remembered",
+    },
+    "creative": {
+        "absence-ledger": "Absence Ledger (Labelbox Meridian)",
+        "bastion-fold": "Bastion Fold.",
+        "story-universe": "Universe 01 — The City.",
+        "starreckon-card": "Verified AI-coding audit card",
+    },
+}
+POW_HEADS["combined"] = POW_HEADS["engineer"]
+COMBINED_ELSEWHERE = {"bastion-fold": "Bastion Fold", "story-universe": "Universe 01"}
+
+
+def replace_para_text(p, text, bold=False):
+    replaced = clone_para_with_runs(p, [(text, bold)])
+    p._p.getparent().replace(p._p, replaced)
+    return replaced
+
+
 def build_role_docx(slug, role_dict, base_paths, out_path):
-    """Generate a tailored traditional-format .docx for a specific role, placing
-    ROLE ALIGNMENT & FEATURED PROOF (with the exact 2-column requirement/proof table
-    and 3 featured cards shown on the site) right after PROFESSIONAL SUMMARY on top of
-    the complete matching lens resume (Engineer, Creative, or Engineer + Creative)."""
+    """Generate a tailored traditional-format .docx for a specific role on top of the complete matching
+    lens résumé (Engineer, Creative, or Engineer + Creative):
+
+    * header title names the role;
+    * PROFESSIONAL SUMMARY keeps the existing summary and adds the role's own lead line (roles `why`);
+    * ROLE ALIGNMENT & FEATURED PROOF is the requirement -> proof table from the role;
+    * the role's featured items lead PROOF OF WORK: the bullets already in the résumé are moved to the
+      top in the role's order (no second copy); only items the base résumé has no bullet for are added.
+    """
     lens = role_dict["lens"]
     base_path = base_paths[lens]
     doc = docx.Document(base_path)
@@ -589,33 +654,63 @@ def build_role_docx(slug, role_dict, base_paths, out_path):
     update_header_role(doc, hdr_role)
     update_qr_caption(doc)
 
-    p_heading = doc.paragraphs[0]
-    p_normal = doc.paragraphs[1]
-    p_bullet = doc.paragraphs[3]
+    paras = list(doc.paragraphs)
+    p_heading, p_summary, p_pow_heading, p_bullet = paras[0], paras[1], paras[2], paras[3]
     skills_tbl_el = doc.tables[1]._tbl
 
-    # Insert ROLE ALIGNMENT right before the 2nd major heading (PROOF OF WORK / SELECTED WORLDS)
-    anchor = doc.paragraphs[2]
-    elems = [
-        clone_para_with_runs(p_heading, [("ROLE ALIGNMENT & FEATURED PROOF", True)]),
-        clone_para_with_runs(p_normal, [(role_dict["why"], False)]),
-        build_alignment_table_el(skills_tbl_el, role_dict["map"]),
-    ]
+    # existing PROOF OF WORK bullets (contiguous "• " paragraphs after the heading)
+    bullets = []
+    for p in paras[3:]:
+        if p.text.strip().startswith("•"):
+            bullets.append(p)
+        else:
+            break
+    bullet_tpl = copy.deepcopy(p_bullet._p)  # keeps spacing/indent for any bullet we have to add
+
+    body_text = "\n".join(pp.text for pp in paras)
+
+    # 1. role-specific summary = existing summary + the role's lead line
+    summary_text = p_summary.text.strip()
+    if role_dict.get("why") and role_dict["why"] not in summary_text:
+        summary_text = f"{summary_text} {role_dict['why']}"
+    replace_para_text(p_summary, summary_text)
+
+    # 2. order PROOF OF WORK: featured first (existing bullets moved, missing ones added), rest unchanged
+    heads = POW_HEADS[lens]
+    lead, used = [], set()
     for cid in role_dict["featured"]:
+        head = heads.get(cid)
+        match = next((b for b in bullets if head and b.text.strip()[1:].strip().startswith(head) and id(b) not in used), None)
+        if match is not None:
+            used.add(id(match))
+            lead.append(match._p)
+            continue
         c = CARDS.get(cid)
         if not c:
+            continue
+        # The combined résumé already carries the world work (skills row, experience, WRITTEN WORK);
+        # a third copy as a PROOF OF WORK bullet would push the file past 6 pages.
+        if lens == "combined" and cid in COMBINED_ELSEWHERE and COMBINED_ELSEWHERE[cid] in body_text:
             continue
         desc = c.get("creative_line") if (lens == "creative" and c.get("creative_line")) else c["line"]
         href = c.get("href", "")
         link_txt = f" ({href.replace('https://', '')})" if href and href.startswith("http") else ""
-        elems.append(clone_para_with_runs(p_bullet, [
-            ("• ", False),
-            (f"Featured — {c['title']}.", True),
-            (" " + desc + link_txt, False),
-        ]))
+        new_el = copy.deepcopy(bullet_tpl)
+        tmp = docx.text.paragraph.Paragraph(new_el, p_bullet._parent)
+        lead.append(clone_para_with_runs(tmp, [("• ", False), (f"{c['title']}.", True), (" " + desc + link_txt, False)]))
+    rest = [b._p for b in bullets if id(b) not in used]
+    anchor = bullets[-1]._p.getnext() if bullets else p_pow_heading._p.getnext()
+    for b in bullets:
+        b._p.getparent().remove(b._p)
+    for el in lead + rest:
+        anchor.addprevious(el)
 
-    for el in elems:
-        anchor._p.addprevious(el)
+    # 3. requirement -> proof table, right before PROOF OF WORK
+    for el in (
+        clone_para_with_runs(p_heading, [("ROLE ALIGNMENT & FEATURED PROOF", True)]),
+        build_alignment_table_el(skills_tbl_el, role_dict["map"]),
+    ):
+        p_pow_heading._p.addprevious(el)
 
     doc.save(out_path)
 

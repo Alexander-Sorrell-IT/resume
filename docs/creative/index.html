@@ -40,8 +40,8 @@
 
     <main id="main-content" class="site-container main-wrapper">
         <!--RESUME-BODY-START-->
-        <div class="lens-bar no-print"><span class="lens-bar-label">View Alexander as</span><div role="radiogroup" aria-label="View Alexander as" class="lens-switch-row"><button type="button" role="radio" aria-checked="true" class="lens-pill" data-lens-btn="engineer">Engineer<span>verification, evals, agent infrastructure</span></button><button type="button" role="radio" aria-checked="false" class="lens-pill" data-lens-btn="creative">Creative<span>world design, experiences, stories &amp; speeches</span></button><button type="button" role="radio" aria-checked="false" class="lens-pill" data-lens-btn="combined">Engineer + Creative<span>both lenses in one résumé — evals, systems &amp; worlds</span></button></div><span class="lens-bar-label">Focus by role (select one or combine multiple)</span><div role="group" aria-label="Focus by role" class="role-chips-row"><button type="button" aria-pressed="false" class="role-chip" data-role-btn="ai-architect">AI Architect</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="ai-engineer">AI Engineer</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="principal-engineer">Principal Engineer</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="evals-red-team">AI Evaluation &amp; Red-Team Engineer</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="ai-safety">AI Safety / Trust Engineer</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="founding-engineer">Founding Engineer / Technical Founder</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="creative-director">Creative Director (AI / interactive)</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="ml-platform-evals">ML Platform (Evals)</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="agent-systems">Agent Systems Engineer</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="world-systems">World &amp; Parallel-Universe Systems</button><button type="button" id="roles-clear-btn" class="role-clear" hidden>Clear</button></div><p class="lens-hint">Toggle one or more roles to see how the featured proof and reasoning adapt. Combining Engineer and Creative roles automatically opens the Engineer + Creative view.</p></div><section id="why-panel" class="why-panel" aria-live="polite"></section><div id="featured-slot" class="featured-slot"></div>
-        <div data-lens="engineer">
+        <div class="lens-bar no-print"><span class="lens-bar-label">View Alexander as</span><div role="radiogroup" aria-label="View Alexander as" class="lens-switch-row"><button type="button" role="radio" aria-checked="true" class="lens-pill" data-lens-btn="engineer">Engineer<span>verification, evals, agent infrastructure</span></button><button type="button" role="radio" aria-checked="false" class="lens-pill" data-lens-btn="creative">Creative<span>world design, experiences, stories &amp; speeches</span></button><button type="button" role="radio" aria-checked="false" class="lens-pill" data-lens-btn="combined">Engineer + Creative<span>both lenses in one résumé — evals, systems &amp; worlds</span></button></div><span class="lens-bar-label">Focus by role (select one or combine multiple)</span><div role="group" aria-label="Focus by role" class="role-chips-row"><button type="button" aria-pressed="false" class="role-chip" data-role-btn="ai-architect">AI Architect</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="ai-engineer">AI Engineer</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="principal-engineer">Principal Engineer</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="evals-red-team">AI Evaluation &amp; Red-Team Engineer</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="ai-safety">AI Safety / Trust Engineer</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="founding-engineer">Founding Engineer / Technical Founder</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="creative-director">Creative Director (AI / interactive)</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="ml-platform-evals">ML Platform (Evals)</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="agent-systems">Agent Systems Engineer</button><button type="button" aria-pressed="false" class="role-chip" data-role-btn="world-systems">World &amp; Parallel-Universe Systems</button><button type="button" id="roles-clear-btn" class="role-clear" hidden>Clear</button></div><p class="lens-hint">Toggle one or more roles to see how the featured proof and reasoning adapt. Combining Engineer and Creative roles automatically opens the Engineer + Creative view.</p></div><section id="why-panel" class="why-panel" aria-live="polite"><div class="why-header"><h2>Why this view</h2><div class="why-actions no-print"><a class="why-print-btn" id="why-dl-pdf" href="downloads/Alexander%20Sorrell%20Resume%20%E2%80%94%20Creative.pdf" download="Alexander Sorrell Resume — Creative.pdf">Download Creative PDF</a><a class="why-dl-ghost" id="why-dl-docx" href="downloads/Alexander%20Sorrell%20Resume%20%E2%80%94%20Creative.docx" download="Alexander Sorrell Resume — Creative.docx">Download DOCX</a></div></div><p>Leads with original world design and shared-physics fiction, backed by rule-bound agent environments.</p></section><div id="featured-slot" class="featured-slot"></div>
+        <div data-lens="engineer" hidden>
         <!-- Resume Tabs Selector -->
         <nav class="tabs-header-nav no-print" aria-label="Engineer résumé versions">
             <div class="tabs-label">Select Tailored Resume Version:</div>
@@ -174,47 +174,47 @@
 <p class='resume-p'>Every system separates the component that proposes from the component that decides. Every public repository of mine with code in it, across both GitHub accounts (28 written up, 8 small ones listed at the end). Descriptions are each repo&#x27;s own words or verified write-ups; the Code line is what its biggest source files say they do and the grade its executed checks gave it; lines, tests and commits are measured by repo-dossier, with vendored, generated and duplicate code excluded.</p>
 <h3 class='resume-heading'>AI EVALUATION, VERIFICATION &amp; RED-TEAMING</h3>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>verdict-bench</strong> — <span class='proj-summary'>Harness-vs-harness benchmark: the model proposes; deterministic executed checks own the verdict. Compares OmniCLI against Google Harness² on World 1 (Halvorsen Freight: 125 synthetic company files, 25 tasks, 87 binary criteria graded in code with zero LLM judge) and Mercor APEX-Agents. OmniCLI + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock OmniCLI and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%). Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>verdict-bench</strong> — <span class='proj-summary'>Harness-vs-harness benchmark: the model proposes; deterministic executed checks own the verdict. Compares OmniCLI against Google Harness² on World 1 (Halvorsen Freight: 125 synthetic company files, 25 tasks, 87 binary criteria graded in code with zero LLM judge) and Mercor APEX-Agents. OmniCLI + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock OmniCLI and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%).</span></p>
 <p class='proj-metrics-line'>Python · <a href="https://github.com/Alexander-Sorrell-IT/verdict-bench" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/verdict-bench</a></p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>starreckon</strong> — <span class='proj-summary'>Local-only audit engine &amp; developer Wrapped for AI-coding sessions. No-egress guarantee enforced by OS sandbox confinement rather than asserted in code — the kernel refuses the socket (EPERM); designed failure mode is INCONCLUSIVE, not PASS. 1,206 of 1,207 tests passing, zero dependencies, cryptographic allowlist pins. 3,354 npm downloads (npx starreckon). JavaScript</span></p>
+<p class='proj-headline'><strong class='proj-name'>starreckon</strong> — <span class='proj-summary'>Local-only audit engine &amp; developer Wrapped for AI-coding sessions. No-egress guarantee enforced by OS sandbox confinement rather than asserted in code — the kernel refuses the socket (EPERM); designed failure mode is INCONCLUSIVE, not PASS. 1,206 of 1,207 tests passing, zero dependencies, cryptographic allowlist pins. 3,354 npm downloads (npx starreckon).</span></p>
 <p class='proj-metrics-line'>JavaScript 50,537 · HTML 1,748 · Python 436 · Shell 218 lines · 1,206 of 1,207 tests passing (run) · 228 commits on 29 days (2026-08-06 → 2026-10-30) · NPM starreckon 3,354 downloads · NPM starforge-cli 4,981 downloads · <a href="https://github.com/Alexander-Sorrell-IT/starreckon" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/starreckon</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality B (83/100, from checks that ran) · scan.mjs: Metadata-first scanners for local AI-coding session logs · readers.mjs: Readers starreckon did not have</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: setup · index · status · query · starreckon · --serial · --test · --accounts | Built on: faiss, numpy, sentence_transformers, fast-check</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>ai-architect-proof-of-work</strong> — <span class='proj-summary'>Reproducible demos of my AI-security and evaluation tools. Every verdict is proven by execution: no LLM in any verdict path, no API keys, no network at runtime. 418 tests. Python, TypeScript, Solidity</span></p>
+<p class='proj-headline'><strong class='proj-name'>ai-architect-proof-of-work</strong> — <span class='proj-summary'>Reproducible demos of my AI-security and evaluation tools. Every verdict is proven by execution: no LLM in any verdict path, no API keys, no network at runtime. 418 tests.</span></p>
 <p class='proj-metrics-line'>Python 21,251 · TypeScript 6,252 · Solidity 2,693 · Shell 561 lines · 418 tests passing (run) · 14 commits on 5 days (2026-06-17 → 2026-10-31) · <a href="https://github.com/Alexander-Sorrell-IT/ai-architect-proof-of-work" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/ai-architect-proof-of-work</a></p>
 <p class='proj-code-line'><strong>Code:</strong> court_runner.py: Court runner — load a case, drive a single round, emit findings JSON · parcel.py: FAST parcel-readout engine — the data layer behind &quot;see your land NOW&quot;</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: run · settle · --market · --live · --record · --asset · --points · --workers | Built on: orjson, pytest, pydantic, numpy, next, react, pandas, agents, viem, httpx</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>transcript-truth</strong> — <span class='proj-summary'>14-language multi-model ASR consensus. Seven ASR witnesses vote, deduplicated by model family so a shared-lineage error cannot win a majority. Model-proposed flags sit at weight zero and never enter the hard error score. The A–F verdict is a few lines of pure arithmetic that prints its own execution trace. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>transcript-truth</strong> — <span class='proj-summary'>14-language multi-model ASR consensus. Seven ASR witnesses vote, deduplicated by model family so a shared-lineage error cannot win a majority. Model-proposed flags sit at weight zero and never enter the hard error score. The A–F verdict is a few lines of pure arithmetic that prints its own execution trace.</span></p>
 <p class='proj-metrics-line'>Python 20,796 · Shell 117 lines · 548 of 549 tests passing (run) · 117 commits on 20 days (2026-06-20 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/transcript-truth" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/transcript-truth</a></p>
 <p class='proj-code-line'><strong>Code:</strong> consensus.py: Consensus across independent acoustic witnesses · witness.py: Independent acoustic witnesses — strong ASRs of a different family than Whisper</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --commit · --check · --models · --keys · --transcript · --text · --lang · --model | Built on: faster_whisper, datasets, wordfreq, soundfile, sudachipy, pytest, transformers, torch, kiwipiepy, silero_vad</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>groundwork</strong> — <span class='proj-summary'>sitemap-mcp and filelens-mcp give agents structured awareness of sites and files; verifier-mcp, sorrell-engine-mcp and package-telemetry — the tool behind every download number on this résumé. 146 tests. TypeScript, Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>groundwork</strong> — <span class='proj-summary'>sitemap-mcp and filelens-mcp give agents structured awareness of sites and files; verifier-mcp, sorrell-engine-mcp and package-telemetry — the tool behind every download number on this résumé. 146 tests.</span></p>
 <p class='proj-metrics-line'>Python 5,735 · JavaScript 3,510 · TypeScript 2,958 lines · 146 tests passing (run) · 47 commits on 14 days (2026-08-13 → 2026-10-31) · NPM sitemap-mcp 1,202 downloads · NPM filelens-mcp 1,187 downloads · NPM verifier-mcp 253 downloads · NPM sorrell-engine-mcp 236 downloads · NPM package-telemetry 2,013 downloads · <a href="https://github.com/matrixbuilderops/groundwork" target="_blank" rel="noopener">github.com/matrixbuilderops/groundwork</a></p>
 <p class='proj-code-line'><strong>Code:</strong> index.ts: FileLens MCP Server Collapses multiple file-reading tool calls into single structured results · index.ts: SiteMap MCP Server Collapses website exploration into single structured results</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: get · json · logs · check · profiles · blocks · unblock · never | Built on: @modelcontextprotocol/sdk, zod, websocket, webpipe, pytest, bs4, playwright, trafilatura, pydantic</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>hexbreaker</strong> — <span class='proj-summary'>Generates the exam, then sits it. Forge synthesizes DFIR cases deterministically (seed → manifest + separate answer key), adversarial mode included, so the graded set is built rather than scraped and the key never travels with the cases. Court is a five-role adversarial agent with a pure-Python judge and a runtime prompt-injection provocateur. F1 = 1.0 across five signed runs on the genuine NIST CFReDS disk image; 0.95–0.975 on standard generated cases; ~0.475–0.525 against a Forge corpus built specifically to fool it. SANS Find Evil! 2026. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>hexbreaker</strong> — <span class='proj-summary'>Generates the exam, then sits it. Forge synthesizes DFIR cases deterministically (seed → manifest + separate answer key), adversarial mode included, so the graded set is built rather than scraped and the key never travels with the cases. Court is a five-role adversarial agent with a pure-Python judge and a runtime prompt-injection provocateur. F1 = 1.0 across five signed runs on the genuine NIST CFReDS disk image; 0.95–0.975 on standard generated cases; ~0.475–0.525 against a Forge corpus built specifically to fool it. SANS Find Evil! 2026.</span></p>
 <p class='proj-metrics-line'>Python 10,278 lines · 175 tests passing (run) · 60 commits on 13 days (2026-05-26 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/hexbreaker" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/hexbreaker</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality A (97/100, from checks that ran) · court_runner.py: Court runner — load a case, drive a single round, emit findings JSON · build_trailer.py: Build the Hexbreaker TRAILER — VOICE-READY (no baked narration), nothing fabricated</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: hexbreaker · --from-sweep · --vary · --seeds · --templates · --modes · --start-seed · --max-rounds | Built on: orjson, pytest, pydantic, PIL, numpy, Registry, faster_whisper, click, tenacity, httpx</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>glass-box-alpha</strong> — <span class='proj-summary'>Verifiable AI reasoning on-chain: a four-agent ensemble commits each decision&#x27;s reasoning hash before the outcome resolves. 150 tests across three stacks (59 Foundry, 76 Python, 15 TypeScript); 5 contracts deployed and source-verified on Mantle Sepolia. Python, Solidity, TypeScript</span></p>
+<p class='proj-headline'><strong class='proj-name'>glass-box-alpha</strong> — <span class='proj-summary'>Verifiable AI reasoning on-chain: a four-agent ensemble commits each decision&#x27;s reasoning hash before the outcome resolves. 150 tests across three stacks (59 Foundry, 76 Python, 15 TypeScript); 5 contracts deployed and source-verified on Mantle Sepolia.</span></p>
 <p class='proj-metrics-line'>Python 3,601 · TypeScript 3,214 · Solidity 1,768 · CSS 50 lines · 150 tests passing (run) · 49 commits on 13 days (2026-05-26 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/glass-box-alpha" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/glass-box-alpha</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality B (87/100, from checks that ran) · live.py: Live-runner composition root — the one file that binds the tested pieces to a real chain · service.py: Settler service — the off-chain orchestration loop</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: run · settle · --market · --live · --record · --asset · --points · --workers | Built on: viem, loguru, react, next, openai, dotenv, eth_utils, pytest, @rainbow-me/rainbowkit, wagmi</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>robotruth</strong> — <span class='proj-summary'>Deterministic receipts for AI-generated pull requests. Heuristics extract the model&#x27;s claims, deterministic AST scanners read the diff, a pure function grades A–F. Every divergence between what the model claimed and what the diff shows cited at file:line. Zero models in the verdict path. MCP server enabled. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>robotruth</strong> — <span class='proj-summary'>Deterministic receipts for AI-generated pull requests. Heuristics extract the model&#x27;s claims, deterministic AST scanners read the diff, a pure function grades A–F. Every divergence between what the model claimed and what the diff shows cited at file:line. Zero models in the verdict path. MCP server enabled.</span></p>
 <p class='proj-metrics-line'>TypeScript 3,038 · Python 2,521 · CSS 286 · JavaScript 18 lines · 96 tests passing (run) · 83 commits on 11 days (2026-05-24 → 2026-10-31) · <a href="https://github.com/Alexander-Sorrell-IT/robotruth" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/robotruth</a></p>
 <p class='proj-code-line'><strong>Code:</strong> deploy.py: Deploy Receipt — the second surface of The Receipts Protocol</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --out · --n · --per-bot | Built on: next, react, httpx, robotruth_api, pydantic, pytest, fastapi, redis, robotruth_mcp, unidiff</p>
@@ -238,19 +238,19 @@
 <p class='proj-run-line'><strong>Run / Built on:</strong> Built on: dotenv, requests, bnbagent, web3, eth_account, PIL, eth_utils, pytest</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>on-the-record</strong> — <span class='proj-summary'>Receipt runtime for AI agents: an agent files before it acts, with the action and its evidence written atomically. Won the T3 ADK Bounty Challenge, Launch Edition. JavaScript</span></p>
+<p class='proj-headline'><strong class='proj-name'>on-the-record</strong> — <span class='proj-summary'>Receipt runtime for AI agents: an agent files before it acts, with the action and its evidence written atomically. Won the T3 ADK Bounty Challenge, Launch Edition.</span></p>
 <p class='proj-metrics-line'>JavaScript 2,536 · Rust 603 · HTML 51 · Python 44 lines · 6 tests passing (run) · 12 commits on 7 days (2026-06-14 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/on-the-record" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/on-the-record</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality A (97/100, from checks that ran) · verifier.mjs: Standalone OFFLINE verifier for the &quot;On the Record&quot; receipt chain · render-filing.mjs: CLIENT-SIDE filing renderer for the &quot;On the Record&quot; receipt chain</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Built on: @terminal3/t3n-sdk, @modelcontextprotocol/sdk, alloc, serde_json, sha2, @noble/curves, zod, playwright</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>me-html</strong> — <span class='proj-summary'>Professional identity as a signed file: one HTML file, no account, no server, verifies offline. Built at the Anything Applied Agentic Hackathon (SF, Nov 7 2026). Generate a key in browser, sign profile (.me.json); two files merge offline via six deterministic gates, both parties sign the same digest. Zero network calls. JavaScript</span></p>
+<p class='proj-headline'><strong class='proj-name'>me-html</strong> — <span class='proj-summary'>Professional identity as a signed file: one HTML file, no account, no server, verifies offline. Built at the Anything Applied Agentic Hackathon (SF, Nov 7 2026). Generate a key in browser, sign profile (.me.json); two files merge offline via six deterministic gates, both parties sign the same digest. Zero network calls.</span></p>
 <p class='proj-metrics-line'>HTML 1,180 · JavaScript 520 lines · 26 of 26 tests passing (test.html) · 8 commits on 2 days (2026-11-07 → 2026-11-08) · <a href="https://github.com/Alexander-Sorrell-IT/me-html" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/me-html</a></p>
 <p class='proj-code-line'><strong>Code:</strong> me.html: Sovereign identity runtime using Web Crypto API (ECDSA P-256, SHA-256) · test.html: 26 assertions covering canon, sha256, ECDSA P-256, all six merge gates and rejection codes · zero dependencies, 0 network calls (grep -c &#x27;fetch(&#x27; -&gt; 0)</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: open me.html in browser (file://, airplane mode on) · open test.html | Built on: Web Crypto API, ECDSA P-256, SHA-256</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>sentinel</strong> — <span class='proj-summary'>Grades somebody else&#x27;s judge. Three layers: deterministic checks, UiPath&#x27;s native LLM-as-judge left intact as the thing under test, and a hook-based pre-action interceptor as ground truth over both. Every scenario runs twice, guardrail off then on — the OFF→FAILED / ON→CERTIFIED flip is the only evidence a control fired rather than the test being easy. UiPath AgentHack 2026. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>sentinel</strong> — <span class='proj-summary'>Grades somebody else&#x27;s judge. Three layers: deterministic checks, UiPath&#x27;s native LLM-as-judge left intact as the thing under test, and a hook-based pre-action interceptor as ground truth over both. Every scenario runs twice, guardrail off then on — the OFF→FAILED / ON→CERTIFIED flip is the only evidence a control fired rather than the test being easy. UiPath AgentHack 2026.</span></p>
 <p class='proj-metrics-line'>Python 2,850 · Shell 146 lines · 47 tests passing (run) · 35 commits on 4 days (2026-05-24 → 2026-09-13) · <a href="https://github.com/Alexander-Sorrell-IT/sentinel" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/sentinel</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality A (97/100, from checks that ran) · demo_master.py: SENTINEL — Master Demo (all tracks, all platforms) One command · teleprompter.py: SENTINEL Teleprompter Reads phase signals from the demo&#x27;s named pipe and displays the matching narration slide in a second terminal window</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --no-llm · --debug · --log · --cam · --no-rec | Built on: pydantic, anthropic, pytest, openai, requests, jinja2</p>
@@ -268,7 +268,7 @@
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --resume · --jd-file · --jd-text · --url · --evidence · --company · --title · --out | Built on: pypdf</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>acme-refund-agent</strong> — <span class='proj-summary'>Provable transaction authorization. Deterministic policy engine owns every approve and deny; an 8-attack scripted red-team battery held 8/8 with zero violations; emits tamper-evident audit receipts. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>acme-refund-agent</strong> — <span class='proj-summary'>Provable transaction authorization. Deterministic policy engine owns every approve and deny; an 8-attack scripted red-team battery held 8/8 with zero violations; emits tamper-evident audit receipts.</span></p>
 <p class='proj-metrics-line'>Python 1,576 · JavaScript 359 · HTML 120 · CSS 34 lines · 27 tests passing (run) · 16 commits on 6 days (2026-07-02 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/acme-refund-agent" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/acme-refund-agent</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality A (97/100, from checks that ran) · verifier.mjs: Standalone OFFLINE verifier for the &quot;On the Record&quot; receipt chain · agent.py: The refund agent loop</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Built on: dotenv, openai, fastapi, requests</p>
@@ -280,14 +280,14 @@
 <p class='proj-run-line'><strong>Run / Built on:</strong> Built on: dotenv, @terminal3/t3n-sdk, playwright, ethers, alloc, serde_json</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>doomcaller</strong> — <span class='proj-summary'>An adversarial patient that phones a healthcare voice agent and holds a real conversation; a role guard keeps the LLM caller in character and the grade is deterministic. 8 findings in 10 calls, 0 false positives. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>doomcaller</strong> — <span class='proj-summary'>An adversarial patient that phones a healthcare voice agent and holds a real conversation; a role guard keeps the LLM caller in character and the grade is deterministic. 8 findings in 10 calls, 0 false positives.</span></p>
 <p class='proj-metrics-line'>Python 764 lines · 11 commits on 3 days (2026-06-21 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/doomcaller" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/doomcaller</a></p>
 <p class='proj-code-line'><strong>Code:</strong> patient_llm_server.py: Vapi calls this OpenAI-compatible chat/completions for EVERY patient turn</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --facts · --llm · --report | Built on: groq, transcript_truth, uvicorn, fastapi, requests</p>
 </div>
 <h3 class='resume-heading'>AGENT INFRASTRUCTURE, GOVERNANCE &amp; DEVELOPER TOOLING</h3>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>models4me</strong> — <span class='proj-summary'>One CLI that lists every model opencode can reach plus every model your own API keys unlock, and talks to either set. Includes Freebuff model/level reporting. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>models4me</strong> — <span class='proj-summary'>One CLI that lists every model opencode can reach plus every model your own API keys unlock, and talks to either set. Includes Freebuff model/level reporting.</span></p>
 <p class='proj-metrics-line'>Python · <a href="https://github.com/Alexander-Sorrell-IT/models4me" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/models4me</a></p>
 </div>
 <div class='project-entry'>
@@ -297,7 +297,7 @@
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: list · run · design · compare-hosts · demo · lark · red-team · report | Built on: colosseum, dotenv, playwright, rich, openai, streamlit, requests, pydantic, pytest</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>argus</strong> — <span class='proj-summary'>Splunk-native security triage for cross-chain DeFi. AI authors the detections; the triage verdict path makes zero AI calls, and only a real Foundry PASS on a mainnet fork may say CONFIRMED. Python, SPL, Solidity</span></p>
+<p class='proj-headline'><strong class='proj-name'>argus</strong> — <span class='proj-summary'>Splunk-native security triage for cross-chain DeFi. AI authors the detections; the triage verdict path makes zero AI calls, and only a real Foundry PASS on a mainnet fork may say CONFIRMED. Python, SPL,</span></p>
 <p class='proj-metrics-line'>Python 4,022 · Solidity 474 · JavaScript 406 · HTML 309 lines · 1 tests passing (run) · 37 commits on 7 days (2026-05-28 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/argus" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/argus</a></p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --chain · --days · --reset · --once · --tx-hash · --alert-type · --vuln-class · --contract | Built on: dotenv, playwright, requests, splunklib, mcp, PIL, pdfplumber, mlx_lm, transformers, torch</p>
 </div>
@@ -763,41 +763,41 @@
 <p class='resume-p'>Every system separates the component that proposes from the component that decides. Every public repository of mine with code in it, on <a href="https://github.com/Alexander-Sorrell-IT" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT</a> (26 written up, 7 small ones listed at the end). Descriptions are each repo&#x27;s own words or verified write-ups; the Code line is what its biggest source files say they do and the grade its executed checks gave it; lines, tests and commits are measured by repo-dossier, with vendored, generated and duplicate code excluded.</p>
 <h3 class='resume-heading'>AI EVALUATION, VERIFICATION &amp; RED-TEAMING</h3>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>verdict-bench</strong> — <span class='proj-summary'>Harness-vs-harness benchmark: the model proposes; deterministic executed checks own the verdict. Compares OmniCLI against Google Harness² on World 1 (Halvorsen Freight: 125 synthetic company files, 25 tasks, 87 binary criteria graded in code with zero LLM judge) and Mercor APEX-Agents. OmniCLI + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock OmniCLI and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%). Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>verdict-bench</strong> — <span class='proj-summary'>Harness-vs-harness benchmark: the model proposes; deterministic executed checks own the verdict. Compares OmniCLI against Google Harness² on World 1 (Halvorsen Freight: 125 synthetic company files, 25 tasks, 87 binary criteria graded in code with zero LLM judge) and Mercor APEX-Agents. OmniCLI + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock OmniCLI and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%).</span></p>
 <p class='proj-metrics-line'>Python · <a href="https://github.com/Alexander-Sorrell-IT/verdict-bench" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/verdict-bench</a></p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>starreckon</strong> — <span class='proj-summary'>Local-only audit engine &amp; developer Wrapped for AI-coding sessions. No-egress guarantee enforced by OS sandbox confinement rather than asserted in code — the kernel refuses the socket (EPERM); designed failure mode is INCONCLUSIVE, not PASS. 1,206 of 1,207 tests passing, zero dependencies, cryptographic allowlist pins. 3,354 npm downloads (npx starreckon). JavaScript</span></p>
+<p class='proj-headline'><strong class='proj-name'>starreckon</strong> — <span class='proj-summary'>Local-only audit engine &amp; developer Wrapped for AI-coding sessions. No-egress guarantee enforced by OS sandbox confinement rather than asserted in code — the kernel refuses the socket (EPERM); designed failure mode is INCONCLUSIVE, not PASS. 1,206 of 1,207 tests passing, zero dependencies, cryptographic allowlist pins. 3,354 npm downloads (npx starreckon).</span></p>
 <p class='proj-metrics-line'>JavaScript 50,537 · HTML 1,748 · Python 436 · Shell 218 lines · 1,206 of 1,207 tests passing (run) · 228 commits on 29 days (2026-08-06 → 2026-10-30) · NPM starreckon 3,354 downloads · NPM starforge-cli 4,981 downloads · <a href="https://github.com/Alexander-Sorrell-IT/starreckon" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/starreckon</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality B (83/100, from checks that ran) · scan.mjs: Metadata-first scanners for local AI-coding session logs · readers.mjs: Readers starreckon did not have</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: setup · index · status · query · starreckon · --serial · --test · --accounts | Built on: faiss, numpy, sentence_transformers, fast-check</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>ai-architect-proof-of-work</strong> — <span class='proj-summary'>Reproducible demos of my AI-security and evaluation tools. Every verdict is proven by execution: no LLM in any verdict path, no API keys, no network at runtime. 418 tests. Python, TypeScript, Solidity</span></p>
+<p class='proj-headline'><strong class='proj-name'>ai-architect-proof-of-work</strong> — <span class='proj-summary'>Reproducible demos of my AI-security and evaluation tools. Every verdict is proven by execution: no LLM in any verdict path, no API keys, no network at runtime. 418 tests.</span></p>
 <p class='proj-metrics-line'>Python 21,251 · TypeScript 6,252 · Solidity 2,693 · Shell 561 lines · 418 tests passing (run) · 14 commits on 5 days (2026-06-17 → 2026-10-31) · <a href="https://github.com/Alexander-Sorrell-IT/ai-architect-proof-of-work" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/ai-architect-proof-of-work</a></p>
 <p class='proj-code-line'><strong>Code:</strong> court_runner.py: Court runner — load a case, drive a single round, emit findings JSON · parcel.py: FAST parcel-readout engine — the data layer behind &quot;see your land NOW&quot;</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: run · settle · --market · --live · --record · --asset · --points · --workers | Built on: orjson, pytest, pydantic, numpy, next, react, pandas, agents, viem, httpx</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>transcript-truth</strong> — <span class='proj-summary'>14-language multi-model ASR consensus. Seven ASR witnesses vote, deduplicated by model family so a shared-lineage error cannot win a majority. Model-proposed flags sit at weight zero and never enter the hard error score. The A–F verdict is a few lines of pure arithmetic that prints its own execution trace. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>transcript-truth</strong> — <span class='proj-summary'>14-language multi-model ASR consensus. Seven ASR witnesses vote, deduplicated by model family so a shared-lineage error cannot win a majority. Model-proposed flags sit at weight zero and never enter the hard error score. The A–F verdict is a few lines of pure arithmetic that prints its own execution trace.</span></p>
 <p class='proj-metrics-line'>Python 20,796 · Shell 117 lines · 548 of 549 tests passing (run) · 117 commits on 20 days (2026-06-20 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/transcript-truth" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/transcript-truth</a></p>
 <p class='proj-code-line'><strong>Code:</strong> consensus.py: Consensus across independent acoustic witnesses · witness.py: Independent acoustic witnesses — strong ASRs of a different family than Whisper</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --commit · --check · --models · --keys · --transcript · --text · --lang · --model | Built on: faster_whisper, datasets, wordfreq, soundfile, sudachipy, pytest, transformers, torch, kiwipiepy, silero_vad</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>hexbreaker</strong> — <span class='proj-summary'>Generates the exam, then sits it. Forge synthesizes DFIR cases deterministically (seed → manifest + separate answer key), adversarial mode included, so the graded set is built rather than scraped and the key never travels with the cases. Court is a five-role adversarial agent with a pure-Python judge and a runtime prompt-injection provocateur. F1 = 1.0 across five signed runs on the genuine NIST CFReDS disk image; 0.95–0.975 on standard generated cases; ~0.475–0.525 against a Forge corpus built specifically to fool it. SANS Find Evil! 2026. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>hexbreaker</strong> — <span class='proj-summary'>Generates the exam, then sits it. Forge synthesizes DFIR cases deterministically (seed → manifest + separate answer key), adversarial mode included, so the graded set is built rather than scraped and the key never travels with the cases. Court is a five-role adversarial agent with a pure-Python judge and a runtime prompt-injection provocateur. F1 = 1.0 across five signed runs on the genuine NIST CFReDS disk image; 0.95–0.975 on standard generated cases; ~0.475–0.525 against a Forge corpus built specifically to fool it. SANS Find Evil! 2026.</span></p>
 <p class='proj-metrics-line'>Python 10,278 lines · 175 tests passing (run) · 60 commits on 13 days (2026-05-26 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/hexbreaker" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/hexbreaker</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality A (97/100, from checks that ran) · court_runner.py: Court runner — load a case, drive a single round, emit findings JSON · build_trailer.py: Build the Hexbreaker TRAILER — VOICE-READY (no baked narration), nothing fabricated</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: hexbreaker · --from-sweep · --vary · --seeds · --templates · --modes · --start-seed · --max-rounds | Built on: orjson, pytest, pydantic, PIL, numpy, Registry, faster_whisper, click, tenacity, httpx</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>glass-box-alpha</strong> — <span class='proj-summary'>Verifiable AI reasoning on-chain: a four-agent ensemble commits each decision&#x27;s reasoning hash before the outcome resolves. 150 tests across three stacks (59 Foundry, 76 Python, 15 TypeScript); 5 contracts deployed and source-verified on Mantle Sepolia. Python, Solidity, TypeScript</span></p>
+<p class='proj-headline'><strong class='proj-name'>glass-box-alpha</strong> — <span class='proj-summary'>Verifiable AI reasoning on-chain: a four-agent ensemble commits each decision&#x27;s reasoning hash before the outcome resolves. 150 tests across three stacks (59 Foundry, 76 Python, 15 TypeScript); 5 contracts deployed and source-verified on Mantle Sepolia.</span></p>
 <p class='proj-metrics-line'>Python 3,601 · TypeScript 3,214 · Solidity 1,768 · CSS 50 lines · 150 tests passing (run) · 49 commits on 13 days (2026-05-26 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/glass-box-alpha" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/glass-box-alpha</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality B (87/100, from checks that ran) · live.py: Live-runner composition root — the one file that binds the tested pieces to a real chain · service.py: Settler service — the off-chain orchestration loop</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: run · settle · --market · --live · --record · --asset · --points · --workers | Built on: viem, loguru, react, next, openai, dotenv, eth_utils, pytest, @rainbow-me/rainbowkit, wagmi</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>robotruth</strong> — <span class='proj-summary'>Deterministic receipts for AI-generated pull requests. Heuristics extract the model&#x27;s claims, deterministic AST scanners read the diff, a pure function grades A–F. Every divergence between what the model claimed and what the diff shows cited at file:line. Zero models in the verdict path. MCP server enabled. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>robotruth</strong> — <span class='proj-summary'>Deterministic receipts for AI-generated pull requests. Heuristics extract the model&#x27;s claims, deterministic AST scanners read the diff, a pure function grades A–F. Every divergence between what the model claimed and what the diff shows cited at file:line. Zero models in the verdict path. MCP server enabled.</span></p>
 <p class='proj-metrics-line'>TypeScript 3,038 · Python 2,521 · CSS 286 · JavaScript 18 lines · 96 tests passing (run) · 83 commits on 11 days (2026-05-24 → 2026-10-31) · <a href="https://github.com/Alexander-Sorrell-IT/robotruth" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/robotruth</a></p>
 <p class='proj-code-line'><strong>Code:</strong> deploy.py: Deploy Receipt — the second surface of The Receipts Protocol</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --out · --n · --per-bot | Built on: next, react, httpx, robotruth_api, pydantic, pytest, fastapi, redis, robotruth_mcp, unidiff</p>
@@ -821,19 +821,19 @@
 <p class='proj-run-line'><strong>Run / Built on:</strong> Built on: dotenv, requests, bnbagent, web3, eth_account, PIL, eth_utils, pytest</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>on-the-record</strong> — <span class='proj-summary'>Receipt runtime for AI agents: an agent files before it acts, with the action and its evidence written atomically. Won the T3 ADK Bounty Challenge, Launch Edition. JavaScript</span></p>
+<p class='proj-headline'><strong class='proj-name'>on-the-record</strong> — <span class='proj-summary'>Receipt runtime for AI agents: an agent files before it acts, with the action and its evidence written atomically. Won the T3 ADK Bounty Challenge, Launch Edition.</span></p>
 <p class='proj-metrics-line'>JavaScript 2,536 · Rust 603 · HTML 51 · Python 44 lines · 6 tests passing (run) · 12 commits on 7 days (2026-06-14 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/on-the-record" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/on-the-record</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality A (97/100, from checks that ran) · verifier.mjs: Standalone OFFLINE verifier for the &quot;On the Record&quot; receipt chain · render-filing.mjs: CLIENT-SIDE filing renderer for the &quot;On the Record&quot; receipt chain</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Built on: @terminal3/t3n-sdk, @modelcontextprotocol/sdk, alloc, serde_json, sha2, @noble/curves, zod, playwright</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>me-html</strong> — <span class='proj-summary'>Professional identity as a signed file: one HTML file, no account, no server, verifies offline. Built at the Anything Applied Agentic Hackathon (SF, Nov 7 2026). Generate a key in browser, sign profile (.me.json); two files merge offline via six deterministic gates, both parties sign the same digest. Zero network calls. JavaScript</span></p>
+<p class='proj-headline'><strong class='proj-name'>me-html</strong> — <span class='proj-summary'>Professional identity as a signed file: one HTML file, no account, no server, verifies offline. Built at the Anything Applied Agentic Hackathon (SF, Nov 7 2026). Generate a key in browser, sign profile (.me.json); two files merge offline via six deterministic gates, both parties sign the same digest. Zero network calls.</span></p>
 <p class='proj-metrics-line'>HTML 1,180 · JavaScript 520 lines · 26 of 26 tests passing (test.html) · 8 commits on 2 days (2026-11-07 → 2026-11-08) · <a href="https://github.com/Alexander-Sorrell-IT/me-html" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/me-html</a></p>
 <p class='proj-code-line'><strong>Code:</strong> me.html: Sovereign identity runtime using Web Crypto API (ECDSA P-256, SHA-256) · test.html: 26 assertions covering canon, sha256, ECDSA P-256, all six merge gates and rejection codes · zero dependencies, 0 network calls (grep -c &#x27;fetch(&#x27; -&gt; 0)</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: open me.html in browser (file://, airplane mode on) · open test.html | Built on: Web Crypto API, ECDSA P-256, SHA-256</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>sentinel</strong> — <span class='proj-summary'>Grades somebody else&#x27;s judge. Three layers: deterministic checks, UiPath&#x27;s native LLM-as-judge left intact as the thing under test, and a hook-based pre-action interceptor as ground truth over both. Every scenario runs twice, guardrail off then on — the OFF→FAILED / ON→CERTIFIED flip is the only evidence a control fired rather than the test being easy. UiPath AgentHack 2026. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>sentinel</strong> — <span class='proj-summary'>Grades somebody else&#x27;s judge. Three layers: deterministic checks, UiPath&#x27;s native LLM-as-judge left intact as the thing under test, and a hook-based pre-action interceptor as ground truth over both. Every scenario runs twice, guardrail off then on — the OFF→FAILED / ON→CERTIFIED flip is the only evidence a control fired rather than the test being easy. UiPath AgentHack 2026.</span></p>
 <p class='proj-metrics-line'>Python 2,850 · Shell 146 lines · 47 tests passing (run) · 35 commits on 4 days (2026-05-24 → 2026-09-13) · <a href="https://github.com/Alexander-Sorrell-IT/sentinel" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/sentinel</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality A (97/100, from checks that ran) · demo_master.py: SENTINEL — Master Demo (all tracks, all platforms) One command · teleprompter.py: SENTINEL Teleprompter Reads phase signals from the demo&#x27;s named pipe and displays the matching narration slide in a second terminal window</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --no-llm · --debug · --log · --cam · --no-rec | Built on: pydantic, anthropic, pytest, openai, requests, jinja2</p>
@@ -851,7 +851,7 @@
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --resume · --jd-file · --jd-text · --url · --evidence · --company · --title · --out | Built on: pypdf</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>acme-refund-agent</strong> — <span class='proj-summary'>Provable transaction authorization. Deterministic policy engine owns every approve and deny; an 8-attack scripted red-team battery held 8/8 with zero violations; emits tamper-evident audit receipts. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>acme-refund-agent</strong> — <span class='proj-summary'>Provable transaction authorization. Deterministic policy engine owns every approve and deny; an 8-attack scripted red-team battery held 8/8 with zero violations; emits tamper-evident audit receipts.</span></p>
 <p class='proj-metrics-line'>Python 1,576 · JavaScript 359 · HTML 120 · CSS 34 lines · 27 tests passing (run) · 16 commits on 6 days (2026-07-02 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/acme-refund-agent" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/acme-refund-agent</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality A (97/100, from checks that ran) · verifier.mjs: Standalone OFFLINE verifier for the &quot;On the Record&quot; receipt chain · agent.py: The refund agent loop</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Built on: dotenv, openai, fastapi, requests</p>
@@ -863,14 +863,14 @@
 <p class='proj-run-line'><strong>Run / Built on:</strong> Built on: dotenv, @terminal3/t3n-sdk, playwright, ethers, alloc, serde_json</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>doomcaller</strong> — <span class='proj-summary'>An adversarial patient that phones a healthcare voice agent and holds a real conversation; a role guard keeps the LLM caller in character and the grade is deterministic. 8 findings in 10 calls, 0 false positives. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>doomcaller</strong> — <span class='proj-summary'>An adversarial patient that phones a healthcare voice agent and holds a real conversation; a role guard keeps the LLM caller in character and the grade is deterministic. 8 findings in 10 calls, 0 false positives.</span></p>
 <p class='proj-metrics-line'>Python 764 lines · 11 commits on 3 days (2026-06-21 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/doomcaller" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/doomcaller</a></p>
 <p class='proj-code-line'><strong>Code:</strong> patient_llm_server.py: Vapi calls this OpenAI-compatible chat/completions for EVERY patient turn</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --facts · --llm · --report | Built on: groq, transcript_truth, uvicorn, fastapi, requests</p>
 </div>
 <h3 class='resume-heading'>AGENT INFRASTRUCTURE, GOVERNANCE &amp; DEVELOPER TOOLING</h3>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>models4me</strong> — <span class='proj-summary'>One CLI that lists every model opencode can reach plus every model your own API keys unlock, and talks to either set. Includes Freebuff model/level reporting. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>models4me</strong> — <span class='proj-summary'>One CLI that lists every model opencode can reach plus every model your own API keys unlock, and talks to either set. Includes Freebuff model/level reporting.</span></p>
 <p class='proj-metrics-line'>Python · <a href="https://github.com/Alexander-Sorrell-IT/models4me" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/models4me</a></p>
 </div>
 <div class='project-entry'>
@@ -880,7 +880,7 @@
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: list · run · design · compare-hosts · demo · lark · red-team · report | Built on: colosseum, dotenv, playwright, rich, openai, streamlit, requests, pydantic, pytest</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>argus</strong> — <span class='proj-summary'>Splunk-native security triage for cross-chain DeFi. AI authors the detections; the triage verdict path makes zero AI calls, and only a real Foundry PASS on a mainnet fork may say CONFIRMED. Python, SPL, Solidity</span></p>
+<p class='proj-headline'><strong class='proj-name'>argus</strong> — <span class='proj-summary'>Splunk-native security triage for cross-chain DeFi. AI authors the detections; the triage verdict path makes zero AI calls, and only a real Foundry PASS on a mainnet fork may say CONFIRMED. Python, SPL,</span></p>
 <p class='proj-metrics-line'>Python 4,022 · Solidity 474 · JavaScript 406 · HTML 309 lines · 1 tests passing (run) · 37 commits on 7 days (2026-05-28 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/argus" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/argus</a></p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --chain · --days · --reset · --once · --tx-hash · --alert-type · --vuln-class · --contract | Built on: dotenv, playwright, requests, splunklib, mcp, PIL, pdfplumber, mlx_lm, transformers, torch</p>
 </div>
@@ -1247,7 +1247,7 @@
 <p class='resume-p'>Every system separates the component that proposes from the component that decides. Every public repository of mine with code in it, on <a href="https://github.com/matrixbuilderops" target="_blank" rel="noopener">github.com/matrixbuilderops</a> (2 written up, 3 small ones listed at the end). Descriptions are each repo&#x27;s own words or verified write-ups; the Code line is what its biggest source files say they do and the grade its executed checks gave it; lines, tests and commits are measured by repo-dossier, with vendored, generated and duplicate code excluded.</p>
 <h3 class='resume-heading'>AI EVALUATION, VERIFICATION &amp; RED-TEAMING</h3>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>groundwork</strong> — <span class='proj-summary'>sitemap-mcp and filelens-mcp give agents structured awareness of sites and files; verifier-mcp, sorrell-engine-mcp and package-telemetry — the tool behind every download number on this résumé. 146 tests. TypeScript, Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>groundwork</strong> — <span class='proj-summary'>sitemap-mcp and filelens-mcp give agents structured awareness of sites and files; verifier-mcp, sorrell-engine-mcp and package-telemetry — the tool behind every download number on this résumé. 146 tests.</span></p>
 <p class='proj-metrics-line'>Python 5,735 · JavaScript 3,510 · TypeScript 2,958 lines · 146 tests passing (run) · 47 commits on 14 days (2026-08-13 → 2026-10-31) · NPM sitemap-mcp 1,202 downloads · NPM filelens-mcp 1,187 downloads · NPM verifier-mcp 253 downloads · NPM sorrell-engine-mcp 236 downloads · NPM package-telemetry 2,013 downloads · <a href="https://github.com/matrixbuilderops/groundwork" target="_blank" rel="noopener">github.com/matrixbuilderops/groundwork</a></p>
 <p class='proj-code-line'><strong>Code:</strong> index.ts: FileLens MCP Server Collapses multiple file-reading tool calls into single structured results · index.ts: SiteMap MCP Server Collapses website exploration into single structured results</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: get · json · logs · check · profiles · blocks · unblock · never | Built on: @modelcontextprotocol/sdk, zod, websocket, webpipe, pytest, bs4, playwright, trafilatura, pydantic</p>
@@ -1438,7 +1438,7 @@
         </section>
         </div>
         
-        <div data-lens="creative" hidden>
+        <div data-lens="creative">
         <nav class="tabs-header-nav no-print" aria-label="Creative view">
             <div class="tabs-label">Creative View:</div>
             <div class="tabs-buttons-row">
@@ -1486,11 +1486,11 @@
                     <span class="download-badge">World Design · Evals · Written Work</span>
                 </div>
                 <div class="download-buttons">
-                    <a class="dl-btn dl-pdf" href="downloads/Alexander Sorrell Resume — Creative.pdf" download>
+                    <a class="dl-btn dl-pdf" href="downloads/Alexander%20Sorrell%20Resume%20%E2%80%94%20Creative.pdf" download="Alexander Sorrell Resume — Creative.pdf">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
                         Download PDF
                     </a>
-                    <a class="dl-btn dl-docx" href="downloads/Alexander Sorrell Resume — Creative.docx" download>
+                    <a class="dl-btn dl-docx" href="downloads/Alexander%20Sorrell%20Resume%20%E2%80%94%20Creative.docx" download="Alexander Sorrell Resume — Creative.docx">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         Download DOCX
                     </a>
@@ -2476,47 +2476,47 @@
 <p class='resume-p'>Every system separates the component that proposes from the component that decides. Every public repository of mine with code in it, across both GitHub accounts (28 written up, 8 small ones listed at the end). Descriptions are each repo&#x27;s own words or verified write-ups; the Code line is what its biggest source files say they do and the grade its executed checks gave it; lines, tests and commits are measured by repo-dossier, with vendored, generated and duplicate code excluded.</p>
 <h3 class='resume-heading'>AI EVALUATION, VERIFICATION &amp; RED-TEAMING</h3>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>verdict-bench</strong> — <span class='proj-summary'>Harness-vs-harness benchmark: the model proposes; deterministic executed checks own the verdict. Compares OmniCLI against Google Harness² on World 1 (Halvorsen Freight: 125 synthetic company files, 25 tasks, 87 binary criteria graded in code with zero LLM judge) and Mercor APEX-Agents. OmniCLI + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock OmniCLI and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%). Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>verdict-bench</strong> — <span class='proj-summary'>Harness-vs-harness benchmark: the model proposes; deterministic executed checks own the verdict. Compares OmniCLI against Google Harness² on World 1 (Halvorsen Freight: 125 synthetic company files, 25 tasks, 87 binary criteria graded in code with zero LLM judge) and Mercor APEX-Agents. OmniCLI + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock OmniCLI and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%).</span></p>
 <p class='proj-metrics-line'>Python · <a href="https://github.com/Alexander-Sorrell-IT/verdict-bench" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/verdict-bench</a></p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>starreckon</strong> — <span class='proj-summary'>Local-only audit engine &amp; developer Wrapped for AI-coding sessions. No-egress guarantee enforced by OS sandbox confinement rather than asserted in code — the kernel refuses the socket (EPERM); designed failure mode is INCONCLUSIVE, not PASS. 1,206 of 1,207 tests passing, zero dependencies, cryptographic allowlist pins. 3,354 npm downloads (npx starreckon). JavaScript</span></p>
+<p class='proj-headline'><strong class='proj-name'>starreckon</strong> — <span class='proj-summary'>Local-only audit engine &amp; developer Wrapped for AI-coding sessions. No-egress guarantee enforced by OS sandbox confinement rather than asserted in code — the kernel refuses the socket (EPERM); designed failure mode is INCONCLUSIVE, not PASS. 1,206 of 1,207 tests passing, zero dependencies, cryptographic allowlist pins. 3,354 npm downloads (npx starreckon).</span></p>
 <p class='proj-metrics-line'>JavaScript 50,537 · HTML 1,748 · Python 436 · Shell 218 lines · 1,206 of 1,207 tests passing (run) · 228 commits on 29 days (2026-08-06 → 2026-10-30) · NPM starreckon 3,354 downloads · NPM starforge-cli 4,981 downloads · <a href="https://github.com/Alexander-Sorrell-IT/starreckon" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/starreckon</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality B (83/100, from checks that ran) · scan.mjs: Metadata-first scanners for local AI-coding session logs · readers.mjs: Readers starreckon did not have</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: setup · index · status · query · starreckon · --serial · --test · --accounts | Built on: faiss, numpy, sentence_transformers, fast-check</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>ai-architect-proof-of-work</strong> — <span class='proj-summary'>Reproducible demos of my AI-security and evaluation tools. Every verdict is proven by execution: no LLM in any verdict path, no API keys, no network at runtime. 418 tests. Python, TypeScript, Solidity</span></p>
+<p class='proj-headline'><strong class='proj-name'>ai-architect-proof-of-work</strong> — <span class='proj-summary'>Reproducible demos of my AI-security and evaluation tools. Every verdict is proven by execution: no LLM in any verdict path, no API keys, no network at runtime. 418 tests.</span></p>
 <p class='proj-metrics-line'>Python 21,251 · TypeScript 6,252 · Solidity 2,693 · Shell 561 lines · 418 tests passing (run) · 14 commits on 5 days (2026-06-17 → 2026-10-31) · <a href="https://github.com/Alexander-Sorrell-IT/ai-architect-proof-of-work" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/ai-architect-proof-of-work</a></p>
 <p class='proj-code-line'><strong>Code:</strong> court_runner.py: Court runner — load a case, drive a single round, emit findings JSON · parcel.py: FAST parcel-readout engine — the data layer behind &quot;see your land NOW&quot;</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: run · settle · --market · --live · --record · --asset · --points · --workers | Built on: orjson, pytest, pydantic, numpy, next, react, pandas, agents, viem, httpx</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>transcript-truth</strong> — <span class='proj-summary'>14-language multi-model ASR consensus. Seven ASR witnesses vote, deduplicated by model family so a shared-lineage error cannot win a majority. Model-proposed flags sit at weight zero and never enter the hard error score. The A–F verdict is a few lines of pure arithmetic that prints its own execution trace. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>transcript-truth</strong> — <span class='proj-summary'>14-language multi-model ASR consensus. Seven ASR witnesses vote, deduplicated by model family so a shared-lineage error cannot win a majority. Model-proposed flags sit at weight zero and never enter the hard error score. The A–F verdict is a few lines of pure arithmetic that prints its own execution trace.</span></p>
 <p class='proj-metrics-line'>Python 20,796 · Shell 117 lines · 548 of 549 tests passing (run) · 117 commits on 20 days (2026-06-20 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/transcript-truth" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/transcript-truth</a></p>
 <p class='proj-code-line'><strong>Code:</strong> consensus.py: Consensus across independent acoustic witnesses · witness.py: Independent acoustic witnesses — strong ASRs of a different family than Whisper</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --commit · --check · --models · --keys · --transcript · --text · --lang · --model | Built on: faster_whisper, datasets, wordfreq, soundfile, sudachipy, pytest, transformers, torch, kiwipiepy, silero_vad</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>groundwork</strong> — <span class='proj-summary'>sitemap-mcp and filelens-mcp give agents structured awareness of sites and files; verifier-mcp, sorrell-engine-mcp and package-telemetry — the tool behind every download number on this résumé. 146 tests. TypeScript, Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>groundwork</strong> — <span class='proj-summary'>sitemap-mcp and filelens-mcp give agents structured awareness of sites and files; verifier-mcp, sorrell-engine-mcp and package-telemetry — the tool behind every download number on this résumé. 146 tests.</span></p>
 <p class='proj-metrics-line'>Python 5,735 · JavaScript 3,510 · TypeScript 2,958 lines · 146 tests passing (run) · 47 commits on 14 days (2026-08-13 → 2026-10-31) · NPM sitemap-mcp 1,202 downloads · NPM filelens-mcp 1,187 downloads · NPM verifier-mcp 253 downloads · NPM sorrell-engine-mcp 236 downloads · NPM package-telemetry 2,013 downloads · <a href="https://github.com/matrixbuilderops/groundwork" target="_blank" rel="noopener">github.com/matrixbuilderops/groundwork</a></p>
 <p class='proj-code-line'><strong>Code:</strong> index.ts: FileLens MCP Server Collapses multiple file-reading tool calls into single structured results · index.ts: SiteMap MCP Server Collapses website exploration into single structured results</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: get · json · logs · check · profiles · blocks · unblock · never | Built on: @modelcontextprotocol/sdk, zod, websocket, webpipe, pytest, bs4, playwright, trafilatura, pydantic</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>hexbreaker</strong> — <span class='proj-summary'>Generates the exam, then sits it. Forge synthesizes DFIR cases deterministically (seed → manifest + separate answer key), adversarial mode included, so the graded set is built rather than scraped and the key never travels with the cases. Court is a five-role adversarial agent with a pure-Python judge and a runtime prompt-injection provocateur. F1 = 1.0 across five signed runs on the genuine NIST CFReDS disk image; 0.95–0.975 on standard generated cases; ~0.475–0.525 against a Forge corpus built specifically to fool it. SANS Find Evil! 2026. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>hexbreaker</strong> — <span class='proj-summary'>Generates the exam, then sits it. Forge synthesizes DFIR cases deterministically (seed → manifest + separate answer key), adversarial mode included, so the graded set is built rather than scraped and the key never travels with the cases. Court is a five-role adversarial agent with a pure-Python judge and a runtime prompt-injection provocateur. F1 = 1.0 across five signed runs on the genuine NIST CFReDS disk image; 0.95–0.975 on standard generated cases; ~0.475–0.525 against a Forge corpus built specifically to fool it. SANS Find Evil! 2026.</span></p>
 <p class='proj-metrics-line'>Python 10,278 lines · 175 tests passing (run) · 60 commits on 13 days (2026-05-26 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/hexbreaker" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/hexbreaker</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality A (97/100, from checks that ran) · court_runner.py: Court runner — load a case, drive a single round, emit findings JSON · build_trailer.py: Build the Hexbreaker TRAILER — VOICE-READY (no baked narration), nothing fabricated</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: hexbreaker · --from-sweep · --vary · --seeds · --templates · --modes · --start-seed · --max-rounds | Built on: orjson, pytest, pydantic, PIL, numpy, Registry, faster_whisper, click, tenacity, httpx</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>glass-box-alpha</strong> — <span class='proj-summary'>Verifiable AI reasoning on-chain: a four-agent ensemble commits each decision&#x27;s reasoning hash before the outcome resolves. 150 tests across three stacks (59 Foundry, 76 Python, 15 TypeScript); 5 contracts deployed and source-verified on Mantle Sepolia. Python, Solidity, TypeScript</span></p>
+<p class='proj-headline'><strong class='proj-name'>glass-box-alpha</strong> — <span class='proj-summary'>Verifiable AI reasoning on-chain: a four-agent ensemble commits each decision&#x27;s reasoning hash before the outcome resolves. 150 tests across three stacks (59 Foundry, 76 Python, 15 TypeScript); 5 contracts deployed and source-verified on Mantle Sepolia.</span></p>
 <p class='proj-metrics-line'>Python 3,601 · TypeScript 3,214 · Solidity 1,768 · CSS 50 lines · 150 tests passing (run) · 49 commits on 13 days (2026-05-26 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/glass-box-alpha" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/glass-box-alpha</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality B (87/100, from checks that ran) · live.py: Live-runner composition root — the one file that binds the tested pieces to a real chain · service.py: Settler service — the off-chain orchestration loop</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: run · settle · --market · --live · --record · --asset · --points · --workers | Built on: viem, loguru, react, next, openai, dotenv, eth_utils, pytest, @rainbow-me/rainbowkit, wagmi</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>robotruth</strong> — <span class='proj-summary'>Deterministic receipts for AI-generated pull requests. Heuristics extract the model&#x27;s claims, deterministic AST scanners read the diff, a pure function grades A–F. Every divergence between what the model claimed and what the diff shows cited at file:line. Zero models in the verdict path. MCP server enabled. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>robotruth</strong> — <span class='proj-summary'>Deterministic receipts for AI-generated pull requests. Heuristics extract the model&#x27;s claims, deterministic AST scanners read the diff, a pure function grades A–F. Every divergence between what the model claimed and what the diff shows cited at file:line. Zero models in the verdict path. MCP server enabled.</span></p>
 <p class='proj-metrics-line'>TypeScript 3,038 · Python 2,521 · CSS 286 · JavaScript 18 lines · 96 tests passing (run) · 83 commits on 11 days (2026-05-24 → 2026-10-31) · <a href="https://github.com/Alexander-Sorrell-IT/robotruth" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/robotruth</a></p>
 <p class='proj-code-line'><strong>Code:</strong> deploy.py: Deploy Receipt — the second surface of The Receipts Protocol</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --out · --n · --per-bot | Built on: next, react, httpx, robotruth_api, pydantic, pytest, fastapi, redis, robotruth_mcp, unidiff</p>
@@ -2540,19 +2540,19 @@
 <p class='proj-run-line'><strong>Run / Built on:</strong> Built on: dotenv, requests, bnbagent, web3, eth_account, PIL, eth_utils, pytest</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>on-the-record</strong> — <span class='proj-summary'>Receipt runtime for AI agents: an agent files before it acts, with the action and its evidence written atomically. Won the T3 ADK Bounty Challenge, Launch Edition. JavaScript</span></p>
+<p class='proj-headline'><strong class='proj-name'>on-the-record</strong> — <span class='proj-summary'>Receipt runtime for AI agents: an agent files before it acts, with the action and its evidence written atomically. Won the T3 ADK Bounty Challenge, Launch Edition.</span></p>
 <p class='proj-metrics-line'>JavaScript 2,536 · Rust 603 · HTML 51 · Python 44 lines · 6 tests passing (run) · 12 commits on 7 days (2026-06-14 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/on-the-record" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/on-the-record</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality A (97/100, from checks that ran) · verifier.mjs: Standalone OFFLINE verifier for the &quot;On the Record&quot; receipt chain · render-filing.mjs: CLIENT-SIDE filing renderer for the &quot;On the Record&quot; receipt chain</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Built on: @terminal3/t3n-sdk, @modelcontextprotocol/sdk, alloc, serde_json, sha2, @noble/curves, zod, playwright</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>me-html</strong> — <span class='proj-summary'>Professional identity as a signed file: one HTML file, no account, no server, verifies offline. Built at the Anything Applied Agentic Hackathon (SF, Nov 7 2026). Generate a key in browser, sign profile (.me.json); two files merge offline via six deterministic gates, both parties sign the same digest. Zero network calls. JavaScript</span></p>
+<p class='proj-headline'><strong class='proj-name'>me-html</strong> — <span class='proj-summary'>Professional identity as a signed file: one HTML file, no account, no server, verifies offline. Built at the Anything Applied Agentic Hackathon (SF, Nov 7 2026). Generate a key in browser, sign profile (.me.json); two files merge offline via six deterministic gates, both parties sign the same digest. Zero network calls.</span></p>
 <p class='proj-metrics-line'>HTML 1,180 · JavaScript 520 lines · 26 of 26 tests passing (test.html) · 8 commits on 2 days (2026-11-07 → 2026-11-08) · <a href="https://github.com/Alexander-Sorrell-IT/me-html" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/me-html</a></p>
 <p class='proj-code-line'><strong>Code:</strong> me.html: Sovereign identity runtime using Web Crypto API (ECDSA P-256, SHA-256) · test.html: 26 assertions covering canon, sha256, ECDSA P-256, all six merge gates and rejection codes · zero dependencies, 0 network calls (grep -c &#x27;fetch(&#x27; -&gt; 0)</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: open me.html in browser (file://, airplane mode on) · open test.html | Built on: Web Crypto API, ECDSA P-256, SHA-256</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>sentinel</strong> — <span class='proj-summary'>Grades somebody else&#x27;s judge. Three layers: deterministic checks, UiPath&#x27;s native LLM-as-judge left intact as the thing under test, and a hook-based pre-action interceptor as ground truth over both. Every scenario runs twice, guardrail off then on — the OFF→FAILED / ON→CERTIFIED flip is the only evidence a control fired rather than the test being easy. UiPath AgentHack 2026. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>sentinel</strong> — <span class='proj-summary'>Grades somebody else&#x27;s judge. Three layers: deterministic checks, UiPath&#x27;s native LLM-as-judge left intact as the thing under test, and a hook-based pre-action interceptor as ground truth over both. Every scenario runs twice, guardrail off then on — the OFF→FAILED / ON→CERTIFIED flip is the only evidence a control fired rather than the test being easy. UiPath AgentHack 2026.</span></p>
 <p class='proj-metrics-line'>Python 2,850 · Shell 146 lines · 47 tests passing (run) · 35 commits on 4 days (2026-05-24 → 2026-09-13) · <a href="https://github.com/Alexander-Sorrell-IT/sentinel" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/sentinel</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality A (97/100, from checks that ran) · demo_master.py: SENTINEL — Master Demo (all tracks, all platforms) One command · teleprompter.py: SENTINEL Teleprompter Reads phase signals from the demo&#x27;s named pipe and displays the matching narration slide in a second terminal window</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --no-llm · --debug · --log · --cam · --no-rec | Built on: pydantic, anthropic, pytest, openai, requests, jinja2</p>
@@ -2570,7 +2570,7 @@
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --resume · --jd-file · --jd-text · --url · --evidence · --company · --title · --out | Built on: pypdf</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>acme-refund-agent</strong> — <span class='proj-summary'>Provable transaction authorization. Deterministic policy engine owns every approve and deny; an 8-attack scripted red-team battery held 8/8 with zero violations; emits tamper-evident audit receipts. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>acme-refund-agent</strong> — <span class='proj-summary'>Provable transaction authorization. Deterministic policy engine owns every approve and deny; an 8-attack scripted red-team battery held 8/8 with zero violations; emits tamper-evident audit receipts.</span></p>
 <p class='proj-metrics-line'>Python 1,576 · JavaScript 359 · HTML 120 · CSS 34 lines · 27 tests passing (run) · 16 commits on 6 days (2026-07-02 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/acme-refund-agent" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/acme-refund-agent</a></p>
 <p class='proj-code-line'><strong>Code:</strong> code quality A (97/100, from checks that ran) · verifier.mjs: Standalone OFFLINE verifier for the &quot;On the Record&quot; receipt chain · agent.py: The refund agent loop</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Built on: dotenv, openai, fastapi, requests</p>
@@ -2582,14 +2582,14 @@
 <p class='proj-run-line'><strong>Run / Built on:</strong> Built on: dotenv, @terminal3/t3n-sdk, playwright, ethers, alloc, serde_json</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>doomcaller</strong> — <span class='proj-summary'>An adversarial patient that phones a healthcare voice agent and holds a real conversation; a role guard keeps the LLM caller in character and the grade is deterministic. 8 findings in 10 calls, 0 false positives. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>doomcaller</strong> — <span class='proj-summary'>An adversarial patient that phones a healthcare voice agent and holds a real conversation; a role guard keeps the LLM caller in character and the grade is deterministic. 8 findings in 10 calls, 0 false positives.</span></p>
 <p class='proj-metrics-line'>Python 764 lines · 11 commits on 3 days (2026-06-21 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/doomcaller" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/doomcaller</a></p>
 <p class='proj-code-line'><strong>Code:</strong> patient_llm_server.py: Vapi calls this OpenAI-compatible chat/completions for EVERY patient turn</p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --facts · --llm · --report | Built on: groq, transcript_truth, uvicorn, fastapi, requests</p>
 </div>
 <h3 class='resume-heading'>AGENT INFRASTRUCTURE, GOVERNANCE &amp; DEVELOPER TOOLING</h3>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>models4me</strong> — <span class='proj-summary'>One CLI that lists every model opencode can reach plus every model your own API keys unlock, and talks to either set. Includes Freebuff model/level reporting. Python</span></p>
+<p class='proj-headline'><strong class='proj-name'>models4me</strong> — <span class='proj-summary'>One CLI that lists every model opencode can reach plus every model your own API keys unlock, and talks to either set. Includes Freebuff model/level reporting.</span></p>
 <p class='proj-metrics-line'>Python · <a href="https://github.com/Alexander-Sorrell-IT/models4me" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/models4me</a></p>
 </div>
 <div class='project-entry'>
@@ -2599,7 +2599,7 @@
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: list · run · design · compare-hosts · demo · lark · red-team · report | Built on: colosseum, dotenv, playwright, rich, openai, streamlit, requests, pydantic, pytest</p>
 </div>
 <div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>argus</strong> — <span class='proj-summary'>Splunk-native security triage for cross-chain DeFi. AI authors the detections; the triage verdict path makes zero AI calls, and only a real Foundry PASS on a mainnet fork may say CONFIRMED. Python, SPL, Solidity</span></p>
+<p class='proj-headline'><strong class='proj-name'>argus</strong> — <span class='proj-summary'>Splunk-native security triage for cross-chain DeFi. AI authors the detections; the triage verdict path makes zero AI calls, and only a real Foundry PASS on a mainnet fork may say CONFIRMED. Python, SPL,</span></p>
 <p class='proj-metrics-line'>Python 4,022 · Solidity 474 · JavaScript 406 · HTML 309 lines · 1 tests passing (run) · 37 commits on 7 days (2026-05-28 → 2026-08-17) · <a href="https://github.com/Alexander-Sorrell-IT/argus" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/argus</a></p>
 <p class='proj-run-line'><strong>Run / Built on:</strong> Run: --chain · --days · --reset · --once · --tx-hash · --alert-type · --vuln-class · --contract | Built on: dotenv, playwright, requests, splunklib, mcp, PIL, pdfplumber, mlx_lm, transformers, torch</p>
 </div>
@@ -4964,28 +4964,67 @@
   var currentPlan = null;
   var sampleDl = document.querySelector('.download-bar a.dl-pdf');
   var dlPrefix = (sampleDl && sampleDl.getAttribute('href').indexOf('/assets/downloads/') === 0) ? '/assets/downloads/' : 'downloads/';
+  // iPhone/iPad Safari does not reliably start a download from a blob built after an await
+  // (the tap's user activation is gone by then), so there the "built in the browser" combos fall back
+  // to the closest pre-built static file. Desktop browsers still build the exact combination.
+  var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  function fileNameFromUrl(u) {
+    var last = String(u).split('/').pop().split('?')[0].split('#')[0];
+    try { return decodeURIComponent(last); } catch (e) { return last; }
+  }
+
+  // Static file closest to a selection: the role file of the first selected role on the active lens,
+  // else the first selected role's own file, else the active lens/tab base file.
+  function closestStatic(activeObjs, base) {
+    var pick = null;
+    activeObjs.forEach(function (o) { if (!pick && o.doc_stem && o.lens === state.lens) pick = o; });
+    if (!pick) pick = activeObjs.filter(function (o) { return o.doc_stem; })[0] || null;
+    var stem = pick ? dlPrefix + 'roles/' + encodeURIComponent(pick.doc_stem) : dlPrefix + encodeURIComponent(base.docStem);
+    var plain = pick ? pick.doc_stem : base.docStem;
+    return { pdfUrl: stem + '.pdf', docxUrl: stem + '.docx', pdfFilename: plain + '.pdf', docxFilename: plain + '.docx', stem: plain };
+  }
+
+  function triggerStatic(url, filename) {
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { document.body.removeChild(a); }, 1000);
+  }
+
+  // One click handler for every download control (why-box and résumé card).
+  function onDownloadClick(e, btn, kind) {
+    var plan = currentPlan;
+    if (!plan || plan.mode !== 'dynamic' || IS_IOS || !window.ResumeExport) return; // plain link: static file
+    e.preventDefault();
+    runDynamicExport(btn, kind, plan);
+  }
+
 
   // Snapshot original download bars & header role titles so clearing roles restores base views
   document.querySelectorAll('.resume-sheet').forEach(function (sheet) {
     var hr = sheet.querySelector('.header-role');
-    if (hr) sheet.dataset.origRole = hr.textContent;
+    if (hr) sheet.dataset.origRole = sheet.getAttribute('data-base-role') || hr.textContent;
     var bar = sheet.querySelector('.download-bar');
     if (bar) {
       var pdf = bar.querySelector('a.dl-pdf');
       var docx = bar.querySelector('a.dl-docx');
       var lbl = bar.querySelector('.download-label strong');
-      if (pdf) bar.dataset.origPdf = pdf.getAttribute('href');
-      if (docx) bar.dataset.origDocx = docx.getAttribute('href');
-      if (lbl) bar.dataset.origTitle = lbl.textContent;
+      // base file of this sheet, from lens-data (the build may already have pointed the visible
+      // sheet's links at a role file for no-JS visitors, so the markup is not the source of truth)
+      var baseStem = null;
+      if (sheet.id && data.eng_tabs && data.eng_tabs[sheet.id]) baseStem = data.eng_tabs[sheet.id].doc_stem;
+      else if (sheet.hasAttribute('data-creative-pane')) baseStem = data.lenses.creative.doc_stem;
+      else if (sheet.hasAttribute('data-combined-pane')) baseStem = data.lenses.combined.doc_stem;
+      if (pdf) bar.dataset.origPdf = baseStem ? dlPrefix + encodeURIComponent(baseStem) + '.pdf' : pdf.getAttribute('href');
+      if (docx) bar.dataset.origDocx = baseStem ? dlPrefix + encodeURIComponent(baseStem) + '.docx' : docx.getAttribute('href');
+      if (lbl) bar.dataset.origTitle = bar.getAttribute('data-base-title') || lbl.textContent;
 
       [pdf, docx].forEach(function (btn, idx) {
         if (!btn) return;
         var kind = idx === 0 ? 'pdf' : 'docx';
         btn.addEventListener('click', function (e) {
-          if (currentPlan && currentPlan.mode === 'dynamic' && currentPlan.sheetEl === sheet) {
-            e.preventDefault();
-            runDynamicExport(btn, kind, currentPlan);
-          }
+          if (currentPlan && currentPlan.sheetEl === sheet) onDownloadClick(e, btn, kind);
         });
       });
     }
@@ -5148,10 +5187,17 @@
       : activeObjs.map(function (r) { return r.company ? (r.company + ' — ' + r.role) : r.role; }).join(' + ');
     var barQual = base.isNonPublicTab ? (' · ' + base.label) : (' · ' + L.label);
 
+    var near = closestStatic(activeObjs, base);
     return {
       mode: 'dynamic',
       sheetEl: base.sheetEl,
       baseDocxUrl: baseDocxUrl,
+      // anchors keep a real static href (no-JS, long-press, iOS): the closest pre-built tailored file
+      pdfUrl: near.pdfUrl,
+      docxUrl: near.docxUrl,
+      staticPdfFilename: near.pdfFilename,
+      staticDocxFilename: near.docxFilename,
+      staticStem: near.stem,
       barLabel: barName + barQual + ' (Tailored)',
       whyPdfLabel: activeObjs.length > 1 ? 'Download Combined PDF' : 'Download Role PDF',
       whyDocxLabel: activeObjs.length > 1 ? 'Download Combined DOCX' : 'Download Role DOCX',
@@ -5168,10 +5214,9 @@
   }
 
   async function runDynamicExport(btnEl, kind, plan) {
-    if (!window.ResumeExport) {
-      alert('Resume exporter failed to load.');
-      return;
-    }
+    var staticUrl = kind === 'pdf' ? plan.pdfUrl : plan.docxUrl;
+    var staticName = kind === 'pdf' ? plan.staticPdfFilename : plan.staticDocxFilename;
+    if (!window.ResumeExport) { triggerStatic(staticUrl, staticName); return; }
     var origHtml = btnEl.innerHTML;
     btnEl.setAttribute('aria-busy', 'true');
     btnEl.textContent = kind === 'pdf' ? 'Building PDF…' : 'Building DOCX…';
@@ -5182,8 +5227,8 @@
         await window.ResumeExport.downloadDynamicDocx(plan.baseDocxUrl, plan.spec, plan.docxFilename);
       }
     } catch (err) {
-      console.error('Dynamic resume export failed:', err);
-      alert('Could not generate ' + kind.toUpperCase() + ': ' + (err && err.message ? err.message : err));
+      console.error('Dynamic resume export failed, using the closest pre-built file:', err);
+      triggerStatic(staticUrl, staticName);
     } finally {
       btnEl.innerHTML = origHtml;
       btnEl.removeAttribute('aria-busy');
@@ -5203,14 +5248,16 @@
       var pdf = bar.querySelector('a.dl-pdf');
       var docx = bar.querySelector('a.dl-docx');
       var lbl = bar.querySelector('.download-label strong');
-      if (isTarget && plan.mode === 'static' && activeObjs.length === 1) {
-        if (pdf) { pdf.setAttribute('href', plan.pdfUrl); pdf.setAttribute('download', plan.pdfFilename); pdf.removeAttribute('title'); }
-        if (docx) { docx.setAttribute('href', plan.docxUrl); docx.setAttribute('download', plan.docxFilename); docx.removeAttribute('title'); }
-        if (lbl && plan.barLabel) lbl.textContent = plan.barLabel;
-      } else if (isTarget && plan.mode === 'dynamic') {
-        if (pdf) { pdf.setAttribute('href', '#download-pdf'); pdf.setAttribute('download', plan.pdfFilename); pdf.setAttribute('title', 'Generate and download ' + plan.pdfFilename); }
-        if (docx) { docx.setAttribute('href', '#download-docx'); docx.setAttribute('download', plan.docxFilename); docx.setAttribute('title', 'Generate and download ' + plan.docxFilename); }
-        if (lbl && plan.barLabel) lbl.textContent = plan.barLabel;
+      if (isTarget) {
+        var pdfName = plan.mode === 'dynamic' ? plan.staticPdfFilename : plan.pdfFilename;
+        var docxName = plan.mode === 'dynamic' ? plan.staticDocxFilename : plan.docxFilename;
+        if (pdf) { pdf.setAttribute('href', plan.pdfUrl); pdf.setAttribute('download', pdfName); pdf.removeAttribute('title'); }
+        if (docx) { docx.setAttribute('href', plan.docxUrl); docx.setAttribute('download', docxName); docx.removeAttribute('title'); }
+        if (plan.mode === 'dynamic' && !IS_IOS) {
+          if (pdf) pdf.setAttribute('title', 'Builds ' + plan.pdfFilename);
+          if (docx) docx.setAttribute('title', 'Builds ' + plan.docxFilename);
+        }
+        if (lbl) { if (plan.barLabel) lbl.textContent = plan.barLabel; else if (bar.dataset.origTitle) lbl.textContent = bar.dataset.origTitle; }
       } else {
         if (pdf && bar.dataset.origPdf) { pdf.setAttribute('href', bar.dataset.origPdf); pdf.setAttribute('download', ''); pdf.removeAttribute('title'); }
         if (docx && bar.dataset.origDocx) { docx.setAttribute('href', bar.dataset.origDocx); docx.setAttribute('download', ''); docx.removeAttribute('title'); }
@@ -5283,18 +5330,16 @@
     syncSheetsAndBars(activeObjs, currentPlan);
 
     var actionsHtml = '';
-    if (currentPlan.mode === 'static') {
-      actionsHtml = '<div class="why-actions no-print">' +
-        '<a class="why-print-btn" href="' + currentPlan.pdfUrl + '" download="' + esc(currentPlan.pdfFilename) + '">' + esc(currentPlan.whyPdfLabel) + '</a>' +
-        '<a class="why-dl-ghost" href="' + currentPlan.docxUrl + '" download="' + esc(currentPlan.docxFilename) + '">' + esc(currentPlan.whyDocxLabel) + '</a>' +
-        (activeObjs.length ? '<button type="button" class="why-dl-ghost" id="why-print-btn">Print</button>' : '') +
-        '</div>';
-    } else {
-      actionsHtml = '<div class="why-actions no-print">' +
-        '<button type="button" class="why-print-btn" id="why-dyn-pdf" title="Generate and download ' + esc(currentPlan.pdfFilename) + '">' + esc(currentPlan.whyPdfLabel) + '</button>' +
-        '<button type="button" class="why-dl-ghost" id="why-dyn-docx" title="Generate and download ' + esc(currentPlan.docxFilename) + '">' + esc(currentPlan.whyDocxLabel) + '</button>' +
-        '<button type="button" class="why-dl-ghost" id="why-print-btn">Print</button>' +
-        '</div>';
+    var dynamic = currentPlan.mode === 'dynamic';
+    var pdfName = dynamic ? currentPlan.staticPdfFilename : currentPlan.pdfFilename;
+    var docxName = dynamic ? currentPlan.staticDocxFilename : currentPlan.docxFilename;
+    actionsHtml = '<div class="why-actions no-print">' +
+      '<a class="why-print-btn" id="why-dl-pdf" href="' + currentPlan.pdfUrl + '" download="' + esc(pdfName) + '">' + esc(currentPlan.whyPdfLabel) + '</a>' +
+      '<a class="why-dl-ghost" id="why-dl-docx" href="' + currentPlan.docxUrl + '" download="' + esc(docxName) + '">' + esc(currentPlan.whyDocxLabel) + '</a>' +
+      ((activeObjs.length || dynamic) ? '<button type="button" class="why-dl-ghost" id="why-print-btn">Print</button>' : '') +
+      '</div>';
+    if (dynamic && IS_IOS) {
+      actionsHtml += '<p class="why-dl-note no-print">This combination downloads the closest pre-built file on iPhone: ' + esc(currentPlan.staticStem) + '.</p>';
     }
 
     var h = '<div class="why-header"><h2>' + (activeObjs.length ? 'Tailored Role Alignment' : 'Why this view') + '</h2>' + actionsHtml + '</div>';
@@ -5325,10 +5370,10 @@
     }
     why.innerHTML = h;
 
-    var dynPdfBtn = document.getElementById('why-dyn-pdf');
-    if (dynPdfBtn) dynPdfBtn.addEventListener('click', function () { runDynamicExport(dynPdfBtn, 'pdf', currentPlan); });
-    var dynDocxBtn = document.getElementById('why-dyn-docx');
-    if (dynDocxBtn) dynDocxBtn.addEventListener('click', function () { runDynamicExport(dynDocxBtn, 'docx', currentPlan); });
+    var whyPdf = document.getElementById('why-dl-pdf');
+    if (whyPdf) whyPdf.addEventListener('click', function (e) { onDownloadClick(e, whyPdf, 'pdf'); });
+    var whyDocx = document.getElementById('why-dl-docx');
+    if (whyDocx) whyDocx.addEventListener('click', function (e) { onDownloadClick(e, whyDocx, 'docx'); });
     var pBtn = document.getElementById('why-print-btn');
     if (pBtn) pBtn.addEventListener('click', function () { window.print(); });
     why.querySelectorAll('[data-open-stories]').forEach(function (a) {

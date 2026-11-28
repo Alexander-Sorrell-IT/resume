@@ -12,28 +12,67 @@
   var currentPlan = null;
   var sampleDl = document.querySelector('.download-bar a.dl-pdf');
   var dlPrefix = (sampleDl && sampleDl.getAttribute('href').indexOf('/assets/downloads/') === 0) ? '/assets/downloads/' : 'downloads/';
+  // iPhone/iPad Safari does not reliably start a download from a blob built after an await
+  // (the tap's user activation is gone by then), so there the "built in the browser" combos fall back
+  // to the closest pre-built static file. Desktop browsers still build the exact combination.
+  var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  function fileNameFromUrl(u) {
+    var last = String(u).split('/').pop().split('?')[0].split('#')[0];
+    try { return decodeURIComponent(last); } catch (e) { return last; }
+  }
+
+  // Static file closest to a selection: the role file of the first selected role on the active lens,
+  // else the first selected role's own file, else the active lens/tab base file.
+  function closestStatic(activeObjs, base) {
+    var pick = null;
+    activeObjs.forEach(function (o) { if (!pick && o.doc_stem && o.lens === state.lens) pick = o; });
+    if (!pick) pick = activeObjs.filter(function (o) { return o.doc_stem; })[0] || null;
+    var stem = pick ? dlPrefix + 'roles/' + encodeURIComponent(pick.doc_stem) : dlPrefix + encodeURIComponent(base.docStem);
+    var plain = pick ? pick.doc_stem : base.docStem;
+    return { pdfUrl: stem + '.pdf', docxUrl: stem + '.docx', pdfFilename: plain + '.pdf', docxFilename: plain + '.docx', stem: plain };
+  }
+
+  function triggerStatic(url, filename) {
+    var a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { document.body.removeChild(a); }, 1000);
+  }
+
+  // One click handler for every download control (why-box and résumé card).
+  function onDownloadClick(e, btn, kind) {
+    var plan = currentPlan;
+    if (!plan || plan.mode !== 'dynamic' || IS_IOS || !window.ResumeExport) return; // plain link: static file
+    e.preventDefault();
+    runDynamicExport(btn, kind, plan);
+  }
+
 
   // Snapshot original download bars & header role titles so clearing roles restores base views
   document.querySelectorAll('.resume-sheet').forEach(function (sheet) {
     var hr = sheet.querySelector('.header-role');
-    if (hr) sheet.dataset.origRole = hr.textContent;
+    if (hr) sheet.dataset.origRole = sheet.getAttribute('data-base-role') || hr.textContent;
     var bar = sheet.querySelector('.download-bar');
     if (bar) {
       var pdf = bar.querySelector('a.dl-pdf');
       var docx = bar.querySelector('a.dl-docx');
       var lbl = bar.querySelector('.download-label strong');
-      if (pdf) bar.dataset.origPdf = pdf.getAttribute('href');
-      if (docx) bar.dataset.origDocx = docx.getAttribute('href');
-      if (lbl) bar.dataset.origTitle = lbl.textContent;
+      // base file of this sheet, from lens-data (the build may already have pointed the visible
+      // sheet's links at a role file for no-JS visitors, so the markup is not the source of truth)
+      var baseStem = null;
+      if (sheet.id && data.eng_tabs && data.eng_tabs[sheet.id]) baseStem = data.eng_tabs[sheet.id].doc_stem;
+      else if (sheet.hasAttribute('data-creative-pane')) baseStem = data.lenses.creative.doc_stem;
+      else if (sheet.hasAttribute('data-combined-pane')) baseStem = data.lenses.combined.doc_stem;
+      if (pdf) bar.dataset.origPdf = baseStem ? dlPrefix + encodeURIComponent(baseStem) + '.pdf' : pdf.getAttribute('href');
+      if (docx) bar.dataset.origDocx = baseStem ? dlPrefix + encodeURIComponent(baseStem) + '.docx' : docx.getAttribute('href');
+      if (lbl) bar.dataset.origTitle = bar.getAttribute('data-base-title') || lbl.textContent;
 
       [pdf, docx].forEach(function (btn, idx) {
         if (!btn) return;
         var kind = idx === 0 ? 'pdf' : 'docx';
         btn.addEventListener('click', function (e) {
-          if (currentPlan && currentPlan.mode === 'dynamic' && currentPlan.sheetEl === sheet) {
-            e.preventDefault();
-            runDynamicExport(btn, kind, currentPlan);
-          }
+          if (currentPlan && currentPlan.sheetEl === sheet) onDownloadClick(e, btn, kind);
         });
       });
     }
@@ -196,10 +235,17 @@
       : activeObjs.map(function (r) { return r.company ? (r.company + ' — ' + r.role) : r.role; }).join(' + ');
     var barQual = base.isNonPublicTab ? (' · ' + base.label) : (' · ' + L.label);
 
+    var near = closestStatic(activeObjs, base);
     return {
       mode: 'dynamic',
       sheetEl: base.sheetEl,
       baseDocxUrl: baseDocxUrl,
+      // anchors keep a real static href (no-JS, long-press, iOS): the closest pre-built tailored file
+      pdfUrl: near.pdfUrl,
+      docxUrl: near.docxUrl,
+      staticPdfFilename: near.pdfFilename,
+      staticDocxFilename: near.docxFilename,
+      staticStem: near.stem,
       barLabel: barName + barQual + ' (Tailored)',
       whyPdfLabel: activeObjs.length > 1 ? 'Download Combined PDF' : 'Download Role PDF',
       whyDocxLabel: activeObjs.length > 1 ? 'Download Combined DOCX' : 'Download Role DOCX',
@@ -216,10 +262,9 @@
   }
 
   async function runDynamicExport(btnEl, kind, plan) {
-    if (!window.ResumeExport) {
-      alert('Resume exporter failed to load.');
-      return;
-    }
+    var staticUrl = kind === 'pdf' ? plan.pdfUrl : plan.docxUrl;
+    var staticName = kind === 'pdf' ? plan.staticPdfFilename : plan.staticDocxFilename;
+    if (!window.ResumeExport) { triggerStatic(staticUrl, staticName); return; }
     var origHtml = btnEl.innerHTML;
     btnEl.setAttribute('aria-busy', 'true');
     btnEl.textContent = kind === 'pdf' ? 'Building PDF…' : 'Building DOCX…';
@@ -230,8 +275,8 @@
         await window.ResumeExport.downloadDynamicDocx(plan.baseDocxUrl, plan.spec, plan.docxFilename);
       }
     } catch (err) {
-      console.error('Dynamic resume export failed:', err);
-      alert('Could not generate ' + kind.toUpperCase() + ': ' + (err && err.message ? err.message : err));
+      console.error('Dynamic resume export failed, using the closest pre-built file:', err);
+      triggerStatic(staticUrl, staticName);
     } finally {
       btnEl.innerHTML = origHtml;
       btnEl.removeAttribute('aria-busy');
@@ -251,14 +296,16 @@
       var pdf = bar.querySelector('a.dl-pdf');
       var docx = bar.querySelector('a.dl-docx');
       var lbl = bar.querySelector('.download-label strong');
-      if (isTarget && plan.mode === 'static' && activeObjs.length === 1) {
-        if (pdf) { pdf.setAttribute('href', plan.pdfUrl); pdf.setAttribute('download', plan.pdfFilename); pdf.removeAttribute('title'); }
-        if (docx) { docx.setAttribute('href', plan.docxUrl); docx.setAttribute('download', plan.docxFilename); docx.removeAttribute('title'); }
-        if (lbl && plan.barLabel) lbl.textContent = plan.barLabel;
-      } else if (isTarget && plan.mode === 'dynamic') {
-        if (pdf) { pdf.setAttribute('href', '#download-pdf'); pdf.setAttribute('download', plan.pdfFilename); pdf.setAttribute('title', 'Generate and download ' + plan.pdfFilename); }
-        if (docx) { docx.setAttribute('href', '#download-docx'); docx.setAttribute('download', plan.docxFilename); docx.setAttribute('title', 'Generate and download ' + plan.docxFilename); }
-        if (lbl && plan.barLabel) lbl.textContent = plan.barLabel;
+      if (isTarget) {
+        var pdfName = plan.mode === 'dynamic' ? plan.staticPdfFilename : plan.pdfFilename;
+        var docxName = plan.mode === 'dynamic' ? plan.staticDocxFilename : plan.docxFilename;
+        if (pdf) { pdf.setAttribute('href', plan.pdfUrl); pdf.setAttribute('download', pdfName); pdf.removeAttribute('title'); }
+        if (docx) { docx.setAttribute('href', plan.docxUrl); docx.setAttribute('download', docxName); docx.removeAttribute('title'); }
+        if (plan.mode === 'dynamic' && !IS_IOS) {
+          if (pdf) pdf.setAttribute('title', 'Builds ' + plan.pdfFilename);
+          if (docx) docx.setAttribute('title', 'Builds ' + plan.docxFilename);
+        }
+        if (lbl) { if (plan.barLabel) lbl.textContent = plan.barLabel; else if (bar.dataset.origTitle) lbl.textContent = bar.dataset.origTitle; }
       } else {
         if (pdf && bar.dataset.origPdf) { pdf.setAttribute('href', bar.dataset.origPdf); pdf.setAttribute('download', ''); pdf.removeAttribute('title'); }
         if (docx && bar.dataset.origDocx) { docx.setAttribute('href', bar.dataset.origDocx); docx.setAttribute('download', ''); docx.removeAttribute('title'); }
@@ -331,18 +378,16 @@
     syncSheetsAndBars(activeObjs, currentPlan);
 
     var actionsHtml = '';
-    if (currentPlan.mode === 'static') {
-      actionsHtml = '<div class="why-actions no-print">' +
-        '<a class="why-print-btn" href="' + currentPlan.pdfUrl + '" download="' + esc(currentPlan.pdfFilename) + '">' + esc(currentPlan.whyPdfLabel) + '</a>' +
-        '<a class="why-dl-ghost" href="' + currentPlan.docxUrl + '" download="' + esc(currentPlan.docxFilename) + '">' + esc(currentPlan.whyDocxLabel) + '</a>' +
-        (activeObjs.length ? '<button type="button" class="why-dl-ghost" id="why-print-btn">Print</button>' : '') +
-        '</div>';
-    } else {
-      actionsHtml = '<div class="why-actions no-print">' +
-        '<button type="button" class="why-print-btn" id="why-dyn-pdf" title="Generate and download ' + esc(currentPlan.pdfFilename) + '">' + esc(currentPlan.whyPdfLabel) + '</button>' +
-        '<button type="button" class="why-dl-ghost" id="why-dyn-docx" title="Generate and download ' + esc(currentPlan.docxFilename) + '">' + esc(currentPlan.whyDocxLabel) + '</button>' +
-        '<button type="button" class="why-dl-ghost" id="why-print-btn">Print</button>' +
-        '</div>';
+    var dynamic = currentPlan.mode === 'dynamic';
+    var pdfName = dynamic ? currentPlan.staticPdfFilename : currentPlan.pdfFilename;
+    var docxName = dynamic ? currentPlan.staticDocxFilename : currentPlan.docxFilename;
+    actionsHtml = '<div class="why-actions no-print">' +
+      '<a class="why-print-btn" id="why-dl-pdf" href="' + currentPlan.pdfUrl + '" download="' + esc(pdfName) + '">' + esc(currentPlan.whyPdfLabel) + '</a>' +
+      '<a class="why-dl-ghost" id="why-dl-docx" href="' + currentPlan.docxUrl + '" download="' + esc(docxName) + '">' + esc(currentPlan.whyDocxLabel) + '</a>' +
+      ((activeObjs.length || dynamic) ? '<button type="button" class="why-dl-ghost" id="why-print-btn">Print</button>' : '') +
+      '</div>';
+    if (dynamic && IS_IOS) {
+      actionsHtml += '<p class="why-dl-note no-print">This combination downloads the closest pre-built file on iPhone: ' + esc(currentPlan.staticStem) + '.</p>';
     }
 
     var h = '<div class="why-header"><h2>' + (activeObjs.length ? 'Tailored Role Alignment' : 'Why this view') + '</h2>' + actionsHtml + '</div>';
@@ -373,10 +418,10 @@
     }
     why.innerHTML = h;
 
-    var dynPdfBtn = document.getElementById('why-dyn-pdf');
-    if (dynPdfBtn) dynPdfBtn.addEventListener('click', function () { runDynamicExport(dynPdfBtn, 'pdf', currentPlan); });
-    var dynDocxBtn = document.getElementById('why-dyn-docx');
-    if (dynDocxBtn) dynDocxBtn.addEventListener('click', function () { runDynamicExport(dynDocxBtn, 'docx', currentPlan); });
+    var whyPdf = document.getElementById('why-dl-pdf');
+    if (whyPdf) whyPdf.addEventListener('click', function (e) { onDownloadClick(e, whyPdf, 'pdf'); });
+    var whyDocx = document.getElementById('why-dl-docx');
+    if (whyDocx) whyDocx.addEventListener('click', function (e) { onDownloadClick(e, whyDocx, 'docx'); });
     var pBtn = document.getElementById('why-print-btn');
     if (pBtn) pBtn.addEventListener('click', function () { window.print(); });
     why.querySelectorAll('[data-open-stories]').forEach(function (a) {

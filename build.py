@@ -6,6 +6,7 @@ with embedded Starreckon QR code, exact PDF/DOCX downloads, and responsive layou
 """
 
 import os
+import urllib.parse
 import shutil
 import re
 import html
@@ -580,6 +581,100 @@ def render_combined():
 """
 
 
+# ---------------------------------------------------------------------------
+# Server-rendered download links. lens.js rewrites every download control for the selected
+# lens / role, but the page must already point at the right static file before (or without)
+# JavaScript: /for/<slug>/, /creative/, /combined/ and the default view all ship with their own
+# PDF/DOCX links in the why-box and in the visible résumé card.
+# ---------------------------------------------------------------------------
+LENS_DOC_STEMS = {
+    "engineer": "Alexander Sorrell Resume — Public",
+    "creative": "Alexander Sorrell Resume — Creative",
+    "combined": "Alexander Sorrell Resume — Engineer + Creative",
+}
+LENS_ROLE_SUFFIX = {
+    "engineer": "Verification, Evaluation & Systems",
+    "creative": "World Design & Interactive Systems",
+    "combined": "Verification, Evals & World Design",
+}
+
+
+def _href(stem, ext, roles_dir=False):
+    return "downloads/" + ("roles/" if roles_dir else "") + urllib.parse.quote(stem, safe="()") + ext
+
+
+def ssr_why_panel(title, why, pdf_stem, label_pdf, label_docx, roles_dir, show_print, role=None):
+    """Same markup lens.js renders for a static plan, so the panel looks identical before and after JS."""
+    esc = html.escape
+    out = (f'<div class="why-header"><h2>{esc(title)}</h2><div class="why-actions no-print">'
+           f'<a class="why-print-btn" id="why-dl-pdf" href="{_href(pdf_stem, ".pdf", roles_dir)}" download="{esc(pdf_stem)}.pdf">{esc(label_pdf)}</a>'
+           f'<a class="why-dl-ghost" id="why-dl-docx" href="{_href(pdf_stem, ".docx", roles_dir)}" download="{esc(pdf_stem)}.docx">{esc(label_docx)}</a>'
+           + ('<button type="button" class="why-dl-ghost" id="why-print-btn">Print</button>' if show_print else "")
+           + '</div></div>' + f'<p>{esc(why)}</p>')
+    if role:
+        who = (f'Tailored for <strong>{esc(role["company"])}</strong> — {esc(role["role"])}' if role["company"]
+               else f'Role focus: <strong>{esc(role["role"])}</strong>')
+        out += f'<p class="why-role">{who}.</p>'
+        out += ('<table class="why-table"><thead><tr><th>What the role asks for</th><th>Proof</th></tr></thead><tbody>'
+                + "".join(
+                    "<tr><td>" + esc(r[0]) + "</td><td>"
+                    + (f'<a href="{esc(r[2])}" target="_blank" rel="noopener">{esc(r[1])}</a>' if r[2] and r[2] != "#stories" else esc(r[1]))
+                    + "</td></tr>" for r in role["map"])
+                + "</tbody></table>")
+    return out
+
+
+def ssr_variant_page(h, view, roles):
+    """Point a per-view page (/creative/, /combined/, /for/<slug>/) at its own files and visible lens."""
+    if view.startswith("role:"):
+        role = roles[view[5:]]
+        lens = role["lens"]
+        stem, roles_dir = role_doc_stem(view[5:]), True
+        header_role = (f"{role['role']} — Tailored for {role['company']}" if role["company"]
+                       else f"{role['role']} — {LENS_ROLE_SUFFIX[lens]}")
+        bar_title = (f"{role['company']} — " if role["company"] else "") + role["role"] + " (Tailored)"
+        panel = ssr_why_panel("Tailored Role Alignment", role["why"], stem, "Download Role PDF", "Download Role DOCX",
+                              True, True, role)
+    else:
+        lens, role = view, None
+        stem, roles_dir = LENS_DOC_STEMS[lens], False
+        header_role = bar_title = None
+        label = LENSES[lens]["label"]
+        panel = ssr_why_panel("Why this view", LENSES[lens]["why"], stem, f"Download {label} PDF", "Download DOCX",
+                              False, False)
+
+    # visible lens: the hidden attribute is the only thing that differs for no-JS visitors
+    for k in ("engineer", "creative", "combined"):
+        h = h.replace(f'<div data-lens="{k}" hidden>', f'<div data-lens="{k}">')
+    for k in ("engineer", "creative", "combined"):
+        if k != lens:
+            h = h.replace(f'<div data-lens="{k}">', f'<div data-lens="{k}" hidden>', 1)
+
+    h = re.sub(r'(<section id="why-panel" class="why-panel" aria-live="polite">)(.*?)(</section>)',
+               lambda m: m.group(1) + panel + m.group(3), h, 1, flags=re.S)
+
+    # visible résumé card of that lens: its Download PDF / DOCX links
+    marker = {"engineer": '<article id="public" class="resume-sheet active"',
+              "creative": 'data-creative-pane="resume"',
+              "combined": 'data-combined-pane="resume"'}[lens]
+    start = h.rfind("<article", 0, h.index(marker) + 8)
+    end = h.index("</article>", start)
+    sheet = h[start:end]
+    sheet = re.sub(r'(<a class="dl-btn dl-pdf" href=")[^"]*(" download)',
+                   lambda m: m.group(1) + _href(stem, ".pdf", roles_dir) + m.group(2) + f'="{html.escape(stem)}.pdf"', sheet, 1)
+    sheet = re.sub(r'(<a class="dl-btn dl-docx" href=")[^"]*(" download)',
+                   lambda m: m.group(1) + _href(stem, ".docx", roles_dir) + m.group(2) + f'="{html.escape(stem)}.docx"', sheet, 1)
+    if header_role:
+        # lens.js reads the plain-view values from data-base-* so "Clear" restores them
+        base_role = re.search(r'<p class="header-role">(.*?)</p>', sheet, re.S).group(1)
+        sheet = sheet.replace(f'<p class="header-role">{base_role}</p>', f'<p class="header-role">{html.escape(header_role)}</p>', 1)
+        sheet = sheet.replace("<article", '<article data-base-role="%s"' % html.escape(base_role, quote=True), 1)
+        base_title = re.search(r'<div class="download-label">\s*<span>Active Version: <strong>(.*?)</strong>', sheet, re.S).group(1)
+        sheet = sheet.replace(f"<strong>{base_title}</strong>", f"<strong>{html.escape(bar_title)}</strong>", 1)
+        sheet = sheet.replace('<div class="download-bar no-print">', '<div class="download-bar no-print" data-base-title="%s">' % html.escape(base_title, quote=True), 1)
+    return h[:start] + sheet + h[end:]
+
+
 def build_all():
     os.makedirs(ASSETS_DIR, exist_ok=True)
     os.makedirs(DOWNLOADS_DIR, exist_ok=True)
@@ -712,11 +807,7 @@ def build_all():
             src_f = os.path.join(roles_src_dir, stem + ext)
             if os.path.exists(src_f):
                 shutil.copy2(src_f, os.path.join(roles_dl_dir, stem + ext))
-    lens_doc_stems = {
-        "engineer": "Alexander Sorrell Resume — Public",
-        "creative": "Alexander Sorrell Resume — Creative",
-        "combined": "Alexander Sorrell Resume — Engineer + Creative",
-    }
+    lens_doc_stems = LENS_DOC_STEMS
     eng_tabs_meta = {
         cfg["id"]: {
             "label": cfg["title"],
@@ -753,7 +844,10 @@ def build_all():
         f'<button type="button" id="roles-clear-btn" class="role-clear" hidden>Clear</button></div>'
         f'<p class="lens-hint">Toggle one or more roles to see how the featured proof and reasoning adapt. Combining Engineer and Creative roles automatically opens the Engineer + Creative view.</p>'
         f'</div>'
-        f'<section id="why-panel" class="why-panel" aria-live="polite"></section>'
+        f'<section id="why-panel" class="why-panel" aria-live="polite">'
+        + ssr_why_panel("Why this view", LENSES["engineer"]["why"], LENS_DOC_STEMS["engineer"], "Download Engineer PDF",
+                        "Download DOCX", False, False)
+        + '</section>'
     )
     FEATURED_SLOT = ""
     LENS_BAR += '<div id="featured-slot" class="featured-slot"></div>'
@@ -893,7 +987,8 @@ def build_all():
         out = os.path.join(SITE_DIR, *path)
         os.makedirs(out, exist_ok=True)
         base = "../" * len(path)
-        h = index_html.replace("<head>", f'<head>\n    <base href="{base}">', 1)
+        h = ssr_variant_page(index_html, view, roles)
+        h = h.replace("<head>", f'<head>\n    <base href="{base}">', 1)
         h = h.replace("<body>", f'<body data-initial-view="{view}">', 1)
         h = re.sub(r"<title>.*?</title>", f"<title>{html.escape(title)}</title>", h, 1)
         h = re.sub(r'(property="og:title" content=")[^"]*', lambda m: m.group(1) + html.escape(title, quote=True), h, 1)
