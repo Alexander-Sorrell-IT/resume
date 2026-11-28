@@ -133,7 +133,7 @@ def render_pipe_table(pipe_lines, title=""):
     out = ["<div class='resume-table-wrapper'>"]
     if title:
         out.append(f"<h4 class='table-title'>{html.escape(title)}</h4>")
-    out.append("<div class='table-scroll'><table class='resume-data-table'>")
+    out.append("<div class='table-scroll' tabindex='0'><table class='resume-data-table'>")
     out.append("<thead><tr>")
     for h in headers:
         out.append(f"<th>{html.escape(h)}</th>")
@@ -319,41 +319,84 @@ def convert_docx_to_pdf(src_docx, outdir):
         shutil.move(produced, os.path.join(outdir, stem + ".pdf"))
 
 
+def _inline_md(text):
+    """Escape HTML and render inline **bold**, *italic*, and `code`."""
+    txt = html.escape(text)
+    txt = re.sub(r"`([^`]+)`", r"<code>\1</code>", txt)
+    txt = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", txt)
+    txt = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", txt)
+    return txt
+
+
 def _md_to_html(md_text):
     """Minimal safe markdown-to-HTML renderer for embedded story files."""
     out = []
     para = []
+    in_ol = False
+    in_ul = False
+
+    def close_lists():
+        nonlocal in_ol, in_ul
+        if in_ol:
+            out.append("</ol>")
+            in_ol = False
+        if in_ul:
+            out.append("</ul>")
+            in_ul = False
+
     def flush():
         if para:
-            txt = html.escape(" ".join(para))
-            txt = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", txt)
-            txt = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", txt)
-            out.append(f"<p>{txt}</p>")
+            out.append(f"<p>{_inline_md(' '.join(para))}</p>")
             para.clear()
+
     for raw in md_text.splitlines():
         line = raw.strip()
         if not line:
             flush()
+            close_lists()
         elif line == "---":
             flush()
+            close_lists()
             out.append("<hr>")
         elif line.startswith("### "):
             flush()
-            out.append(f"<h4>{html.escape(line[4:])}</h4>")
+            close_lists()
+            out.append(f"<h4>{_inline_md(line[4:])}</h4>")
         elif line.startswith("## "):
             flush()
-            out.append(f"<h3>{html.escape(line[3:])}</h3>")
+            close_lists()
+            out.append(f"<h3>{_inline_md(line[3:])}</h3>")
         elif line.startswith("# "):
             flush()
+            close_lists()
         elif line.startswith("> "):
             flush()
-            out.append(f"<blockquote><p>{html.escape(line[2:])}</p></blockquote>")
+            close_lists()
+            out.append(f"<blockquote><p>{_inline_md(line[2:])}</p></blockquote>")
+        elif re.match(r"^\d+\.\s+", line):
+            flush()
+            if in_ul:
+                out.append("</ul>")
+                in_ul = False
+            if not in_ol:
+                out.append("<ol>")
+                in_ol = True
+            item = re.sub(r"^\d+\.\s+", "", line)
+            out.append(f"<li>{_inline_md(item)}</li>")
         elif line.startswith("- "):
             flush()
-            out.append(f"<p>• {html.escape(line[2:])}</p>")
+            if in_ol:
+                out.append("</ol>")
+                in_ol = False
+            if not in_ul:
+                out.append("<ul>")
+                in_ul = True
+            out.append(f"<li>{_inline_md(line[2:])}</li>")
         else:
+            close_lists()
             para.append(line)
     flush()
+    close_lists()
     return "\n".join(out)
 
 
@@ -471,7 +514,7 @@ def render_creative():
     sheet_html = render_doc_sheet(CREATIVE_CFG, active=True, extra_attrs=' data-creative-pane="resume"')
     return f"""
         <div data-lens="creative" hidden>
-        <nav class="tabs-header-nav no-print">
+        <nav class="tabs-header-nav no-print" aria-label="Creative view">
             <div class="tabs-label">Creative View:</div>
             <div class="tabs-buttons-row">
                 <button class="resume-tab-btn active" data-creative-tab="resume">
@@ -507,7 +550,7 @@ def render_combined():
     sheet_html = render_doc_sheet(COMBINED_CFG, active=True, extra_attrs=' data-combined-pane="resume"')
     return f"""
         <div data-lens="combined" hidden>
-        <nav class="tabs-header-nav no-print">
+        <nav class="tabs-header-nav no-print" aria-label="Engineer and Creative view">
             <div class="tabs-label">Engineer + Creative View:</div>
             <div class="tabs-buttons-row">
                 <button class="resume-tab-btn active" data-combined-tab="resume">
@@ -570,7 +613,19 @@ def build_all():
             
     headshot = os.path.join(ROOT, "alexander-sorrell-headshot.jpg")
     if os.path.exists(headshot):
-        shutil.copy2(headshot, os.path.join(ASSETS_DIR, "alexander-sorrell.jpg"))
+        try:
+            from PIL import Image, ImageOps
+            img = Image.open(headshot).convert("RGB")
+            card = Image.new("RGB", (1200, 630), (9, 11, 14))
+            portrait = ImageOps.fit(img, (460, 550), centering=(0.5, 0.2))
+            card.paste(portrait, (40, 40))
+            # Accent bar
+            for y in range(620, 630):
+                for x in range(1200):
+                    card.putpixel((x, y), (229, 166, 46))
+            card.save(os.path.join(ASSETS_DIR, "og-card.jpg"), "JPEG", quality=85, optimize=True)
+        except Exception as exc:
+            print(f"[warning] skipping og-card.jpg generation: {exc}")
         
     shutil.copy2(os.path.join(ROOT, "assets", "starreckon-qr.png"), os.path.join(ASSETS_DIR, "starreckon-qr.png"))
         
@@ -690,15 +745,19 @@ def build_all():
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>Alexander Sorrell — Resume</title>
     <meta name="description" content="Alexander Sorrell — AI Principal / Builder / Breaker — Verification &amp; Evaluation.">
+    <meta name="theme-color" content="#090b0e">
     <link rel="canonical" href="{SITE_URL}">
     <meta property="og:title" content="Alexander Sorrell — Resume">
     <meta property="og:description" content="Models propose. A deterministic function owns the verdict. Every decision ships with a receipt a stranger can re-check.">
     <meta property="og:url" content="{SITE_URL}">
+    <meta property="og:image" content="{SITE_URL}assets/og-card.jpg">
     <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <a class="skip-link no-print" href="#main-content">Skip to résumé</a>
 
     <!-- Top Navigation Bar -->
     <header class="top-nav-bar no-print">
@@ -710,7 +769,7 @@ def build_all():
             <div class="nav-domain-label">
                 <span>{SITE_HOST}</span>
             </div>
-            <nav class="nav-links">
+            <nav class="nav-links" aria-label="Profile links">
                 <a href="https://www.linkedin.com/in/alexander-sorrell-it/" target="_blank" rel="noopener">LinkedIn</a>
                 <a href="https://github.com/Alexander-Sorrell-IT" target="_blank" rel="noopener">GitHub</a>
                 <a href="mailto:alexander.sorrell.it@gmail.com">Contact</a>
@@ -718,12 +777,12 @@ def build_all():
         </div>
     </header>
 
-    <main class="site-container main-wrapper">
+    <main id="main-content" class="site-container main-wrapper">
         <!--RESUME-BODY-START-->
         {LENS_BAR}
         <div data-lens="engineer">
         <!-- Resume Tabs Selector -->
-        <nav class="tabs-header-nav no-print">
+        <nav class="tabs-header-nav no-print" aria-label="Engineer résumé versions">
             <div class="tabs-label">Select Tailored Resume Version:</div>
             <div class="tabs-buttons-row">
                 {''.join(tab_buttons)}
@@ -826,6 +885,8 @@ def build_all():
                 r["why"], True)
     with open(os.path.join(SITE_DIR, "_headers"), "w") as f:
         f.write("/for/*\n  X-Robots-Tag: noindex\n")
+    with open(os.path.join(SITE_DIR, "robots.txt"), "w") as f:
+        f.write("User-agent: *\nAllow: /\nDisallow: /for/\n")
     print(f"[build] Rendered authentic resumes into {SITE_DIR}")
 
 if __name__ == "__main__":

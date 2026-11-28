@@ -1,19 +1,13 @@
 # Universe 01 — The City
 
-The Ink / Gift / City / Another Path universe, with the God Story as its origin.
+Four connected stories set in one shared universe with written rules.
 
 ## Reading order
 
-1. `00_Origin_The_God_Story_Synthesis.md` — Genesis. The Bored God pulls realities like hair, the Lost Man's world shrinks when attention wanders, the creation answers back and refuses to die. Read first.
-2. `01_The_Gift_of_Death.md` — The rules of the afterlife. Chip, specials, ultra-specials, the New, elastic physics.
-3. `02_Ink.md` — How gods touch one human. Per-user curse, baby god trying to bring balance, projector hands.
-4. `03_Another_Path_to_the_City.md` — The vector. A book in a train station that knows you, lies sometimes, and traps you if you keep reading.
-5. `04_You_Heard_of_the_City.md` — The hub. The living city, fate-god merged with it, the guide who can silence it.
-6. `SYNTHESIS.md` — The crossover outline. Where all four threads meet. Not yet a full draft.
-
-## Reference
-
-`origin/` holds the three God pillars and the original README + REFERENCES, untouched.
+1. **The Gift of Death** — The rules of the afterlife: Chip, specials, ultra-specials, the New, and elastic physics.
+2. **Ink** — How gods touch one human: a per-user curse, a baby god trying to bring balance, and projector hands.
+3. **Another Path to the City** — The vector: a book in an abandoned train station that knows you, lies sometimes, and traps you if you keep reading.
+4. **You've Heard of the City** — The hub: the living city, the fate-god merged with it, and the guide who can silence it.
 
 ## Shared physics (do not break)
 

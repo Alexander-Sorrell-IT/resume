@@ -1,6 +1,6 @@
 (function () {
   var data = JSON.parse(document.getElementById('lens-data').textContent);
-  var lensBtns = document.querySelectorAll('[data-lens-btn]');
+  var lensBtns = Array.prototype.slice.call(document.querySelectorAll('[data-lens-btn]'));
   var roleBtns = document.querySelectorAll('[data-role-btn]');
   var clearBtn = document.getElementById('roles-clear-btn');
   var featured = document.getElementById('featured-slot');
@@ -8,7 +8,7 @@
   var q = new URLSearchParams(location.search);
   var ALIAS = { 'public': 1, 'alexander-sorrell-it': 1, 'matrixbuilderops': 1 };
 
-  var state = { lens: 'engineer', roles: [], pinnedCompanyRole: null };
+  var state = { lens: 'engineer', roles: [], pinnedCompanyRole: null, manualLens: false };
 
   function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
@@ -36,15 +36,18 @@
     return order.slice(0, 3);
   }
 
-  function openStoriesTab() {
+  function openStoriesTab(shouldScroll) {
     if (state.lens !== 'combined' && state.lens !== 'creative') state.lens = 'creative';
-    render();
+    render(true);
     var sel = state.lens === 'combined' ? '[data-combined-tab="stories"]' : '[data-creative-tab="stories"]';
     var btn = document.querySelector(sel);
-    if (btn) { btn.click(); btn.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    if (btn) {
+      btn.click();
+      if (shouldScroll) btn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
-  function render() {
+  function render(syncUrl) {
     var activeSlugs = (state.pinnedCompanyRole ? [state.pinnedCompanyRole] : []).concat(state.roles);
     var activeObjs = activeSlugs.map(function (s) { return data.roles[s]; }).filter(Boolean);
     var L = data.lenses[state.lens] || data.lenses.engineer;
@@ -54,7 +57,9 @@
     document.documentElement.dataset.hasRoles = activeObjs.length ? 'true' : 'false';
 
     lensBtns.forEach(function (b) {
-      b.setAttribute('aria-checked', String(b.dataset.lensBtn === state.lens));
+      var on = b.dataset.lensBtn === state.lens;
+      b.setAttribute('aria-checked', String(on));
+      b.setAttribute('tabindex', on ? '0' : '-1');
     });
     roleBtns.forEach(function (b) {
       b.setAttribute('aria-pressed', String(state.roles.indexOf(b.dataset.roleBtn) !== -1));
@@ -64,7 +69,7 @@
     var ids = mergeFeatured(activeObjs, state.lens);
     featured.innerHTML = ids.map(function (id) { return cardHtml(id, state.lens); }).join('');
     featured.querySelectorAll('[data-open-stories]').forEach(function (a) {
-      a.addEventListener('click', function (e) { e.preventDefault(); openStoriesTab(); });
+      a.addEventListener('click', function (e) { e.preventDefault(); openStoriesTab(true); });
     });
 
     var printBtn = activeObjs.length
@@ -104,34 +109,57 @@
     var pBtn = document.getElementById('why-print-btn');
     if (pBtn) pBtn.addEventListener('click', function () { window.print(); });
     why.querySelectorAll('[data-open-stories]').forEach(function (a) {
-      a.addEventListener('click', function (e) { e.preventDefault(); openStoriesTab(); });
+      a.addEventListener('click', function (e) { e.preventDefault(); openStoriesTab(true); });
     });
 
-    try {
-      var u = new URL(location.href);
-      ['lens', 'for', 'roles'].forEach(function (k) { u.searchParams.delete(k); });
-      if (state.pinnedCompanyRole) {
-        u.searchParams.set('for', state.pinnedCompanyRole);
-        if (state.roles.length) u.searchParams.set('roles', state.roles.join(','));
-      } else if (state.roles.length === 1) {
-        u.searchParams.set('for', state.roles[0]);
-      } else if (state.roles.length > 1) {
-        u.searchParams.set('roles', state.roles.join(','));
-      }
-      u.searchParams.set('lens', state.lens);
-      history.replaceState(null, '', u);
-    } catch (e) {}
+    if (syncUrl !== false) {
+      try {
+        var u = new URL(location.href);
+        ['lens', 'for', 'roles'].forEach(function (k) { u.searchParams.delete(k); });
+        var isDefault = !state.pinnedCompanyRole && !state.roles.length && state.lens === (document.body.dataset.initialView || 'engineer');
+        if (!isDefault) {
+          if (state.pinnedCompanyRole) {
+            u.searchParams.set('for', state.pinnedCompanyRole);
+            if (state.roles.length) u.searchParams.set('roles', state.roles.join(','));
+          } else if (state.roles.length === 1) {
+            u.searchParams.set('for', state.roles[0]);
+          } else if (state.roles.length > 1) {
+            u.searchParams.set('roles', state.roles.join(','));
+          }
+          u.searchParams.set('lens', state.lens);
+        }
+        history.replaceState(null, '', u);
+      } catch (e) {}
+    }
   }
 
-  lensBtns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      state.lens = b.dataset.lensBtn;
-      if (state.lens === 'creative') {
-        var cr = document.querySelector('[data-creative-tab="resume"]'); if (cr) cr.click();
-      } else if (state.lens === 'combined') {
-        var cb = document.querySelector('[data-combined-tab="resume"]'); if (cb) cb.click();
+  function pickLens(targetLens, focusBtn) {
+    state.lens = targetLens;
+    state.manualLens = true;
+    if (state.lens === 'creative') {
+      var cr = document.querySelector('[data-creative-tab="resume"]'); if (cr) cr.click();
+    } else if (state.lens === 'combined') {
+      var cb = document.querySelector('[data-combined-tab="resume"]'); if (cb) cb.click();
+    }
+    render(true);
+    if (focusBtn) {
+      var btn = lensBtns.filter(function (b) { return b.dataset.lensBtn === targetLens; })[0];
+      if (btn) btn.focus();
+    }
+  }
+
+  lensBtns.forEach(function (b, idx) {
+    b.addEventListener('click', function () { pickLens(b.dataset.lensBtn, false); });
+    b.addEventListener('keydown', function (e) {
+      var next = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % lensBtns.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + lensBtns.length) % lensBtns.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = lensBtns.length - 1;
+      if (next !== -1) {
+        e.preventDefault();
+        pickLens(lensBtns[next].dataset.lensBtn, true);
       }
-      render();
     });
   });
 
@@ -142,7 +170,7 @@
       if (idx === -1) state.roles.push(slug);
       else state.roles.splice(idx, 1);
       var combinedSlugs = (state.pinnedCompanyRole ? [state.pinnedCompanyRole] : []).concat(state.roles);
-      if (combinedSlugs.length === 1) {
+      if (combinedSlugs.length === 1 && !state.manualLens) {
         var r = data.roles[combinedSlugs[0]];
         if (r) state.lens = r.lens;
       } else if (combinedSlugs.length > 1) {
@@ -152,14 +180,14 @@
           if (l === 'combined') comb++; else if (l === 'creative') cre++; else eng++;
         });
         if (comb > 0 || (eng > 0 && cre > 0)) state.lens = 'combined';
-        else state.lens = cre > 0 ? 'creative' : 'engineer';
+        else if (!state.manualLens) state.lens = cre > 0 ? 'creative' : 'engineer';
       }
       if (state.lens === 'creative') {
         var cr = document.querySelector('[data-creative-tab="resume"]'); if (cr) cr.click();
       } else if (state.lens === 'combined') {
         var cb = document.querySelector('[data-combined-tab="resume"]'); if (cb) cb.click();
       }
-      render();
+      render(true);
     });
   });
 
@@ -167,7 +195,8 @@
     clearBtn.addEventListener('click', function () {
       state.roles = [];
       state.pinnedCompanyRole = null;
-      render();
+      state.manualLens = false;
+      render(true);
     });
   }
 
@@ -222,9 +251,14 @@
       state.lens = 'engineer';
     } else if (data.lenses[l]) {
       state.lens = l;
+      state.manualLens = true;
     }
   } else if (!q.get('for') && !q.get('roles') && data.lenses[start]) {
     state.lens = start;
   }
-  render();
+
+  render(false);
+  if (location.hash === '#stories') {
+    openStoriesTab(false);
+  }
 })();
