@@ -45,7 +45,7 @@
   }
 
   function render() {
-    var activeSlugs = state.pinnedCompanyRole ? [state.pinnedCompanyRole] : state.roles;
+    var activeSlugs = (state.pinnedCompanyRole ? [state.pinnedCompanyRole] : []).concat(state.roles);
     var activeObjs = activeSlugs.map(function (s) { return data.roles[s]; }).filter(Boolean);
     var L = data.lenses[state.lens] || data.lenses.engineer;
 
@@ -110,9 +110,14 @@
     try {
       var u = new URL(location.href);
       ['lens', 'for', 'roles'].forEach(function (k) { u.searchParams.delete(k); });
-      if (state.pinnedCompanyRole) u.searchParams.set('for', state.pinnedCompanyRole);
-      else if (state.roles.length === 1) u.searchParams.set('for', state.roles[0]);
-      else if (state.roles.length > 1) u.searchParams.set('roles', state.roles.join(','));
+      if (state.pinnedCompanyRole) {
+        u.searchParams.set('for', state.pinnedCompanyRole);
+        if (state.roles.length) u.searchParams.set('roles', state.roles.join(','));
+      } else if (state.roles.length === 1) {
+        u.searchParams.set('for', state.roles[0]);
+      } else if (state.roles.length > 1) {
+        u.searchParams.set('roles', state.roles.join(','));
+      }
       u.searchParams.set('lens', state.lens);
       history.replaceState(null, '', u);
     } catch (e) {}
@@ -132,20 +137,21 @@
 
   roleBtns.forEach(function (b) {
     b.addEventListener('click', function () {
-      state.pinnedCompanyRole = null;
       var slug = b.dataset.roleBtn;
       var idx = state.roles.indexOf(slug);
       if (idx === -1) state.roles.push(slug);
       else state.roles.splice(idx, 1);
-      if (state.roles.length === 1) {
-        var r = data.roles[state.roles[0]];
+      var combinedSlugs = (state.pinnedCompanyRole ? [state.pinnedCompanyRole] : []).concat(state.roles);
+      if (combinedSlugs.length === 1) {
+        var r = data.roles[combinedSlugs[0]];
         if (r) state.lens = r.lens;
-      } else if (state.roles.length > 1) {
-        var eng = 0, cre = 0;
-        state.roles.forEach(function (s) {
-          if (data.roles[s] && data.roles[s].lens === 'creative') cre++; else eng++;
+      } else if (combinedSlugs.length > 1) {
+        var eng = 0, cre = 0, comb = 0;
+        combinedSlugs.forEach(function (s) {
+          var l = data.roles[s] && data.roles[s].lens;
+          if (l === 'combined') comb++; else if (l === 'creative') cre++; else eng++;
         });
-        if (eng > 0 && cre > 0) state.lens = 'combined';
+        if (comb > 0 || (eng > 0 && cre > 0)) state.lens = 'combined';
         else state.lens = cre > 0 ? 'creative' : 'engineer';
       }
       if (state.lens === 'creative') {
@@ -182,22 +188,31 @@
   wireSubTabs('data-combined-tab', 'data-combined-pane');
 
   var start = document.body.dataset.initialView || 'engineer';
-  if (q.get('roles')) {
-    state.roles = q.get('roles').split(',').filter(function (s) { return !!data.roles[s]; });
-    var eCnt = 0, cCnt = 0;
-    state.roles.forEach(function (s) { if (data.roles[s].lens === 'creative') cCnt++; else eCnt++; });
-    if (eCnt > 0 && cCnt > 0) state.lens = 'combined';
-    else if (cCnt > 0) state.lens = 'creative';
-  } else if (q.get('for') && data.roles[q.get('for')]) {
+  if (q.get('for') && data.roles[q.get('for')]) {
     var f = q.get('for');
     if (data.roles[f].company) state.pinnedCompanyRole = f;
     else state.roles = [f];
-    state.lens = data.roles[f].lens;
   } else if (start.indexOf('role:') === 0 && data.roles[start.slice(5)]) {
     var sf = start.slice(5);
     if (data.roles[sf].company) state.pinnedCompanyRole = sf;
     else state.roles = [sf];
-    state.lens = data.roles[sf].lens;
+  }
+  if (q.get('roles')) {
+    q.get('roles').split(',').forEach(function (s) {
+      if (data.roles[s] && state.roles.indexOf(s) === -1 && s !== state.pinnedCompanyRole) state.roles.push(s);
+    });
+  }
+  var initSlugs = (state.pinnedCompanyRole ? [state.pinnedCompanyRole] : []).concat(state.roles);
+  if (initSlugs.length === 1) {
+    state.lens = data.roles[initSlugs[0]].lens;
+  } else if (initSlugs.length > 1) {
+    var eCnt = 0, cCnt = 0, mCnt = 0;
+    initSlugs.forEach(function (s) {
+      var rl = data.roles[s].lens;
+      if (rl === 'combined') mCnt++; else if (rl === 'creative') cCnt++; else eCnt++;
+    });
+    if (mCnt > 0 || (eCnt > 0 && cCnt > 0)) state.lens = 'combined';
+    else if (cCnt > 0) state.lens = 'creative';
   }
 
   if (q.get('lens')) {
