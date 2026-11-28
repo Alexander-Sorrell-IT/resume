@@ -261,7 +261,7 @@ STARRECKON_QR_HTML = """                <div class="header-right-col">
                         <a href="https://github.com/Alexander-Sorrell-IT/starreckon" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/starreckon</a><br>
                         <code>npx starreckon</code><br>
                         <strong class="audit-verdict">VERIFIED AUDIT · 30.1 MASTERWORK</strong><br>
-                        <span class="qr-purpose">Scan: audited AI-work &amp; token card (109.4B tokens)</span>
+                        <span class="qr-purpose">QR Code: Verified AI-Coding Audit Card<br>109.4 billion tokens<br>14,264 sessions · 1,290 hrs</span>
                     </div>
                 </div>
 """

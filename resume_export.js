@@ -902,10 +902,12 @@
     ry -= 6.6;
     drawCentered(rightCx, ry - 5.2, 'MASTERWORK', 5.1, 'F2', [0.12, 0.12, 0.12]);
     ry -= 6.8;
-    drawCentered(rightCx, ry - 4.8, 'Scan: audited AI-work & token card', 4.7, 'F1', [0.28, 0.28, 0.28]);
-    ry -= 6.2;
-    drawCentered(rightCx, ry - 4.8, '(109.4B tokens)', 4.7, 'F1', [0.28, 0.28, 0.28]);
-    ry -= 6;
+    drawCentered(rightCx, ry - 4.7, 'QR Code: Verified AI-Coding Audit Card', 4.5, 'F1', [0.22, 0.22, 0.22]);
+    ry -= 5.9;
+    drawCentered(rightCx, ry - 4.9, '109.4 billion tokens', 4.8, 'F2', [0.12, 0.12, 0.12]);
+    ry -= 6.0;
+    drawCentered(rightCx, ry - 4.7, '14,264 sessions · 1,290 hrs', 4.5, 'F1', [0.22, 0.22, 0.22]);
+    ry -= 5.5;
 
     y = Math.min(ly, ry) - 4;
 

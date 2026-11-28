@@ -57,7 +57,17 @@ NEW_ALIGNERR_SENTENCE = (
     "a calibrated scorer over private held-out data)."
 )
 
-QR_PURPOSE_LINE = "Scan: audited AI-work & token card (109.4B tokens)"
+QR_PURPOSE_TEXT = "QR Code: Verified AI-Coding Audit Card\n109.4 billion tokens\n14,264 sessions · 1,290 hrs"
+QR_KERNEL_APPEND = (
+    " Scan the header QR code to open the verified Starreckon AI-coding audit card: "
+    "109.4 billion tokens across 14,264 sessions and 1,290 hours."
+)
+QR_ENGINE_HEAD = "What the Header QR Code Opens:"
+QR_ENGINE_TAIL = (
+    " Scanning the QR code at the top right opens Alexander Sorrell's verified Starreckon "
+    "AI-coding audit card (30.1 MASTERWORK), documenting 109.4 billion tokens across "
+    "14,264 sessions and 1,290 hours tracked locally with zero network egress."
+)
 
 
 def clone_para_with_runs(template_p, runs_spec):
@@ -220,16 +230,27 @@ def update_header_role(doc, new_role):
 
 def update_qr_caption(doc):
     cell = doc.tables[0].rows[0].cells[1]
-    if any(QR_PURPOSE_LINE in p.text for p in cell.paragraphs):
+    if any(QR_PURPOSE_TEXT in p.text for p in cell.paragraphs):
         return False
     for p in cell.paragraphs:
         if "VERIFIED AUDIT" in p.text:
             base_run = p.runs[0] if p.runs else None
-            nl = p.add_run("\n" + QR_PURPOSE_LINE)
+            # Update existing QR purpose run in-place if present
+            for r in p.runs[1:]:
+                if any(k in r.text for k in ("Scan:", "QR Code:", "109.4")):
+                    r.text = "\n" + QR_PURPOSE_TEXT
+                    r.bold = False
+                    if base_run is not None:
+                        r.font.name = base_run.font.name
+                        r.font.size = docx.shared.Pt(4.8)
+                        if base_run.font.color and base_run.font.color.rgb:
+                            r.font.color.rgb = base_run.font.color.rgb
+                    return True
+            nl = p.add_run("\n" + QR_PURPOSE_TEXT)
             nl.bold = False
             if base_run is not None:
                 nl.font.name = base_run.font.name
-                nl.font.size = docx.shared.Pt(5.0)
+                nl.font.size = docx.shared.Pt(4.8)
                 if base_run.font.color and base_run.font.color.rgb:
                     nl.font.color.rgb = base_run.font.color.rgb
             return True
@@ -263,6 +284,29 @@ def update_engineer_docx(path, include_primary_projects=True):
             else:
                 replaced = clone_para_with_runs(p, [(p.text.replace(OLD_ALIGNERR_SENTENCE, NEW_ALIGNERR_SENTENCE), False)])
                 p._p.getparent().replace(p._p, replaced)
+                changed = True
+
+    # 2b. Clarify header QR code purpose + 109.4 billion tokens on Page 1 (kernel bullet)
+    for p in doc.paragraphs:
+        if "npx starreckon prove prints the exact command." in p.text and "109.4 billion tokens" not in p.text:
+            if p.runs:
+                p.runs[-1].text = p.runs[-1].text + QR_KERNEL_APPEND
+                changed = True
+                break
+
+    # 2c. Explain what the header QR code opens + 109.4 billion tokens in QR CODE TARGET ENGINE
+    has_qr_bullet = any(QR_ENGINE_HEAD in p.text for p in doc.paragraphs)
+    if not has_qr_bullet:
+        qr_hdr_idx = next((i for i, p in enumerate(doc.paragraphs) if p.text.strip().startswith("QR CODE TARGET ENGINE")), None)
+        if qr_hdr_idx is not None:
+            first_qr_bullet = next(
+                (p for p in doc.paragraphs[qr_hdr_idx + 1:qr_hdr_idx + 8] if p.text.strip().startswith("•")),
+                None,
+            )
+            if first_qr_bullet is not None:
+                first_qr_bullet._p.addprevious(clone_para_with_runs(
+                    first_qr_bullet, [("• ", False), (QR_ENGINE_HEAD, True), (QR_ENGINE_TAIL, False)]
+                ))
                 changed = True
 
     if include_primary_projects:
@@ -344,7 +388,16 @@ def build_creative_docx(template_path, out_path):
         else:
             body.append(el)
 
-    def add_heading(text): append_el(clone_para_with_runs(p_heading, [(text, True)]))
+    def add_heading(text):
+        el = clone_para_with_runs(p_heading, [(text, True)])
+        ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        pPr = el.find(f"{ns}pPr")
+        if pPr is None:
+            pPr = OxmlElement("w:pPr")
+            el.insert(0, pPr)
+        if pPr.find(f"{ns}keepNext") is None:
+            pPr.append(OxmlElement("w:keepNext"))
+        append_el(el)
     def add_para(text): append_el(clone_para_with_runs(p_normal, [(text, False)]))
     def add_bullet(head, tail): append_el(clone_para_with_runs(p_bullet, [("• ", False), (head, True), (" " + tail, False)]))
     def add_exp(role_bold, rest): append_el(clone_para_with_runs(p_exp_hdr, [(role_bold, True), (rest, False)]))
@@ -377,10 +430,10 @@ def build_creative_docx(template_path, out_path):
         "all four threads together."
     )
     add_bullet(
-        "starreckon audit card.",
-        "109.4B tokens of agent usage across 14,264 sessions and 1,290 hours tracked by a local audit "
-        "instrument I built — proof of working volume and of building my own tools "
-        "(github.com/Alexander-Sorrell-IT/starreckon)."
+        "Verified AI-coding audit card (header QR code).",
+        "Scan the QR code at the top right to open my verified Starreckon audit card: 109.4 billion tokens "
+        "of AI-agent usage across 14,264 sessions and 1,290 hours tracked locally by an instrument I built — "
+        "proof of working volume and of building my own tools (github.com/Alexander-Sorrell-IT/starreckon)."
     )
 
     add_heading("CREATIVE & TECHNICAL SKILLS")

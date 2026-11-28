@@ -38,7 +38,7 @@ CARDS = {
                    "line": "An adversarial patient that phones a healthcare voice agent and holds a real conversation; a role guard keeps the LLM caller in character while the grade is deterministic. Caught 8 findings in 10 calls with 0 false positives.",
                    "href": "https://github.com/Alexander-Sorrell-IT/doomcaller"},
     "starreckon-card": {"title": "starreckon audit card",
-                        "line": "109.4B tokens of agent usage across 14,264 sessions and 1,290 hours, tracked locally by a zero-dependency audit instrument I built (3,354 npm downloads; 1,206 of 1,207 tests passing).",
+                        "line": "Header QR code opens my verified Starreckon AI-coding audit card: 109.4 billion tokens of agent usage across 14,264 sessions and 1,290 hours, tracked locally by a zero-dependency audit instrument I built (3,354 npm downloads; 1,206 of 1,207 tests passing).",
                         "href": "https://github.com/Alexander-Sorrell-IT/starreckon"},
 }
 
