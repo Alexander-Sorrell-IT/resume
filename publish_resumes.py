@@ -58,8 +58,9 @@ BASTION_ALIASES = {
         "Alexander_Sorrell_Resume_matrixbuilderops.docx",
 }
 
-OWNER_RX = re.compile(r"github\.com/([A-Za-z0-9_.-]+)")
+OWNER_RX = re.compile(r"github\.com/([A-Za-z0-9_-]+)")
 NO_TALK_RX = re.compile(r"\b(?:tierva|vortex|omnicli|scan4me|oracle|basilisk|code[\s_-]*crusher|bastion[\s_-]*fold|signalcore)\b", re.I)
+DOSSIER_JUNK_RX = re.compile(r"see your land|did not have|28 written up|EVERY REPOSITORY, WRITTEN FROM ITS DOSSIER", re.I)
 
 
 def docx_text(path):
@@ -247,11 +248,19 @@ def verify_published():
                     banned = sorted({m.group(0).lower() for m in NO_TALK_RX.finditer(txt)})
                     if banned:
                         raise SystemExit(f"{fpath} names no-talk project(s): {', '.join(banned)}")
+                    junk = sorted({m.group(0) for m in DOSSIER_JUNK_RX.finditer(txt)})
+                    if junk:
+                        raise SystemExit(f"{fpath} has stale dossier fragment(s): {', '.join(junk)}")
+                    if "Alexander-Sorrell-IT" in name and "touchstone" in txt.lower():
+                        raise SystemExit(f"{fpath} must not include matrixbuilderops private repo touchstone")
                 elif name.endswith(".html"):
                     txt = open(fpath, encoding="utf-8").read()
                     banned = sorted({m.group(0).lower() for m in NO_TALK_RX.finditer(txt)})
                     if banned:
                         raise SystemExit(f"{fpath} names no-talk project(s): {', '.join(banned)}")
+                    junk = sorted({m.group(0) for m in DOSSIER_JUNK_RX.finditer(txt)})
+                    if junk:
+                        raise SystemExit(f"{fpath} has stale dossier fragment(s): {', '.join(junk)}")
     if os.path.exists(BASTION_RESUME):
         txt = open(BASTION_RESUME, encoding="utf-8").read()
         if BODY_START in txt and BODY_END in txt:

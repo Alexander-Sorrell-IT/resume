@@ -242,6 +242,7 @@
     for (var s = 0; s < runsSpec.length; s++) {
       var text = runsSpec[s][0];
       var bold = runsSpec[s][1];
+      var sizePt = runsSpec[s].length > 2 ? runsSpec[s][2] : null;
       var r = xmlDoc.createElementNS(W_NS, 'w:r');
       var rPr = templateRPr ? templateRPr.cloneNode(true) : xmlDoc.createElementNS(W_NS, 'w:rPr');
       ['b', 'bCs'].forEach(function (tag) {
@@ -249,6 +250,15 @@
         if (ex) rPr.removeChild(ex);
       });
       if (bold) rPr.appendChild(xmlDoc.createElementNS(W_NS, 'w:b'));
+      if (sizePt !== null && sizePt !== undefined) {
+        ['sz', 'szCs'].forEach(function (tag) {
+          var ex = findFirstChild(rPr, tag);
+          if (ex) rPr.removeChild(ex);
+          var szEl = xmlDoc.createElementNS(W_NS, 'w:' + tag);
+          szEl.setAttributeNS(W_NS, 'w:val', String(Math.round(sizePt * 2)));
+          rPr.appendChild(szEl);
+        });
+      }
       r.appendChild(rPr);
 
       var parts = String(text).split('\n');
@@ -445,6 +455,56 @@
       for (var ei = 0; ei < elems.length; ei++) {
         body.insertBefore(elems[ei], pPowHeading);
       }
+
+      // (d) Replace SELECTED PROJECTS block with curated role/combo groups (matches generate_lens_resumes.py 1:1)
+      if (spec.projectSpec && spec.projectsCatalog) {
+        var curParas = directChildren(body, 'p');
+        var pStart = -1, pEnd = -1;
+        for (var pi = 0; pi < curParas.length; pi++) {
+          var pt = (curParas[pi].textContent || '').trim();
+          if (pStart === -1 && (pt.indexOf('SELECTED PROJECTS') === 0 || pt.indexOf('PROJECTS —') === 0) && pt === pt.toUpperCase()) {
+            pStart = pi;
+          } else if (pStart !== -1 && (pt.indexOf('SHIPPED TOOLING') === 0 || pt.indexOf('EDUCATION & CERTIFICATIONS') === 0) && pt === pt.toUpperCase()) {
+            pEnd = pi;
+            break;
+          }
+        }
+        if (pStart !== -1 && pEnd > pStart) {
+          var sec = curParas.slice(pStart, pEnd);
+          var mainHdrTpl = sec[0].cloneNode(true);
+          var introTpl = (sec[1] || sec[0]).cloneNode(true);
+          var subHdrTpl = mainHdrTpl;
+          var projTpl = introTpl;
+          for (var si = 2; si < sec.length; si++) {
+            var stxt = (sec[si].textContent || '').trim();
+            if (subHdrTpl === mainHdrTpl && stxt === stxt.toUpperCase() && stxt.length < 80) subHdrTpl = sec[si].cloneNode(true);
+            else if (projTpl === introTpl && stxt.indexOf(' — ') !== -1) projTpl = sec[si].cloneNode(true);
+          }
+          var pAnchor = curParas[pEnd];
+          for (var ri2 = 0; ri2 < sec.length; ri2++) body.removeChild(sec[ri2]);
+
+          var pNew = [
+            cloneParaWithRuns(xmlDoc, mainHdrTpl, [[spec.projectSpec.heading, true, 8.0]]),
+            cloneParaWithRuns(xmlDoc, introTpl, [[spec.projectSpec.intro, false, 7.0]])
+          ];
+          (spec.projectSpec.groups || []).forEach(function (g) {
+            pNew.push(cloneParaWithRuns(xmlDoc, subHdrTpl, [[g[0], true, 7.5]]));
+            (g[1] || []).forEach(function (pid) {
+              var pr = spec.projectsCatalog[pid];
+              if (!pr) return;
+              pNew.push(cloneParaWithRuns(xmlDoc, projTpl, [
+                [pr.title, true, 7.5],
+                [' — ' + pr.desc + '\n', false, 7.5],
+                [pr.meta, false, 6.5]
+              ]));
+            });
+          });
+          if (spec.projectSpec.footer) {
+            pNew.push(cloneParaWithRuns(xmlDoc, introTpl, [[spec.projectSpec.footer, false, 7.0]]));
+          }
+          for (var ni = 0; ni < pNew.length; ni++) body.insertBefore(pNew[ni], pAnchor);
+        }
+      }
     }
 
     var outXml = new XMLSerializer().serializeToString(xmlDoc);
@@ -596,74 +656,81 @@
     var content = sheetEl.querySelector('.resume-sheet-content');
     if (!content) return blocks;
 
-    for (var child = content.firstElementChild; child; child = child.nextElementSibling) {
-      var cls = child.className || '';
-      if (cls.indexOf('role-align-inline') !== -1) {
-        blocks.push({ type: 'heading', text: 'ROLE ALIGNMENT & FEATURED PROOF' });
-        var aRows = [];
-        child.querySelectorAll('tbody tr').forEach(function (tr) {
-          var tds = tr.querySelectorAll('td');
-          if (tds.length >= 2) aRows.push([cleanCloneText(tds[0]), cleanCloneText(tds[1])]);
-        });
-        if (aRows.length) blocks.push({ type: 'align_table', rows: aRows });
-        continue;
-      }
-      if (child.tagName === 'H3' && cls.indexOf('resume-heading') !== -1) {
-        blocks.push({ type: 'heading', text: cleanCloneText(child) });
-      } else if (child.tagName === 'P' && cls.indexOf('resume-p') !== -1) {
-        blocks.push({ type: 'para', text: cleanCloneText(child) });
-      } else if (cls.indexOf('resume-bullet') !== -1) {
-        var bc = child.querySelector('.bullet-content');
-        if (bc) {
-          var st = bc.querySelector('strong');
-          var full = cleanCloneText(bc);
-          if (st) {
-            var head = cleanCloneText(st);
-            var tail = full.indexOf(head) === 0 ? full.slice(head.length).trim() : full;
-            blocks.push({ type: 'bullet', head: head, tail: tail });
-          } else {
-            blocks.push({ type: 'bullet', head: '', tail: full });
-          }
+    function visitChildren(container) {
+      for (var child = container.firstElementChild; child; child = child.nextElementSibling) {
+        var cls = child.className || '';
+        if (cls.indexOf('projects-section-block') !== -1) {
+          visitChildren(child);
+          continue;
         }
-      } else if (cls.indexOf('skills-table-wrap') !== -1) {
-        var sRows = [];
-        child.querySelectorAll('tr').forEach(function (tr) {
-          var tds = tr.querySelectorAll('td');
-          if (tds.length >= 2) sRows.push([cleanCloneText(tds[0]), cleanCloneText(tds[1])]);
-        });
-        if (sRows.length) blocks.push({ type: 'skills', rows: sRows });
-      } else if (child.tagName === 'H4' && cls.indexOf('exp-role-title') !== -1) {
-        var et = cleanCloneText(child);
-        var sep = et.indexOf(' — ');
-        if (sep !== -1) blocks.push({ type: 'exp', head: et.slice(0, sep), rest: et.slice(sep) });
-        else blocks.push({ type: 'exp', head: et, rest: '' });
-      } else if (cls.indexOf('project-entry') !== -1) {
-        var pn = child.querySelector('.proj-name');
-        var ps = child.querySelector('.proj-summary');
-        var sub = [];
-        child.querySelectorAll('.proj-metrics-line, .proj-code-line, .proj-run-line').forEach(function (el) {
-          sub.push(cleanCloneText(el));
-        });
-        blocks.push({
-          type: 'project',
-          name: pn ? cleanCloneText(pn) : '',
-          summary: ps ? cleanCloneText(ps) : '',
-          details: sub
-        });
-      } else if (cls.indexOf('resume-table-wrapper') !== -1) {
-        var headers = [];
-        child.querySelectorAll('thead th').forEach(function (th) { headers.push(cleanCloneText(th)); });
-        var tRows = [];
-        child.querySelectorAll('tbody tr').forEach(function (tr) {
-          var cells = [];
-          tr.querySelectorAll('td').forEach(function (td) { cells.push(cleanCloneText(td)); });
-          tRows.push({ cells: cells, highlight: tr.className.indexOf('highlight-row') !== -1 });
-        });
-        if (headers.length || tRows.length) blocks.push({ type: 'table', headers: headers, rows: tRows });
-      } else if (child.tagName === 'PRE' && cls.indexOf('code-block') !== -1) {
-        blocks.push({ type: 'code', text: cleanCloneText(child) });
+        if (cls.indexOf('role-align-inline') !== -1) {
+          blocks.push({ type: 'heading', text: 'ROLE ALIGNMENT & FEATURED PROOF' });
+          var aRows = [];
+          child.querySelectorAll('tbody tr').forEach(function (tr) {
+            var tds = tr.querySelectorAll('td');
+            if (tds.length >= 2) aRows.push([cleanCloneText(tds[0]), cleanCloneText(tds[1])]);
+          });
+          if (aRows.length) blocks.push({ type: 'align_table', rows: aRows });
+          continue;
+        }
+        if (child.tagName === 'H3' && cls.indexOf('resume-heading') !== -1) {
+          blocks.push({ type: 'heading', text: cleanCloneText(child) });
+        } else if (child.tagName === 'P' && cls.indexOf('resume-p') !== -1) {
+          blocks.push({ type: 'para', text: cleanCloneText(child) });
+        } else if (cls.indexOf('resume-bullet') !== -1) {
+          var bc = child.querySelector('.bullet-content');
+          if (bc) {
+            var st = bc.querySelector('strong');
+            var full = cleanCloneText(bc);
+            if (st) {
+              var head = cleanCloneText(st);
+              var tail = full.indexOf(head) === 0 ? full.slice(head.length).trim() : full;
+              blocks.push({ type: 'bullet', head: head, tail: tail });
+            } else {
+              blocks.push({ type: 'bullet', head: '', tail: full });
+            }
+          }
+        } else if (cls.indexOf('skills-table-wrap') !== -1) {
+          var sRows = [];
+          child.querySelectorAll('tr').forEach(function (tr) {
+            var tds = tr.querySelectorAll('td');
+            if (tds.length >= 2) sRows.push([cleanCloneText(tds[0]), cleanCloneText(tds[1])]);
+          });
+          if (sRows.length) blocks.push({ type: 'skills', rows: sRows });
+        } else if (child.tagName === 'H4' && cls.indexOf('exp-role-title') !== -1) {
+          var et = cleanCloneText(child);
+          var sep = et.indexOf(' — ');
+          if (sep !== -1) blocks.push({ type: 'exp', head: et.slice(0, sep), rest: et.slice(sep) });
+          else blocks.push({ type: 'exp', head: et, rest: '' });
+        } else if (cls.indexOf('project-entry') !== -1) {
+          var pn = child.querySelector('.proj-name');
+          var ps = child.querySelector('.proj-summary');
+          var sub = [];
+          child.querySelectorAll('.proj-metrics-line, .proj-code-line, .proj-run-line').forEach(function (el) {
+            sub.push(cleanCloneText(el));
+          });
+          blocks.push({
+            type: 'project',
+            name: pn ? cleanCloneText(pn) : '',
+            summary: ps ? cleanCloneText(ps) : '',
+            details: sub
+          });
+        } else if (cls.indexOf('resume-table-wrapper') !== -1) {
+          var headers = [];
+          child.querySelectorAll('thead th').forEach(function (th) { headers.push(cleanCloneText(th)); });
+          var tRows = [];
+          child.querySelectorAll('tbody tr').forEach(function (tr) {
+            var cells = [];
+            tr.querySelectorAll('td').forEach(function (td) { cells.push(cleanCloneText(td)); });
+            tRows.push({ cells: cells, highlight: tr.className.indexOf('highlight-row') !== -1 });
+          });
+          if (headers.length || tRows.length) blocks.push({ type: 'table', headers: headers, rows: tRows });
+        } else if (child.tagName === 'PRE' && cls.indexOf('code-block') !== -1) {
+          blocks.push({ type: 'code', text: cleanCloneText(child) });
+        }
       }
     }
+    visitChildren(content);
     return blocks;
   }
 

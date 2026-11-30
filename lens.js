@@ -190,6 +190,88 @@
     return list;
   }
 
+  function linkifyText(s) {
+    return esc(s)
+      .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
+      .replace(/(?<!")(github\.com\/[a-zA-Z0-9_\-\.\/]*[a-zA-Z0-9_\-\/])/g, '<a href="https://$1" target="_blank" rel="noopener">$1</a>');
+  }
+
+  function sheetBaseProjectKey(sheet) {
+    if (!sheet) return null;
+    if (sheet.id === 'alexander-sorrell-it') return 'alexander-sorrell-it';
+    if (sheet.id === 'matrixbuilderops') return 'matrixbuilderops';
+    if (sheet.id === 'public' || sheet.hasAttribute('data-combined-pane')) return 'public';
+    return null;
+  }
+
+  function computeRoleProjectSpec(activeObjs, baseKey) {
+    if (!baseKey || !data.projects || !data.base_projects) return null;
+    if (baseKey === 'matrixbuilderops') return data.base_projects.matrixbuilderops || null;
+    if (!activeObjs || !activeObjs.length) return data.base_projects[baseKey] || null;
+
+    var disallow = baseKey === 'alexander-sorrell-it' ? { groundwork: 1, touchstone: 1 } : {};
+    var seen = {}, groups = [], total = 0;
+    var cap = activeObjs.length === 1 ? 20 : 14;
+
+    activeObjs.forEach(function (r) {
+      (r.project_groups || []).forEach(function (g) {
+        var title = g[0], ids = g[1] || [];
+        var kept = [];
+        ids.forEach(function (pid) {
+          if (total >= cap || seen[pid] || disallow[pid] || !data.projects[pid]) return;
+          seen[pid] = 1;
+          kept.push(pid);
+          total++;
+        });
+        if (kept.length) {
+          var existing = groups.find(function (eg) { return eg[0] === title; });
+          if (existing) existing[1] = existing[1].concat(kept);
+          else groups.push([title, kept]);
+        }
+      });
+    });
+
+    if (!groups.length) return data.base_projects[baseKey] || null;
+    var target = activeObjs.map(function (r) {
+      return r.company ? (r.company + ' — ' + r.role) : r.role;
+    }).join(' + ');
+    var scope = baseKey === 'alexander-sorrell-it'
+      ? 'on github.com/Alexander-Sorrell-IT'
+      : 'out of 38 public repositories across github.com/Alexander-Sorrell-IT and github.com/matrixbuilderops';
+    return {
+      heading: 'SELECTED PROJECTS',
+      intro: total + ' selected systems matched to ' + target + ' (' + scope + '), grouped by domain.',
+      groups: groups,
+      footer: baseKey === 'alexander-sorrell-it'
+        ? 'Full Alexander-Sorrell-IT public portfolio is open at github.com/Alexander-Sorrell-IT.'
+        : 'Full public portfolio (38 repositories, 170,650 lines, 3,342 named tests) is open at github.com/Alexander-Sorrell-IT and github.com/matrixbuilderops.'
+    };
+  }
+
+  function renderProjectsInnerHtml(spec) {
+    if (!spec || !data.projects) return '';
+    var parts = [
+      '<h3 class="resume-heading">' + esc(spec.heading) + '</h3>',
+      '<p class="resume-p">' + linkifyText(spec.intro) + '</p>'
+    ];
+    (spec.groups || []).forEach(function (g) {
+      parts.push('<h3 class="resume-heading">' + esc(g[0]) + '</h3>');
+      (g[1] || []).forEach(function (pid) {
+        var p = data.projects[pid];
+        if (!p) return;
+        parts.push(
+          '<div class="project-entry">' +
+          '<p class="proj-headline"><strong class="proj-name">' + esc(p.title) + '</strong> — ' +
+          '<span class="proj-summary">' + linkifyText(p.desc) + '</span></p>' +
+          '<p class="proj-metrics-line">' + linkifyText(p.meta) + '</p>' +
+          '</div>'
+        );
+      });
+    });
+    if (spec.footer) parts.push('<p class="resume-p">' + linkifyText(spec.footer) + '</p>');
+    return parts.join('\n');
+  }
+
   // Restore a sheet back to its pristine base DOM before applying active role tailoring
   function restoreSheet(sheet) {
     var content = sheet.querySelector('.resume-sheet-content');
@@ -207,6 +289,11 @@
         if (anchor && anchor.parentNode === parent) parent.insertBefore(b, anchor);
         else parent.appendChild(b);
       });
+    }
+    var projBlock = content.querySelector('.projects-section-block');
+    var baseKey = sheetBaseProjectKey(sheet);
+    if (projBlock && baseKey && data.base_projects && data.base_projects[baseKey]) {
+      projBlock.innerHTML = renderProjectsInnerHtml(data.base_projects[baseKey]);
     }
     content.querySelectorAll('.project-entry').forEach(function (pe) {
       pe.classList.remove('project-matched', 'project-filtered-out');
@@ -311,7 +398,15 @@
       else parent.appendChild(node);
     });
 
-    // 4. Tag matched project entries (and optionally filter to matched projects only on screen)
+    // 4. Replace SELECTED PROJECTS with this role's (or combo's) curated 10-14 grouped projects
+    var projBlock = content.querySelector('.projects-section-block');
+    var baseKey = sheetBaseProjectKey(targetSheet);
+    if (projBlock && baseKey && state.lens !== 'creative') {
+      var projSpec = computeRoleProjectSpec(activeObjs, baseKey);
+      if (projSpec) projBlock.innerHTML = renderProjectsInnerHtml(projSpec);
+    }
+
+    // 5. Tag matched project entries (and optionally filter to matched projects only on screen)
     var matchedNames = collectMatchedProjects(activeObjs).map(function (s) { return s.toLowerCase(); });
     if (matchedNames.length) {
       content.querySelectorAll('.project-entry').forEach(function (pe) {
@@ -430,7 +525,9 @@
         summaryAppend: computeSummaryAppend(activeObjs),
         powHeads: (data.pow_heads && data.pow_heads[state.lens]) || {},
         rows: rows,
-        featured: featuredList
+        featured: featuredList,
+        projectSpec: state.lens !== 'creative' ? computeRoleProjectSpec(activeObjs, sheetBaseProjectKey(base.sheetEl)) : null,
+        projectsCatalog: data.projects || null
       }
     };
   }

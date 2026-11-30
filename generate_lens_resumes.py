@@ -18,6 +18,7 @@ from docx.oxml import OxmlElement
 
 import build
 from lens_content import CARDS, LENS_FILE_SUFFIX, ROLES, prebuilt_role_variants, role_doc_stem
+from projects_catalog import BASE_PROJECT_SETS, PROJECTS, role_project_spec
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 ROLES_RESUMES_DIR = os.path.join(ROOT, "roles_resumes")
@@ -331,9 +332,94 @@ def fix_duplicate_language_tag(doc):
     return fixed
 
 
-def update_engineer_docx(path, include_primary_projects=True, scrub_no_talk=True):
+def _add_keep_next(p_el):
+    ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    pPr = p_el.find(f"{ns}pPr")
+    if pPr is None:
+        pPr = OxmlElement("w:pPr")
+        p_el.insert(0, pPr)
+    if pPr.find(f"{ns}keepNext") is None:
+        pPr.append(OxmlElement("w:keepNext"))
+    return p_el
+
+
+def replace_projects_section(doc, project_spec):
+    """Replace the entire PROJECTS / SELECTED PROJECTS block (up to SHIPPED TOOLING)
+    with a curated, cleanly grouped set of projects (2-4 lines of detail each, zero broken
+    dossier Code:/Run:/Built on: metadata)."""
+    paras = list(doc.paragraphs)
+    start_idx = next(
+        (
+            i for i, p in enumerate(paras)
+            if p.text.strip().startswith(("PROJECTS —", "SELECTED PROJECTS"))
+            and p.text.strip().isupper()
+        ),
+        None,
+    )
+    if start_idx is None:
+        return False
+    end_idx = next(
+        (
+            i for i in range(start_idx + 1, len(paras))
+            if paras[i].text.strip().startswith(("SHIPPED TOOLING", "EDUCATION & CERTIFICATIONS"))
+            and paras[i].text.strip().isupper()
+        ),
+        None,
+    )
+    if end_idx is None:
+        return False
+
+    section_paras = paras[start_idx:end_idx]
+    p_main_hdr = copy.deepcopy(section_paras[0])
+    p_intro_tpl = copy.deepcopy(section_paras[1]) if len(section_paras) > 1 else copy.deepcopy(section_paras[0])
+    p_sub_hdr = next(
+        (copy.deepcopy(p) for p in section_paras[2:] if p.text.strip().isupper() and len(p.text.strip()) < 80),
+        copy.deepcopy(p_main_hdr),
+    )
+    p_proj_tpl = next(
+        (copy.deepcopy(p) for p in section_paras[2:] if " — " in p.text and "\n" in p.text),
+        next((copy.deepcopy(p) for p in section_paras[2:] if not p.text.strip().isupper()), copy.deepcopy(p_intro_tpl)),
+    )
+
+    new_els = [
+        _add_keep_next(clone_para_with_runs(p_main_hdr, [(project_spec["heading"], True, 8.0)])),
+        clone_para_with_runs(p_intro_tpl, [(project_spec["intro"], False, 7.0)]),
+    ]
+    for group_title, proj_ids in project_spec["groups"]:
+        new_els.append(_add_keep_next(clone_para_with_runs(p_sub_hdr, [(group_title, True, 7.5)])))
+        for pid in proj_ids:
+            proj = PROJECTS[pid]
+            new_els.append(
+                clone_para_with_runs(
+                    p_proj_tpl,
+                    [
+                        (proj["title"], True, 7.5),
+                        (" — " + proj["desc"] + "\n", False, 7.5),
+                        (proj["meta"], False, 6.5),
+                    ],
+                )
+            )
+    if project_spec.get("footer"):
+        new_els.append(clone_para_with_runs(p_intro_tpl, [(project_spec["footer"], False, 7.0)]))
+
+    anchor = paras[end_idx]._p
+    for old_p in section_paras:
+        old_p._p.getparent().remove(old_p._p)
+    for el in new_els:
+        anchor.addprevious(el)
+    return True
+
+
+BASE_DOC_PROJECT_KEYS = {
+    "Alexander Sorrell Resume — Public": "public",
+    "Alexander Sorrell Resume — Public (Alexander-Sorrell-IT)": "alexander-sorrell-it",
+    "Alexander Sorrell Resume — Public (matrixbuilderops)": "matrixbuilderops",
+}
+
+
+def update_engineer_docx(path, include_primary_projects=True, scrub_no_talk=True, project_set_key=None):
     """Ensure Absence Ledger, QR label, SMS/Touchstone clarifications, no-talk scrubbing (on public docs),
-    and (for primary account docs) verdict-bench + Touchstone (private caveat) + models4me are present."""
+    curated SELECTED PROJECTS section, and verdict-bench Proof of Work bullet are present."""
     doc = docx.Document(path)
     changed = update_qr_caption(doc)
     if fix_duplicate_language_tag(doc):
@@ -540,6 +626,19 @@ def update_engineer_docx(path, include_primary_projects=True, scrub_no_talk=True
                     ],
                 ))
                 changed = True
+
+    # Touchstone lives on matrixbuilderops (private repo — not public), so omit its Proof of Work bullet
+    # from the Alexander-Sorrell-IT-only resume while keeping it on All Public Repos and matrixbuilderops.
+    if project_set_key == "alexander-sorrell-it":
+        for p in list(doc.paragraphs):
+            tl = p.text.strip().lower()
+            if tl.startswith("•") and ("touchstone" in tl or "nvidia hgx factory tool" in tl):
+                p._p.getparent().remove(p._p)
+                changed = True
+
+    if project_set_key and project_set_key in BASE_PROJECT_SETS:
+        if replace_projects_section(doc, BASE_PROJECT_SETS[project_set_key]):
+            changed = True
 
     if changed:
         doc.save(path)
@@ -1000,6 +1099,10 @@ def build_role_docx(slug, role_dict, base_paths, out_path, target_lens=None):
     ):
         p_pow_heading._p.addprevious(el)
 
+    # 4. curate SELECTED PROJECTS specifically for this role (10-13 grouped projects on Engineer / Combined)
+    if lens != "creative":
+        replace_projects_section(doc, role_project_spec(slug, role_dict))
+
     doc.save(out_path)
 
 
@@ -1047,6 +1150,7 @@ def main():
             path,
             include_primary_projects=(name in PRIMARY_ACCOUNT_DOCS),
             scrub_no_talk=(not is_private),
+            project_set_key=BASE_DOC_PROJECT_KEYS.get(name),
         )
         print(f"[docx ] {name}: {'updated' if changed else 'up to date'}")
         pdf_jobs.append((path, ROOT))

@@ -17,8 +17,10 @@ import docx
 import json
 import sys
 from lens_content import LENSES, CARDS, ROLES, prebuilt_role_variants, role_doc_stem
+from projects_catalog import BASE_PROJECT_SETS, PROJECTS, ROLE_PROJECT_GROUPS, role_project_spec
 
 NO_TALK_RX = re.compile(r"\b(?:tierva|vortex|omnicli|scan4me|oracle|basilisk|code[\s_-]*crusher|bastion[\s_-]*fold|signalcore)\b", re.I)
+DOSSIER_JUNK_RX = re.compile(r"see your land|did not have|28 written up|EVERY REPOSITORY, WRITTEN FROM ITS DOSSIER", re.I)
 
 POW_HEADS_JS = {
     "engineer": {
@@ -106,9 +108,9 @@ def linkify(text):
         r'<a href="\1" target="_blank" rel="noopener">\1</a>',
         escaped
     )
-    # Linkify github.com/xxx/yyy
+    # Linkify github.com/xxx/yyy (without swallowing trailing sentence punctuation)
     escaped = re.sub(
-        r'(?<!")(github\.com/[a-zA-Z0-9_\-\./]+)',
+        r'(?<!")(github\.com/[a-zA-Z0-9_\-\./]*[a-zA-Z0-9_\-/])',
         r'<a href="https://\1" target="_blank" rel="noopener">\1</a>',
         escaped
     )
@@ -178,6 +180,30 @@ def render_pipe_table(pipe_lines, title=""):
     out.append("</tbody></table></div></div>")
     return "\n".join(out)
 
+def render_projects_block_html(project_spec):
+    """Render a curated SELECTED PROJECTS block matching render_resume_body() 1:1."""
+    out = [
+        "<div class='projects-section-block'>",
+        f"<h3 class='resume-heading'>{html.escape(project_spec['heading'])}</h3>",
+        f"<p class='resume-p'>{linkify(project_spec['intro'])}</p>",
+    ]
+    for group_title, proj_ids in project_spec["groups"]:
+        out.append(f"<h3 class='resume-heading'>{html.escape(group_title)}</h3>")
+        for pid in proj_ids:
+            proj = PROJECTS[pid]
+            out.append("<div class='project-entry'>")
+            out.append(
+                f"<p class='proj-headline'><strong class='proj-name'>{html.escape(proj['title'])}</strong>"
+                f" — <span class='proj-summary'>{linkify(proj['desc'])}</span></p>"
+            )
+            out.append(f"<p class='proj-metrics-line'>{linkify(proj['meta'])}</p>")
+            out.append("</div>")
+    if project_spec.get("footer"):
+        out.append(f"<p class='resume-p'>{linkify(project_spec['footer'])}</p>")
+    out.append("</div>")
+    return "\n".join(out)
+
+
 def render_resume_body(skills, paras):
     """
     Renders paragraphs faithfully following the exact sequence of the document.
@@ -185,6 +211,7 @@ def render_resume_body(skills, paras):
     html_out = []
     i = 0
     n = len(paras)
+    in_projects = False
     
     while i < n:
         p = paras[i]
@@ -196,6 +223,13 @@ def render_resume_body(skills, paras):
             
         # Section Heading
         if p.isupper() and len(p) < 80 and not ("│" in p) and not ("•" in p):
+            if not in_projects and (p.startswith("SELECTED PROJECTS") or p.startswith("PROJECTS —")):
+                html_out.append("<div class='projects-section-block'>")
+                in_projects = True
+            elif in_projects and (p.startswith("SHIPPED TOOLING") or p.startswith("EDUCATION & CERTIFICATIONS")):
+                html_out.append("</div>")
+                in_projects = False
+
             html_out.append(f"<h3 class='resume-heading'>{html.escape(p)}</h3>")
             
             # If this is Skills section, inject skills table right after
@@ -273,7 +307,10 @@ def render_resume_body(skills, paras):
         # Standard paragraph
         html_out.append(f"<p class='resume-p'>{linkify(p)}</p>")
         i += 1
-        
+
+    if in_projects:
+        html_out.append("</div>")
+
     return "\n".join(html_out)
 
 # Header QR: the Starreckon token-usage card, the same on every tab.
@@ -697,6 +734,15 @@ def ssr_variant_page(h, view, roles):
         base_title = re.search(r'<div class="download-label">\s*<span>Active Version: <strong>(.*?)</strong>', sheet, re.S).group(1)
         sheet = sheet.replace(f"<strong>{base_title}</strong>", f"<strong>{html.escape(bar_title)}</strong>", 1)
         sheet = sheet.replace('<div class="download-bar no-print">', '<div class="download-bar no-print" data-base-title="%s">' % html.escape(base_title, quote=True), 1)
+    if role and lens != "creative":
+        proj_html = render_projects_block_html(role_project_spec(view[5:], role))
+        sheet = re.sub(
+            r"<div class='projects-section-block'>.*?</div>(?=\s*<h3 class='resume-heading'>(?:SHIPPED TOOLING|EDUCATION))",
+            lambda _m: proj_html,
+            sheet,
+            count=1,
+            flags=re.S,
+        )
     return h[:start] + sheet + h[end:]
 
 
@@ -847,10 +893,13 @@ def build_all():
         "eng_tabs": eng_tabs_meta,
         "pow_heads": POW_HEADS_JS,
         "cards": CARDS,
+        "projects": PROJECTS,
+        "base_projects": BASE_PROJECT_SETS,
         "roles": {
             k: {
                 **{f: v[f] for f in ("lens", "company", "role", "featured", "why", "map")},
                 "matched_projects": v.get("matched_projects", []),
+                "project_groups": ROLE_PROJECT_GROUPS.get(k, []),
                 "doc_stem": role_doc_stem(k),
                 "lens_stems": lens_stems_by_role[k],
             }
@@ -873,7 +922,15 @@ def build_all():
     for slug, r in public_roles:
         stem = role_doc_stem(slug)
         feat_titles = " → ".join(html.escape(CARDS[cid]["title"]) for cid in r["featured"] if cid in CARDS)
-        proj_tags = ", ".join(html.escape(p) for p in r.get("matched_projects", []))
+        r_groups = ROLE_PROJECT_GROUPS.get(slug, [])
+        r_proj_ids = [pid for _, g in r_groups for pid in g]
+        if r["lens"] == "creative":
+            proj_summary = (
+                "Creative portfolio (~18,700w Universe 01 & Dramatic Speeches, Absence Ledger, doomcaller, hexbreaker Forge)"
+            )
+        else:
+            disp = [("touchstone (private — not public)" if p == "touchstone" else p) for p in r_proj_ids]
+            proj_summary = f"{len(r_proj_ids)} curated projects across {len(r_groups)} groups: " + ", ".join(html.escape(p) for p in disp)
         reqs = " · ".join(html.escape(row[0]) for row in r["map"])
         guide_rows.append(
             f'<tr data-guide-row="{slug}">'
@@ -882,7 +939,7 @@ def build_all():
             f'<td><span class="guide-lens-pill">{html.escape(LENSES[r["lens"]]["label"])}</span></td>'
             f'<td><div class="guide-detail"><strong>Summary lead:</strong> {html.escape(r["why"])}</div>'
             f'<div class="guide-detail"><strong>Promoted to #1–#3:</strong> {feat_titles}</div>'
-            f'<div class="guide-detail"><strong>Highlighted projects:</strong> {proj_tags}</div>'
+            f'<div class="guide-detail"><strong>Curated projects:</strong> {proj_summary}</div>'
             f'<div class="guide-detail"><strong>Alignment rows:</strong> {reqs}</div></td>'
             f'<td class="guide-dl-links">'
             f'<a href="{_href(stem, ".pdf", True)}" download="{html.escape(stem)}.pdf">PDF</a> · '
@@ -895,7 +952,7 @@ def build_all():
         f'<div class="filter-guide-body">'
         f'<p class="filter-guide-intro">Selecting any job switches to its lens (or keeps the lens you picked), '
         f'adds the role summary lead, inserts the 2-column Role Alignment table, promotes its top 3 Proof of Work '
-        f'bullets to #1–#3, highlights matching projects, and updates Download PDF / DOCX to match 1:1.</p>'
+        f'bullets to #1–#3, curates its tailored 10–13 grouped projects, and updates Download PDF / DOCX to match 1:1.</p>'
         f'<div class="table-scroll" tabindex="0"><table class="filter-guide-table">'
         f'<thead><tr><th>Job Role</th><th>Default Lens</th><th>What This Job Filters &amp; Promotes</th><th>Files</th></tr></thead>'
         f'<tbody>{"".join(guide_rows)}</tbody></table></div>'
@@ -1048,6 +1105,9 @@ def build_all():
     banned = sorted({m.group(0).lower() for m in NO_TALK_RX.finditer(index_html)})
     if banned:
         sys.exit(f"REFUSING BUILD: no-talk project(s) found in generated HTML: {', '.join(banned)}")
+    junk = sorted({m.group(0) for m in DOSSIER_JUNK_RX.finditer(index_html)})
+    if junk:
+        sys.exit(f"REFUSING BUILD: stale dossier fragment(s) found in generated HTML: {', '.join(junk)}")
 
     with open(os.path.join(SITE_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(index_html)
