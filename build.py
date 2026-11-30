@@ -258,8 +258,16 @@ def render_resume_body(skills, paras):
             i += 1
             continue
             
-        # Experience Header (Role — Company · Location · Dates)
-        if " — " in p and ("Present" in p or "202" in p or "Jan" in p or "Apr" in p):
+        # Experience Header (Role — Company · Location · Dates). Keep this tight so
+        # a project write-up that mentions a year is not treated as a job title.
+        if (
+            " — " in p
+            and "\n" not in p
+            and " · " in p
+            and len(p) < 240
+            and not p.startswith("•")
+            and ("Present" in p or re.search(r"20\d{2}", p))
+        ):
             html_out.append(f"<h4 class='exp-role-title'>{html.escape(p)}</h4>")
             i += 1
             continue

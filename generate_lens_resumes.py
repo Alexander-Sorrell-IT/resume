@@ -18,6 +18,10 @@ from docx.oxml import OxmlElement
 
 import build
 from lens_content import CARDS, LENS_FILE_SUFFIX, ROLES, prebuilt_role_variants, role_doc_stem
+from project_catalog import (
+    apply_selected_projects, replace_nvidia_experience, replace_summary,
+    sections_for, trim_appendix,
+)
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 ROLES_RESUMES_DIR = os.path.join(ROOT, "roles_resumes")
@@ -541,6 +545,20 @@ def update_engineer_docx(path, include_primary_projects=True, scrub_no_talk=True
                 ))
                 changed = True
 
+    # Public engineer resumes: selected projects, no dossier lines, no page-6 appendix.
+    # Leave the private "All Repos" dossier untouched.
+    if "All Repos" not in os.path.basename(path):
+        account = "matrixbuilderops" if "matrixbuilderops" in os.path.basename(path) else "public"
+        sections, also = sections_for(account=account)
+        if apply_selected_projects(doc, clone_para_with_runs, sections, also):
+            changed = True
+        if trim_appendix(doc):
+            changed = True
+        if replace_summary(doc, clone_para_with_runs):
+            changed = True
+        if replace_nvidia_experience(doc, clone_para_with_runs):
+            changed = True
+
     if changed:
         doc.save(path)
     return changed
@@ -604,38 +622,21 @@ def build_creative_docx(template_path, out_path):
     add_bullet(
         "Universe 01 — The City & The God Story.",
         "(~11,800 words · github.com/Alexander-Sorrell-IT/Epics-Sagas) A shared-physics fiction universe with "
-        "strict non-breaking canon rules across six works: 00 · The God Story Genesis synthesis (Macro, Micro, "
-        "and Dialectic pillars), four connected stories (The Gift of Death, Ink, Another Path to the City, "
-        "You've Heard of the City), and the 5-movement Balance Due crossover outline tying all four protagonists "
-        "into one converging climax."
+        "strict non-breaking canon rules. The world bible, origin synthesis, four connected stories, and the "
+        "Balance Due crossover outline are written up in the Universe 01 section below."
     )
     add_bullet(
         "Dramatic Speeches & Voice Monologues.",
-        "(6,871 words · 4 original pieces, readable on site) Character-driven voice craft written for tension, "
-        "cadence, and atmospheric world-building: The Lost Colony (4,614-word control-room suspense), Fish "
-        "Speech (1,219-word undersea-colony welcome), We Were Wrong — The Permafrost (641-word failing-terminal "
-        "evacuation), and The 2004 Tsunami — God's Eraser (397-word memorial address)."
-    )
-    add_bullet(
-        "Absence Ledger (Labelbox Meridian).",
-        "A rule-bound RL agent world where scoring emerges directly from surviving world state: agents separate "
-        "genuine historical ledger entries from forged ones using only the slot masks that survive a lossy "
-        "write. Tested through Claude 5.1; the platform then logged 86 rollouts (Aug–Oct 2026) across newer "
-        "Claude, Gemini, Grok, Kimi, and GLM models started by others after my final commit."
+        "6,871 words across four original pieces, readable on site, written for tension, cadence, and "
+        "atmospheric world-building. Each speech is listed, with its length and setting, in the speeches "
+        "section below."
     )
     add_bullet(
         "Interactive Character & Procedural World Systems.",
-        "Built doomcaller (a role-guarded conversational voice persona that holds live improvised phone calls "
-        "without breaking character: 8 findings in 10 calls, 0 false positives), hexbreaker Forge (deterministic "
-        "seed-to-case scenario synthesizer paired with a five-role adversarial Court), and agent-colosseum "
-        "(multi-model simulation arena with character-rendered agents)."
-    )
-    add_bullet(
-        "Verified AI-coding audit card (header QR code).",
-        "Scan the QR code at the top right to open my verified Starreckon audit card: 109.4 billion tokens "
-        "of AI-agent usage across 14,264 sessions and 1,290 hours tracked locally by a zero-dependency "
-        "instrument I built — proof of creative/technical velocity and building my own tools "
-        "(github.com/Alexander-Sorrell-IT/starreckon)."
+        "Rule-bound environments and live personas: Absence Ledger on Labelbox Meridian (86 rollouts across "
+        "Claude, Gemini, Grok, Kimi, and GLM), hexbreaker Forge (seed-to-case synthesis plus a five-role Court), "
+        "doomcaller (8 findings in 10 calls, 0 false positives), and agent-colosseum. Details are in the "
+        "Interactive Worlds section below."
     )
 
     add_heading("CREATIVE & TECHNICAL SKILLS")
@@ -908,6 +909,10 @@ POW_HEADS = {
         "hgx-cleanroom": "Byte-for-byte ground truth",
         "payout-gate": "The payout function cannot receive",
         "measured-velocity": "Measured, not remembered",
+        "agent-tooling": "Agent tooling",
+        "proof-of-work": "ai-architect-proof-of-work",
+        "transcript-truth": "transcript-truth",
+        "doomcaller": "doomcaller",
     },
     "creative": {
         "absence-ledger": "Absence Ledger",
@@ -937,7 +942,9 @@ def build_role_docx(slug, role_dict, base_paths, out_path, target_lens=None):
       role's order (no duplicate copy); items the base résumé has no bullet for are added at the top.
     """
     lens = target_lens or role_dict["lens"]
-    base_path = base_paths[lens]
+    # Creative Director stays the de-duped creative résumé at ~2 pages, for every lens.
+    base_lens = "creative" if slug == "creative-director" else lens
+    base_path = base_paths[base_lens]
     doc = docx.Document(base_path)
 
     if role_dict.get("company"):
@@ -968,7 +975,7 @@ def build_role_docx(slug, role_dict, base_paths, out_path, target_lens=None):
     replace_para_text(p_summary, summary_text)
 
     # 2. order PROOF OF WORK: featured first (existing bullets moved, missing ones added), rest unchanged
-    heads = POW_HEADS[lens]
+    heads = POW_HEADS["creative" if slug == "creative-director" else lens]
     lead, used = [], set()
     for cid in role_dict["featured"]:
         head = heads.get(cid)
@@ -999,6 +1006,15 @@ def build_role_docx(slug, role_dict, base_paths, out_path, target_lens=None):
         build_alignment_table_el(skills_tbl_el, role_dict["map"]),
     ):
         p_pow_heading._p.addprevious(el)
+
+    # Per-role selected projects. Creative Director keeps the creative body as-is (already de-duped).
+    if slug != "creative-director":
+        sections, also = sections_for(slug=slug)
+        apply_selected_projects(doc, clone_para_with_runs, sections, also)
+        trim_appendix(doc)
+        if base_lens != "creative":
+            replace_summary(doc, clone_para_with_runs)
+            replace_nvidia_experience(doc, clone_para_with_runs)
 
     doc.save(out_path)
 
