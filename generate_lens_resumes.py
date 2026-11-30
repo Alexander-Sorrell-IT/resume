@@ -361,6 +361,28 @@ def update_engineer_docx(path, include_primary_projects=True, scrub_no_talk=True
                     if "(no oracle, you re-derive it)" in r.text:
                         r.text = r.text.replace("(no oracle, you re-derive it)", "(no external feed, you re-derive it)")
                         changed = True
+        # Remove personal business entity names (Bastion Fold, SignalCore) from public resumes
+        for p in doc.paragraphs:
+            tl = p.text.lower()
+            if "signalcore" in tl or "bastion fold" in tl:
+                if p.text.startswith("Founder & Principal"):
+                    replaced = clone_para_with_runs(
+                        p,
+                        [
+                            ("Principal AI Systems Architect & Independent Researcher", True),
+                            (" — Independent · Remote · 2025 – Present", False),
+                        ],
+                    )
+                    p._p.getparent().replace(p._p, replaced)
+                    changed = True
+                else:
+                    cleaned = re.sub(r"\s*SignalCore Inc[^.]*\.\s*", " ", p.text)
+                    cleaned = re.sub(r"\s*Bastion Fold LLC[^.]*\.\s*", " ", cleaned)
+                    cleaned = re.sub(r"  +", " ", cleaned).strip()
+                    replaced = clone_para_with_runs(p, [(cleaned, False)])
+                    p._p.getparent().replace(p._p, replaced)
+                    changed = True
+
         # Scrub OmniCLI from existing verdict-bench bullet & project entry in-place
         for p in doc.paragraphs:
             if "omnicli" in p.text.lower() and p.text.strip().startswith("•") and "verdict-bench" in p.text.lower():
@@ -533,9 +555,9 @@ def build_creative_docx(template_path, out_path):
     p_normal = copy.deepcopy(doc.paragraphs[1])
     p_bullet = copy.deepcopy(doc.paragraphs[3])
     p_exp_hdr = copy.deepcopy(doc.paragraphs[12])
-    # locate first exp header robustly
+    # locate first exp header robustly (matches before or after company-name scrubbing)
     for p in doc.paragraphs:
-        if p.text.startswith("Founder & Principal"):
+        if p.text.startswith(("Founder & Principal", "Principal AI Systems Architect")):
             p_exp_hdr = copy.deepcopy(p)
             break
     skills_tbl_el = copy.deepcopy(doc.tables[1]._tbl)
@@ -570,64 +592,173 @@ def build_creative_docx(template_path, out_path):
 
     add_heading("PROFESSIONAL SUMMARY")
     add_para(
-        "I design the whole system first, then build every piece to fit it. I design worlds with rules "
-        "that agents and people reason inside — from Absence Ledger (an RL environment live on Labelbox "
-        "Meridian) to Bastion Fold and Universe 01: The City, a four-story fiction universe with shared physics."
+        "I design the whole system first, then build every piece to fit it. Systems-first world-builder, "
+        "writer, and creative technologist creating rule-bound worlds that people and AI agents reason inside "
+        "— spanning ~18,700 words of original shared-physics fiction and dramatic monologues (Universe 01: "
+        "The City, The God Story, Balance Due, and four character-driven speeches), frontier RL environments "
+        "(Absence Ledger on Labelbox Meridian), and interactive character and procedural world systems "
+        "(doomcaller, hexbreaker Forge, agent-colosseum)."
     )
 
-    add_heading("SELECTED WORLDS & PROOF OF WORK")
+    add_heading("SELECTED WORLDS & CREATIVE PROOF OF WORK")
+    add_bullet(
+        "Universe 01 — The City & The God Story.",
+        "(~11,800 words · github.com/Alexander-Sorrell-IT/Epics-Sagas) A shared-physics fiction universe with "
+        "strict non-breaking canon rules across six works: 00 · The God Story Genesis synthesis (Macro, Micro, "
+        "and Dialectic pillars), four connected stories (The Gift of Death, Ink, Another Path to the City, "
+        "You've Heard of the City), and the 5-movement Balance Due crossover outline tying all four protagonists "
+        "into one converging climax."
+    )
+    add_bullet(
+        "Dramatic Speeches & Voice Monologues.",
+        "(6,871 words · 4 original pieces, readable on site) Character-driven voice craft written for tension, "
+        "cadence, and atmospheric world-building: The Lost Colony (4,614-word control-room suspense), Fish "
+        "Speech (1,219-word undersea-colony welcome), We Were Wrong — The Permafrost (641-word failing-terminal "
+        "evacuation), and The 2004 Tsunami — God's Eraser (397-word memorial address)."
+    )
     add_bullet(
         "Absence Ledger (Labelbox Meridian).",
-        "An agent-eval world with rules that agents must reason inside: they separate genuine historical "
-        "entries from forged ones using only the slot masks that survive a lossy write, scored by the "
-        "environment itself. Tested through Claude 5.1; the platform then logged 86 rollouts (Aug–Oct 2026) "
-        "across newer Claude, Gemini, Grok, Kimi, and GLM models started by others after my final commit."
+        "A rule-bound RL agent world where scoring emerges directly from surviving world state: agents separate "
+        "genuine historical ledger entries from forged ones using only the slot masks that survive a lossy "
+        "write. Tested through Claude 5.1; the platform then logged 86 rollouts (Aug–Oct 2026) across newer "
+        "Claude, Gemini, Grok, Kimi, and GLM models started by others after my final commit."
     )
     add_bullet(
-        "Bastion Fold.",
-        "A living model of the whole Earth, explored across past, present, and probable futures. "
-        "Framed as interactive experience and product design (status: pre-launch, waitlist open)."
-    )
-    add_bullet(
-        "Universe 01 — The City.",
-        "A shared fiction universe with written rules across four connected stories (The Gift of Death, "
-        "Ink, Another Path to the City, You've Heard of the City) covering afterlife rules, per-user curses, "
-        "a book that traps its reader, and a living city run on contracts, plus a crossover outline tying "
-        "all four threads together."
+        "Interactive Character & Procedural World Systems.",
+        "Built doomcaller (a role-guarded conversational voice persona that holds live improvised phone calls "
+        "without breaking character: 8 findings in 10 calls, 0 false positives), hexbreaker Forge (deterministic "
+        "seed-to-case scenario synthesizer paired with a five-role adversarial Court), and agent-colosseum "
+        "(multi-model simulation arena with character-rendered agents)."
     )
     add_bullet(
         "Verified AI-coding audit card (header QR code).",
         "Scan the QR code at the top right to open my verified Starreckon audit card: 109.4 billion tokens "
-        "of AI-agent usage across 14,264 sessions and 1,290 hours tracked locally by an instrument I built — "
-        "proof of working volume and of building my own tools (github.com/Alexander-Sorrell-IT/starreckon)."
+        "of AI-agent usage across 14,264 sessions and 1,290 hours tracked locally by a zero-dependency "
+        "instrument I built — proof of creative/technical velocity and building my own tools "
+        "(github.com/Alexander-Sorrell-IT/starreckon)."
     )
 
     add_heading("CREATIVE & TECHNICAL SKILLS")
     append_el(skills_tbl_el)
     creative_skills = [
-        ("World & Environment Design",
-         "Rule-bound agent environments (Absence Ledger on Labelbox Meridian), shared-physics fiction universes "
-         "(Universe 01: The City), interactive world modeling (Bastion Fold)"),
-        ("Evaluation & Interactive Systems",
-         "Deterministic grading harnesses (verdict-bench, hexbreaker), multi-agent orchestration, "
-         "adversarial red-teaming, OS-enforced local tooling, MCP servers"),
-        ("Written & Dramatic Work",
-         "Original connected fiction (The Gift of Death, Ink, Another Path to the City, You've Heard of the City), "
-         "dramatic speeches (Fish Speech, We Were Wrong, The 2004 Tsunami, The Lost Colony)"),
-        ("Shipped Languages",
-         "Python, JavaScript, TypeScript, Shell, HTML, Solidity, Rust"),
+        ("World-Building & Narrative Systems",
+         "Shared-physics story bibles (Universe 01: The City), non-breaking lore invariants, "
+         "multi-protagonist crossover plotting (Balance Due), origin mythology (The God Story)"),
+        ("Dramatic Writing & Voice Craft",
+         "Long-form suspense monologues (The Lost Colony), persona/character voice design "
+         "(Fish Speech, doomcaller role guards), evacuation & memorial prose"),
+        ("Rule-Bound Agent Worlds & Evals",
+         "RL environment design (Absence Ledger on Labelbox Meridian), deterministic scenario "
+         "synthesis (hexbreaker Forge), code-graded harnesses (verdict-bench)"),
+        ("Interactive & Multi-Agent Tooling",
+         "Multi-model simulation platforms (agent-colosseum), conversational voice agents "
+         "(doomcaller), agent orchestration (CLI-Fleet, models4me), custom MCP servers"),
+        ("Shipped Languages & Archives",
+         "Python, JS/TS, Shell, HTML, Solidity, Rust · Epics-Sagas, Cantos-Anthems (38 repos)"),
     ]
     tbl = doc.tables[1]
+    ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    while len(tbl.rows) < len(creative_skills):
+        tbl._tbl.append(copy.deepcopy(tbl.rows[-1]._tr))
     for row, (cat, val) in zip(tbl.rows, creative_skills):
+        trPr = row._tr.find(f"{ns}trPr")
+        if trPr is None:
+            trPr = OxmlElement("w:trPr")
+            row._tr.insert(0, trPr)
+        if trPr.find(f"{ns}cantSplit") is None:
+            trPr.append(OxmlElement("w:cantSplit"))
         set_cell_text_preserve(row.cells[0], cat)
         set_cell_text_preserve(row.cells[1], val)
 
-    add_heading("PROFESSIONAL EXPERIENCE")
-    add_exp("Founder & Principal Systems Designer", " — SignalCore Inc (DE) & Bastion Fold LLC (NM) · Remote · 2025 – Present")
+    add_heading("UNIVERSE 01: THE CITY — ORIGINAL FICTION & WORLD BIBLE")
+    add_bullet(
+        "Shared Physics & World Bible (non-breaking canon).",
+        "Gods are a non-omniscient species (some bored, some infants; Fate went native and became the City); "
+        "specials retain past-life memory while ultra-specials choose return coordinates; curses are per-user "
+        "with distinct timeline outcomes; books act as consent vectors; the City calls sensitives by signal "
+        "and runs strictly on contracts."
+    )
+    add_bullet(
+        "00 · The God Story — Origin Synthesis (972 words).",
+        "Three-pillar Genesis unifying Macro (The Bored God pulling realities like wet hair), Micro (The Lost "
+        "Man watching his world shrink from seven continents to four to asphalt ending in gray silence as divine "
+        "attention wanders), and Dialectic (Why Did You Make Me? — the creation burning back up the thread and "
+        "refusing erasure)."
+    )
+    add_bullet(
+        "01 · The Gift of Death (2,438 words).",
+        "Establishes afterlife mechanics through Chip, an ultra-special janitor who hates babysitting newcomers "
+        "— introducing normals, specials, ultra-specials, the New, and elastic physics."
+    )
+    add_bullet(
+        "02 · Ink (3,626 words).",
+        "Explores direct god-to-human contact via a per-user curse that turns a protagonist's hands into "
+        "meaning-projectors while an infant god attempts to impose balance across timelines."
+    )
+    add_bullet(
+        "03 · Another Path to the City (916 words).",
+        "Compact psychological horror introducing the trap-book vector: an abandoned train-station book that "
+        "addresses its reader directly, lies selectively, and treats reading past the warning as binding consent."
+    )
+    add_bullet(
+        "04 · You've Heard of the City (2,979 words).",
+        "Hub narrative introducing the living City fused with Fate, its signal calling sensitives across "
+        "realities, and the contract-broker Guide who is amused, candid about the price, and never your friend."
+    )
+    add_bullet(
+        "Crossover Outline — Balance Due (861 words).",
+        "Five-movement architectural outline (The Call, The Anomaly, The Contract, The Balance, The Verdict) "
+        "converging Chip, The Inked, The Reader, and The Guide with six strict bible locks and zero invented powers."
+    )
+
+    add_heading("DRAMATIC SPEECHES & VOICE MONOLOGUES (READABLE ON SITE)")
+    add_bullet(
+        "The Lost Colony (4,614 words).",
+        "Long-form control-room suspense monologue built around an unlabelled radio tone returning from an "
+        "outpost lost a decade earlier — sustained pacing, technical atmosphere, and escalating dread."
+    )
+    add_bullet(
+        "Fish Speech (1,219 words).",
+        "Character-driven welcome address from an aging sea captain opening his undersea colony to new arrivals "
+        "— dry humor, lived-in cadence, and world-building through voice alone."
+    )
+    add_bullet(
+        "We Were Wrong — The Permafrost (641 words).",
+        "Emergency evacuation transmission delivered from a failing terminal after entombed seed vaults thaw "
+        "— compressed urgency, institutional reckoning, and sparse environmental detail."
+    )
+    add_bullet(
+        "The 2004 Tsunami — God's Eraser (397 words).",
+        "Restrained memorial address reflecting on the December 26, 2004 Indian Ocean tsunami — measured rhythm, "
+        "stark imagery, and tonal discipline."
+    )
+
+    add_heading("INTERACTIVE WORLDS & CREATIVE AI SYSTEMS")
+    add_bullet(
+        "Rule-Bound Environments & Procedural Synthesis.",
+        "Absence Ledger (Labelbox Meridian RL world where lossy storage masks generate ground-truth puzzles) "
+        "and hexbreaker Forge & Court (deterministic seed-to-case DFIR manifests with separate answer keys and "
+        "a five-role adversarial Court · github.com/Alexander-Sorrell-IT/hexbreaker)."
+    )
+    add_bullet(
+        "Voice Personas & Multi-Model Simulation.",
+        "doomcaller (role-guarded conversational patient holding live healthcare voice calls without persona "
+        "drift: 8 findings in 10 calls, 0 FP · github.com/Alexander-Sorrell-IT/doomcaller) and agent-colosseum "
+        "(multi-model simulation arena with generated characters · github.com/Alexander-Sorrell-IT/agent-colosseum)."
+    )
+    add_bullet(
+        "Public Creative & Writing Archives.",
+        "Epics-Sagas (github.com/Alexander-Sorrell-IT/Epics-Sagas — Universe 01 story bible, Genesis pillars, "
+        "stories, and Balance Due outline) and Cantos-Anthems (github.com/Alexander-Sorrell-IT/Cantos-Anthems)."
+    )
+
+    add_heading("EXPERIENCE & PRODUCTION BACKGROUND")
+    add_exp("Independent World-Builder & Systems Designer", " — Independent · Remote · 2025 – Present")
     add_para(
-        "End-to-end systems design across AI evaluation worlds, interactive tooling, and verification "
-        "infrastructure. Shipped 38 public repositories and 11 packages across both GitHub accounts "
-        "(170,650 lines, 3,342 named tests); won the T3 ADK Bounty Challenge Launch Edition with On the Record."
+        "Independent world design, original fiction and dramatic writing (~18,700 words published on site and in "
+        "Epics-Sagas), interactive agent environments, and deterministic verification tooling. Shipped 38 public "
+        "repositories and 11 packages across both GitHub accounts (170,650 lines, 3,342 named tests); won the "
+        "T3 ADK Bounty Challenge Launch Edition with On the Record."
     )
     add_exp("Frontier-Model Evaluation & Environment Authoring", " — Handshake AI (Project Vox), Mercor (Les Artistes) & Alignerr · Remote · 2026 contracts")
     add_para(
@@ -637,26 +768,14 @@ def build_creative_docx(template_path, out_path):
     )
     add_exp("Server Repair Technician L1 → L2", " — OnTrack Staffing, then SMS Infocomm · Jan 2024 – Apr 2025")
     add_para(
-        "Hands-on sort testing, golden-part swaps, full unit dismantling, unit rebuilds, fault isolation, and "
-        "ordering millions of dollars (USD) in replacement hardware parts weekly on NVIDIA HGX/DGX A100 and H100 "
-        "AI-compute systems. A factory production line is a designed system with strict invariants, and I diagnosed "
-        "where reality diverged from the specification."
+        "Performed hands-on sort testing, golden-part swaps, full unit dismantling/teardowns, unit rebuilds, "
+        "fault isolation, and weekly multi-million-dollar (USD) replacement hardware parts ordering on NVIDIA "
+        "HGX/DGX A100 and H100 AI-compute systems; trained incoming technicians. A factory production line is a "
+        "designed system with strict invariants, and I diagnosed where reality diverged from the specification."
     )
     add_exp("Junior Claims Evaluator", " — Claimplus · Apr 2021 – Jan 2024")
     add_para(
         "Structured property-insurance claims evaluation workflows and deterministic policy checks."
-    )
-
-    add_heading("WRITTEN WORK (READABLE ON SITE)")
-    add_bullet(
-        "Universe 01 — The City (4 connected stories).",
-        "01 The Gift of Death (2,446 words) · 02 Ink (3,631 words) · 03 Another Path to the City (925 words) · "
-        "04 You've Heard of the City (2,989 words) — readable directly in the Stories & Speeches tab on the site."
-    )
-    add_bullet(
-        "Selected dramatic speeches.",
-        "Fish Speech (1,225 words) · We Were Wrong — The Permafrost (651 words) · "
-        "The 2004 Tsunami — God's Eraser (408 words) · The Lost Colony (4,621 words) — readable directly on the site."
     )
 
     doc.save(out_path)
@@ -674,61 +793,92 @@ def build_combined_docx(engineer_public_path, out_path):
     for p in doc.paragraphs:
         if p.text.startswith("Models propose."):
             extra = (
-                " I design the whole system first, then build every piece to fit it: from deterministic "
-                "verification harnesses and RL environments to shared-physics worlds and interactive experiences."
+                " I design the whole system first, then build every piece to fit it: pairing deterministic "
+                "verification harnesses and RL environments with ~18,700 words of shared-physics fiction, "
+                "dramatic monologues, and interactive world systems."
             )
             if "I design the whole system first" not in p.text:
                 replaced = clone_para_with_runs(p, [(p.text + extra, False)])
                 p._p.getparent().replace(p._p, replaced)
             break
 
-    # Ensure Creative World Design & Written Work row is in the Skills table (1:1 with website)
+    # Ensure Creative World-Building, Narrative & Voice Craft row is in the Skills table (1:1 with website)
     if len(doc.tables) > 1:
         skills_tbl = doc.tables[1]
-        has_world_row = any("World Design" in r.cells[0].text for r in skills_tbl.rows)
+        has_world_row = any("World" in r.cells[0].text for r in skills_tbl.rows)
         if not has_world_row:
             ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
             new_tr = copy.deepcopy(skills_tbl.rows[-1]._tr)
             tcs = new_tr.findall(f"{ns}tc")
-            set_tc_text_and_style(tcs[0], "World Design & Written Work", True)
+            set_tc_text_and_style(tcs[0], "World-Building, Narrative & Voice Craft", True)
             set_tc_text_and_style(
                 tcs[1],
-                "Rule-bound agent environments (Absence Ledger on Labelbox Meridian), interactive world "
-                "modeling (Bastion Fold), shared-physics fiction (Universe 01: The City), dramatic speeches",
+                "Shared-physics fiction & story bibles (Universe 01: The City, The God Story, Balance Due), "
+                "dramatic monologues (6,871 words), rule-bound RL worlds (Absence Ledger), role-guarded voice "
+                "personas (doomcaller), procedural scenarios (hexbreaker Forge), multi-model simulation (agent-colosseum)",
                 False,
             )
             skills_tbl._tbl.append(new_tr)
 
     p_heading = doc.paragraphs[0]
     p_bullet = doc.paragraphs[3]
-    # Place CREATIVE WORLDS & WRITTEN WORK prominently right after PROOF OF WORK (before Skills)
-    # so Engineer + Creative visibly displays Creative work right on Page 1–2.
+    # Place CREATIVE WORLDS, NARRATIVE ARCHITECTURE & WRITTEN WORK prominently right after PROOF OF WORK
+    # (before Skills) so Engineer + Creative visibly displays the full Creative portfolio right on Page 1–2.
     anchor = next(
         (p for p in doc.paragraphs if p.text.strip().startswith("ARTIFICIAL INTELLIGENCE & TECHNICAL SKILLS")),
         next((p for p in doc.paragraphs if p.text.strip().startswith("BY THE NUMBERS")), None),
     )
     if anchor is not None:
+        creative_hdr = clone_para_with_runs(p_heading, [("CREATIVE WORLDS, NARRATIVE ARCHITECTURE & WRITTEN WORK", True)])
+        ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        pPr = creative_hdr.find(f"{ns}pPr")
+        if pPr is None:
+            pPr = OxmlElement("w:pPr")
+            creative_hdr.insert(0, pPr)
+        if pPr.find(f"{ns}keepNext") is None:
+            pPr.append(OxmlElement("w:keepNext"))
+
         elements = [
-            clone_para_with_runs(p_heading, [("CREATIVE WORLDS & WRITTEN WORK", True)]),
+            creative_hdr,
             clone_para_with_runs(p_bullet, [
                 ("• ", False),
-                ("Bastion Fold.", True),
-                (" A living model of the whole Earth, explored across past, present, and probable futures "
-                 "(interactive product and world design; status: pre-launch, waitlist open).", False),
+                ("Universe 01 — The City & World Bible (~11,800 words).", True),
+                (" Shared-physics fiction universe with non-breaking canon rules (gods as a non-omniscient "
+                 "species, afterlife memory tiers, per-user curses, consent-by-reading books, contract-driven "
+                 "living City), anchored by 00 · The God Story — Origin Synthesis (972 words across Macro, Micro, "
+                 "and Dialectic pillars) and the 5-movement Balance Due crossover outline (861 words · "
+                 "github.com/Alexander-Sorrell-IT/Epics-Sagas).", False),
             ]),
             clone_para_with_runs(p_bullet, [
                 ("• ", False),
-                ("Universe 01 — The City (4 connected stories).", True),
-                (" Shared fiction universe with written physics across 01 The Gift of Death (2,446 words) · "
-                 "02 Ink (3,631 words) · 03 Another Path to the City (925 words) · 04 You've Heard of the City "
-                 "(2,989 words), plus a crossover outline — readable directly in the Stories & Speeches tab on the site.", False),
+                ("Four Connected Stories (readable on site).", True),
+                (" 01 · The Gift of Death (2,438 words — Chip the ultra-special janitor, afterlife mechanics, "
+                 "elastic physics) · 02 · Ink (3,626 words — per-user curses, meaning-projecting hands, infant "
+                 "god attempting balance) · 03 · Another Path to the City (916 words — abandoned train-station "
+                 "trap-book vector) · 04 · You've Heard of the City (2,979 words — living City fused with Fate "
+                 "and the contract-broker Guide).", False),
             ]),
             clone_para_with_runs(p_bullet, [
                 ("• ", False),
-                ("Selected dramatic speeches.", True),
-                (" Fish Speech (1,225 words) · We Were Wrong — The Permafrost (651 words) · "
-                 "The 2004 Tsunami — God's Eraser (408 words) · The Lost Colony (4,621 words) — "
-                 "readable directly in the Stories & Speeches tab on the site.", False),
+                ("Dramatic Speeches & Voice Monologues (6,871 words).", True),
+                (" Four original character-driven pieces readable directly in the site's Stories & Speeches tab: "
+                 "The Lost Colony (4,614-word control-room radio suspense), Fish Speech (1,219-word undersea-colony "
+                 "captain's welcome), We Were Wrong — The Permafrost (641-word failing-terminal evacuation), and "
+                 "The 2004 Tsunami — God's Eraser (397-word memorial address).", False),
+            ]),
+            clone_para_with_runs(p_bullet, [
+                ("• ", False),
+                ("Rule-Bound RL & Procedural Worlds.", True),
+                (" Absence Ledger (Labelbox Meridian RL environment where agents separate genuine vs. forged "
+                 "ledger entries from lossy slot masks; 86 rollouts across Claude, Gemini, Grok, Kimi, and GLM) "
+                 "paired with hexbreaker Forge (deterministic seed-to-case scenario synthesis with separate answer keys).", False),
+            ]),
+            clone_para_with_runs(p_bullet, [
+                ("• ", False),
+                ("Interactive Character & Multi-Agent Systems.", True),
+                (" doomcaller (role-guarded conversational voice persona holding live improvised phone calls: "
+                 "8 findings in 10 calls, 0 false positives) and agent-colosseum (multi-model simulation platform "
+                 "hosting distinct model personas with generated characters), plus public archives Epics-Sagas and Cantos-Anthems.", False),
             ]),
         ]
         for el in elements:
@@ -760,10 +910,11 @@ POW_HEADS = {
         "measured-velocity": "Measured, not remembered",
     },
     "creative": {
-        "absence-ledger": "Absence Ledger (Labelbox Meridian)",
-        "bastion-fold": "Bastion Fold.",
-        "story-universe": "Universe 01 — The City.",
+        "absence-ledger": "Absence Ledger",
+        "dramatic-speeches": "Dramatic Speeches",
+        "story-universe": "Universe 01 — The City",
         "starreckon-card": "Verified AI-coding audit card",
+        "doomcaller": "Interactive Character & Procedural",
     },
 }
 POW_HEADS["combined"] = POW_HEADS["engineer"]

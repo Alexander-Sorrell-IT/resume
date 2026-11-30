@@ -59,7 +59,7 @@ BASTION_ALIASES = {
 }
 
 OWNER_RX = re.compile(r"github\.com/([A-Za-z0-9_.-]+)")
-NO_TALK_RX = re.compile(r"\b(?:tierva|vortex|omnicli|scan4me|oracle|basilisk|code[\s_-]*crusher)\b", re.I)
+NO_TALK_RX = re.compile(r"\b(?:tierva|vortex|omnicli|scan4me|oracle|basilisk|code[\s_-]*crusher|bastion[\s_-]*fold|signalcore)\b", re.I)
 
 
 def docx_text(path):
@@ -254,10 +254,12 @@ def verify_published():
                         raise SystemExit(f"{fpath} names no-talk project(s): {', '.join(banned)}")
     if os.path.exists(BASTION_RESUME):
         txt = open(BASTION_RESUME, encoding="utf-8").read()
+        if BODY_START in txt and BODY_END in txt:
+            txt = txt[txt.index(BODY_START):txt.index(BODY_END)]
         banned = sorted({m.group(0).lower() for m in NO_TALK_RX.finditer(txt)})
         if banned:
-            raise SystemExit(f"{BASTION_RESUME} names no-talk project(s): {', '.join(banned)}")
-    print("[check] no outside accounts, no no-talk terms, no private resume in any published folder")
+            raise SystemExit(f"{BASTION_RESUME} names no-talk/company term(s): {', '.join(banned)}")
+    print("[check] no outside accounts, no no-talk/company terms, no private resume in any published folder")
 
 
 def main():

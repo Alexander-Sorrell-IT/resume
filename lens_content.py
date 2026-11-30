@@ -1,6 +1,7 @@
 """Lens + role content. One data file; the page shell in build.py is shared.
 Only presentable content belongs here: it is published in the page.
-NEVER include no-talk projects (Tierva, Vortex, OmniCLI, Scan4Me, Oracle, Basilisk, Code Crusher)."""
+NEVER include no-talk projects (Tierva, Vortex, OmniCLI, Scan4Me, Oracle, Basilisk, Code Crusher)
+or personal business entities (Bastion Fold, SignalCore)."""
 
 # Featured cards. "line" is one factual sentence; "href" optional.
 CARDS = {
@@ -18,10 +19,11 @@ CARDS = {
     "absence-ledger": {"title": "Absence Ledger",
                        "line": "Author of absence-ledger, an RL environment task live on Labelbox Meridian. Agents decide whether a claimed ledger entry is genuine or forged using only the slots that survived a lossy write. I tested it through Claude 5.1; the platform then logged 86 rollouts in total (Aug to Oct 2026), the later ones across newer Claude, Gemini, Grok, Kimi and GLM models, started by others after I had finished. Scored by a calibrated scorer over private held-out data.",
                        "creative_line": "An agent-eval world with rules that agents must reason inside: they separate genuine historical entries from forged ones using only the slot masks that survive a lossy write, scored by the environment itself. Tested through Claude 5.1; 86 rollouts logged (Aug–Oct 2026) across newer Claude, Gemini, Grok, Kimi, and GLM models started by others after my final commit."},
-    "bastion-fold": {"title": "Bastion Fold",
-                     "line": "A living model of the whole Earth explored across past, present, and probable futures — designed as an interactive world and product experience where every layer follows one principle: the machine proposes, verifiable computation proves. Status: pre-launch, waitlist open."},
-    "story-universe": {"title": "Universe 01: The City",
-                       "line": "A shared fiction universe with written rules: Ink, The Gift of Death, You've Heard of the City and Another Path to the City each work a different part of one world (afterlife, curses, a book that traps its reader, a living city), with a crossover outline that ties them together.",
+    "dramatic-speeches": {"title": "Dramatic Speeches & Voice Monologues",
+                          "line": "Four original character-driven dramatic pieces (6,871 words, readable on site): The Lost Colony (4,614-word control-room suspense triggered by an unlabelled signal), Fish Speech (1,219-word undersea-colony welcome), We Were Wrong — The Permafrost (641-word failing-terminal evacuation), and The 2004 Tsunami — God's Eraser (397-word memorial address).",
+                          "href": "#stories"},
+    "story-universe": {"title": "Universe 01: The City & The God Story",
+                       "line": "A ~11,800-word shared-physics fiction universe with non-breaking written rules: 00 · The God Story (Three-Pillar Genesis synthesis), four connected stories (The Gift of Death, Ink, Another Path to the City, You've Heard of the City), and the 5-movement Balance Due crossover outline tying all four protagonists together.",
                        "href": "#stories"},
     "proof-of-work": {"title": "ai-architect-proof-of-work", "line": "Reproducible AI-security and evaluation demos where every verdict is proven by execution: no LLM in any verdict path, no network at runtime. 418 tests.",
                       "href": "https://github.com/Alexander-Sorrell-IT/ai-architect-proof-of-work"},
@@ -52,15 +54,15 @@ LENSES = {
     },
     "creative": {
         "label": "Creative",
-        "blurb": "world design, experiences, stories & speeches",
-        "featured": ["story-universe", "bastion-fold", "absence-ledger"],
-        "why": "Leads with original world design and shared-physics fiction, backed by rule-bound agent environments.",
+        "blurb": "world design, fiction, speeches & rule-bound environments",
+        "featured": ["story-universe", "dramatic-speeches", "absence-ledger"],
+        "why": "Leads with original world-building, shared-physics fiction, and voice-driven dramatic writing, backed by rule-bound agent environments.",
     },
     "combined": {
         "label": "Engineer + Creative",
-        "blurb": "both lenses in one résumé — evals, systems & worlds",
+        "blurb": "both lenses in one résumé — evals, systems & creative worlds",
         "featured": ["absence-ledger", "hexbreaker", "story-universe"],
-        "why": "Combined view: pairs deterministic verification and evaluation infrastructure with world design and original fiction.",
+        "why": "Combined view: pairs deterministic verification and evaluation infrastructure with original world-building, shared-physics fiction, and dramatic writing.",
     },
 }
 
@@ -92,13 +94,13 @@ ROLES = {
     },
     "philo-labs": {
         "lens": "combined", "company": "Philo Labs", "role": "Founding MTS, Parallel Universes", "verified": True,
-        "featured": ["absence-ledger", "bastion-fold", "story-universe"],
-        "matched_projects": ["verdict-bench", "agent-colosseum", "hexbreaker", "starreckon"],
-        "why": "Leads with rule-bound worlds that agents and people reason inside, backed by full engineering proof underneath.",
+        "featured": ["absence-ledger", "story-universe", "dramatic-speeches"],
+        "matched_projects": ["verdict-bench", "agent-colosseum", "hexbreaker", "doomcaller", "starreckon"],
+        "why": "Leads with rule-bound worlds and shared-physics narrative universes that agents and people reason inside, backed by full engineering proof underneath.",
         "map": [
             ["Worlds with rules agents reason inside", "Absence Ledger on Labelbox Meridian: environment-scored RL task where surviving masks carry the proof", ""],
-            ["Model a whole world", "Bastion Fold: a living model of the Earth across past, present, and probable futures", ""],
-            ["Coherent universe with shared physics", "Universe 01: The City — four connected stories plus crossover outline sharing written rules", "#stories"],
+            ["Coherent universe with shared physics", "Universe 01: The City & The God Story — Genesis synthesis, 4 connected stories, and 5-movement Balance Due crossover outline (~11,800 words)", "#stories"],
+            ["Procedural & multi-agent world systems", "hexbreaker Forge (seed-to-case synthesis), agent-colosseum (multi-model simulation), and doomcaller (role-guarded voice persona)", "https://github.com/Alexander-Sorrell-IT/hexbreaker"],
         ],
     },
 }
@@ -156,16 +158,16 @@ _t("founding-engineer", "Founding Engineer / Technical Founder", "engineer",
    "Leads with range and shipped output from one person: products, tooling and evaluation.",
    ["measured-velocity", "agent-tooling", "proof-of-work"],
    ["CLI-Fleet", "models4me", "ai-architect-proof-of-work", "on-the-record", "verdict-bench", "starreckon"],
-   [["Ship end to end", "38 public repos in about five months, with tests", ""],
+   [["Ship end to end", "38 public repos in about five months, with 3,342 named tests", ""],
     ["Build the tools the team needs", "CLI-Fleet, models4me, package telemetry behind every download number", "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"],
-    ["Run a company", "Founder, SignalCore Inc (DE) and Bastion Fold LLC (NM), 2025 to present", ""]])
+    ["Own architecture through delivery", "Designed, tested, and shipped 11 PyPI/npm packages and deterministic verification infrastructure independently from zero to production", ""]])
 _t("creative-director", "Creative Director (AI / interactive)", "creative",
-   "Leads with worlds designed as systems, then the experiences built from them.",
-   ["story-universe", "absence-ledger", "bastion-fold"],
-   ["Universe 01", "Bastion Fold", "Absence Ledger", "Selected dramatic speeches"],
-   [["Build a coherent world", "Universe 01: The City: four stories, one set of written rules", "#stories"],
-    ["Design rules agents and people reason inside", "Absence Ledger: an RL environment task live on Labelbox Meridian", ""],
-    ["Direct the whole experience", "I design the whole system first, then build every piece to fit it", ""]])
+   "Leads with coherent worlds designed as rule-bound systems, voice-driven dramatic writing, and interactive environments built from them.",
+   ["story-universe", "dramatic-speeches", "absence-ledger"],
+   ["Universe 01", "The God Story", "Dramatic Speeches", "Absence Ledger", "doomcaller", "hexbreaker"],
+   [["Build a coherent world", "Universe 01: The City & The God Story — Genesis synthesis, 4 connected stories, and 5-movement Balance Due crossover outline (~11,800 words)", "#stories"],
+    ["Command voice, tone & dramatic pacing", "Four original dramatic speeches & monologues (6,871 words): The Lost Colony, Fish Speech, We Were Wrong, and The 2004 Tsunami", "#stories"],
+    ["Design rules agents and people reason inside", "Absence Ledger (Labelbox Meridian RL world, 86 rollouts) + doomcaller (role-guarded voice persona) + hexbreaker Forge", "https://github.com/Alexander-Sorrell-IT/doomcaller"]])
 _t("ml-platform-evals", "ML Platform (Evals)", "engineer",
    "Eval-platform order: harness-vs-harness code grading, RL environments, and adversarial benchmarks first.",
    ["verdict-bench", "absence-ledger", "hexbreaker"],
@@ -181,12 +183,12 @@ _t("agent-systems", "Agent Systems Engineer", "engineer",
     ["Parallel agent fleets & MCP servers", "CLI-Fleet, models4me, sitemap-mcp, and filelens-mcp", "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"],
     ["Keep agents safe in production", "acme-refund-agent: payout function cannot receive an AI verdict; 8/8 attacks held", "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"]])
 _t("world-systems", "World & Parallel-Universe Systems", "combined",
-   "Leads with rule-bound worlds that agents and people reason inside, pairing systems engineering with world design.",
-   ["absence-ledger", "bastion-fold", "story-universe"],
-   ["verdict-bench", "agent-colosseum", "hexbreaker", "starreckon"],
+   "Leads with rule-bound worlds and shared-physics fiction that agents and people reason inside, pairing systems engineering with world design.",
+   ["absence-ledger", "story-universe", "dramatic-speeches"],
+   ["verdict-bench", "agent-colosseum", "hexbreaker", "doomcaller", "starreckon"],
    [["Rule-bound agent environments", "Absence Ledger on Labelbox Meridian: agents reconstruct history from surviving slot masks", ""],
-    ["Interactive world modeling", "Bastion Fold: a living model of the Earth across past, present, and probable futures", ""],
-    ["Shared-physics fiction universe", "Universe 01: The City — four connected stories plus crossover outline with written rules", "#stories"]])
+    ["Shared-physics fiction universe", "Universe 01: The City & The God Story — Genesis synthesis, 4 connected stories, and 5-movement Balance Due crossover outline (~11,800 words)", "#stories"],
+    ["Procedural & multi-agent world systems", "hexbreaker Forge (seed-to-case synthesis), agent-colosseum (multi-model simulation), and doomcaller (role-guarded voice persona)", "https://github.com/Alexander-Sorrell-IT/hexbreaker"]])
 
 ROLE_DOC_STEMS = {
     "ai-architect": "Alexander Sorrell Resume — AI Architect",

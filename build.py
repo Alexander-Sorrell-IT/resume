@@ -18,7 +18,7 @@ import json
 import sys
 from lens_content import LENSES, CARDS, ROLES, prebuilt_role_variants, role_doc_stem
 
-NO_TALK_RX = re.compile(r"\b(?:tierva|vortex|omnicli|scan4me|oracle|basilisk|code[\s_-]*crusher)\b", re.I)
+NO_TALK_RX = re.compile(r"\b(?:tierva|vortex|omnicli|scan4me|oracle|basilisk|code[\s_-]*crusher|bastion[\s_-]*fold|signalcore)\b", re.I)
 
 POW_HEADS_JS = {
     "engineer": {
@@ -32,10 +32,11 @@ POW_HEADS_JS = {
         "measured-velocity": "Measured, not remembered",
     },
     "creative": {
-        "absence-ledger": "Absence Ledger (Labelbox Meridian)",
-        "bastion-fold": "Bastion Fold.",
-        "story-universe": "Universe 01 — The City.",
+        "absence-ledger": "Absence Ledger",
+        "dramatic-speeches": "Dramatic Speeches",
+        "story-universe": "Universe 01 — The City",
         "starreckon-card": "Verified AI-coding audit card",
+        "doomcaller": "Interactive Character & Procedural",
     },
 }
 POW_HEADS_JS["combined"] = POW_HEADS_JS["engineer"]
@@ -427,17 +428,19 @@ def render_stories_pane():
     """Render Universe 01: The City stories and selected speeches for reading directly on the site."""
     stories_dir = os.path.join(ROOT, "stories")
     story_entries = [
-        ("Universe 01 — The City (Rules & Reading Order)", "README.md"),
-        ("01 · The Gift of Death (2,446 words)", "01_The_Gift_of_Death.md"),
-        ("02 · Ink (3,631 words)", "02_Ink.md"),
-        ("03 · Another Path to the City (925 words)", "03_Another_Path_to_the_City.md"),
-        ("04 · You've Heard of the City (2,989 words)", "04_You_Heard_of_the_City.md"),
+        ("Universe 01 — The City (Shared Physics & Reading Order)", "README.md"),
+        ("00 · The God Story — Origin Synthesis (972 words)", "00_Origin_The_God_Story_Synthesis.md"),
+        ("01 · The Gift of Death (2,438 words)", "01_The_Gift_of_Death.md"),
+        ("02 · Ink (3,626 words)", "02_Ink.md"),
+        ("03 · Another Path to the City (916 words)", "03_Another_Path_to_the_City.md"),
+        ("04 · You've Heard of the City (2,979 words)", "04_You_Heard_of_the_City.md"),
+        ("Crossover Outline — Balance Due (861 words)", "SYNTHESIS.md"),
     ]
     speech_entries = [
-        ("Fish Speech (1,225 words)", "Fish_Speech.md"),
-        ("We Were Wrong — The Permafrost (651 words)", "We_Were_Wrong.md"),
-        ("The 2004 Tsunami — God's Eraser (408 words)", "The_2004_Tsunami.md"),
-        ("The Lost Colony (4,621 words)", "The_Lost_Colony.md"),
+        ("The Lost Colony (4,614 words)", "The_Lost_Colony.md"),
+        ("Fish Speech (1,219 words)", "Fish_Speech.md"),
+        ("We Were Wrong — The Permafrost (641 words)", "We_Were_Wrong.md"),
+        ("The 2004 Tsunami — God's Eraser (397 words)", "The_2004_Tsunami.md"),
     ]
     def render_group(entries, open_first=False):
         blocks = []
