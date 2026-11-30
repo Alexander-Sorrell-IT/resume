@@ -1,5 +1,6 @@
 """Lens + role content. One data file; the page shell in build.py is shared.
-Only presentable content belongs here: it is published in the page."""
+Only presentable content belongs here: it is published in the page.
+NEVER include no-talk projects (Tierva, Vortex, OmniCLI, Scan4Me, Oracle, Basilisk, Code Crusher)."""
 
 # Featured cards. "line" is one factual sentence; "href" optional.
 CARDS = {
@@ -9,10 +10,10 @@ CARDS = {
     "two-counters": {"title": "Two independent token counters",
                      "line": "My token counter (starforge) and an independently written one by a different author — different language, no shared code — read the same 20,217 transcripts from 5 computers in read-only containers. They agree exactly on sessions, active days, hours, input, and cache tokens, and differ by 0.07% on output. The designed failure mode is INCONCLUSIVE, never PASS.",
                      "href": "https://github.com/Alexander-Sorrell-IT/starreckon-core"},
-    "hgx-cleanroom": {"title": "HGX clean-room reconstruction",
-                      "line": "Independent project built on my own time after leaving SMS Infocomm: clean-room reconstruction of an NVIDIA HGX diagnostic tool's output to an identical md5 against the closed-source Windows original, non-circular by control. Replaying 10 real H100 boards matched the factory's disposition 10/10 and caught two boards shipped as BBX Pass while carrying 8 row-remaps."},
+    "hgx-cleanroom": {"title": "Touchstone — HGX clean-room reconstruction (private repo)",
+                      "line": "Private repository (not public; built independently on my own time after leaving SMS Infocomm): clean-room reconstruction of an NVIDIA HGX diagnostic sort flow (System Check → BBX → FCT → RIN → IST) reproducing the closed-source Windows tool's output to an identical md5, non-circular by control. Replaying 10 real H100 boards matched factory disposition 10/10 and caught two boards shipped as BBX Pass while carrying 8 row-remaps."},
     "verdict-bench": {"title": "verdict-bench",
-                      "line": "Harness-vs-harness benchmark: same model, same tasks, same budget, graded in code with zero LLM judge. On World 1 (Halvorsen Freight, 125 synthetic company files, 25 tasks, 87 binary criteria), OmniCLI + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock and 68% Google Harness² stock (+32% paired, 95% CI +16% to +52%; gates frozen on a separate dev world).",
+                      "line": "Harness-vs-harness benchmark: same model, same tasks, same budget, graded in code with zero LLM judge. On World 1 (Halvorsen Freight, 125 synthetic company files, 25 tasks, 87 binary criteria), my custom agent harness + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock ungated harness and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%; gates frozen on a separate dev world).",
                       "href": "https://github.com/Alexander-Sorrell-IT/verdict-bench"},
     "absence-ledger": {"title": "Absence Ledger",
                        "line": "Author of absence-ledger, an RL environment task live on Labelbox Meridian. Agents decide whether a claimed ledger entry is genuine or forged using only the slots that survived a lossy write. I tested it through Claude 5.1; the platform then logged 86 rollouts in total (Aug to Oct 2026), the later ones across newer Claude, Gemini, Grok, Kimi and GLM models, started by others after I had finished. Scored by a calibrated scorer over private held-out data.",
@@ -70,19 +71,21 @@ ROLES = {
     "runway-evals": {
         "lens": "engineer", "company": "Runway", "role": "MTS, ML Platform (Evals)", "verified": True,
         "featured": ["absence-ledger", "verdict-bench", "hexbreaker"],
+        "matched_projects": ["verdict-bench", "hexbreaker", "touchstone", "sentinel", "doomcaller", "transcript-truth"],
         "why": "Eval-first order: the work that grades models and agent harnesses in code comes before everything else.",
         "map": [
             ["Build the eval platform", "Absence Ledger on Labelbox Meridian (86 rollouts), verdict-bench harness, and hexbreaker", "https://github.com/Alexander-Sorrell-IT/verdict-bench"],
-            ["Reproducible grading in code", "verdict-bench: 25/25 (87/87 criteria) with OmniCLI + deterministic gates vs. 68% stock Harness²", "https://github.com/Alexander-Sorrell-IT/verdict-bench"],
+            ["Reproducible grading in code", "verdict-bench: 25/25 (87/87 criteria) with deterministic gates vs. 68% stock Google Harness²", "https://github.com/Alexander-Sorrell-IT/verdict-bench"],
             ["Calibrated failure under attack", "hexbreaker: F1 = 1.0 on NIST CFReDS; 0 planted false positives under live prompt injection", "https://github.com/Alexander-Sorrell-IT/hexbreaker"],
         ],
     },
     "openart": {
         "lens": "engineer", "company": "OpenArt", "role": "Senior/Staff Software Engineer, Agent", "verified": True,
         "featured": ["verdict-bench", "agent-tooling", "absence-ledger"],
+        "matched_projects": ["verdict-bench", "CLI-Fleet", "models4me", "groundwork", "fleetcode", "acme-refund-agent"],
         "why": "Leads with the agent and tool layer, deterministic gates, and how agents are evaluated.",
         "map": [
-            ["Own the agent and tool layer", "OmniCLI + deterministic gates: 100% (25/25, 87/87 criteria) on verdict-bench World 1", "https://github.com/Alexander-Sorrell-IT/verdict-bench"],
+            ["Own the agent and tool layer", "Deterministic agent harness + gates: 100% (25/25, 87/87 criteria) on verdict-bench World 1", "https://github.com/Alexander-Sorrell-IT/verdict-bench"],
             ["Agent orchestration & tooling", "CLI-Fleet, models4me, and MCP servers giving agents structured awareness of sites and files", "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"],
             ["Evaluate agents in rule-bound tasks", "Absence Ledger on Labelbox Meridian: 86 rollouts across Claude, Gemini, Grok, Kimi, and GLM", ""],
         ],
@@ -90,6 +93,7 @@ ROLES = {
     "philo-labs": {
         "lens": "combined", "company": "Philo Labs", "role": "Founding MTS, Parallel Universes", "verified": True,
         "featured": ["absence-ledger", "bastion-fold", "story-universe"],
+        "matched_projects": ["verdict-bench", "agent-colosseum", "hexbreaker", "starreckon"],
         "why": "Leads with rule-bound worlds that agents and people reason inside, backed by full engineering proof underneath.",
         "map": [
             ["Worlds with rules agents reason inside", "Absence Ledger on Labelbox Meridian: environment-scored RL task where surviving masks carry the proof", ""],
@@ -101,66 +105,85 @@ ROLES = {
 
 # Role-type views: titles you can be hired under. No company, so nothing on the page says who is being courted.
 # Every row is taken from the published résumé, so these are marked verified.
-def _t(slug, role, lens, why, featured, rows):
-    ROLES[slug] = {"lens": lens, "company": "", "role": role, "verified": True, "featured": featured, "why": why, "map": rows}
+def _t(slug, role, lens, why, featured, matched_projects, rows):
+    ROLES[slug] = {
+        "lens": lens,
+        "company": "",
+        "role": role,
+        "verified": True,
+        "featured": featured,
+        "matched_projects": matched_projects,
+        "why": why,
+        "map": rows,
+    }
 
 _t("ai-architect", "AI Architect", "engineer",
    "Leads with designs where the component that decides is physically separate from the component that acts.",
    ["proof-of-work", "kernel-boundary", "payout-gate"],
+   ["ai-architect-proof-of-work", "starreckon", "acme-refund-agent", "on-the-record", "terminal3-agent-mesh", "glass-box-alpha"],
    [["Design AI systems with enforceable guarantees", "starreckon: the OS kernel, not application code, certifies the boundary", "https://github.com/Alexander-Sorrell-IT/starreckon"],
     ["Keep model output away from consequential actions", "acme-refund-agent: payout function cannot receive an AI verdict; 8/8 attacks held", "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"],
     ["Show the architecture working", "ai-architect-proof-of-work: reproducible demos, 418 tests", "https://github.com/Alexander-Sorrell-IT/ai-architect-proof-of-work"]])
 _t("ai-engineer", "AI Engineer", "engineer",
    "Leads with agents and tooling that run, with tests behind them.",
    ["agent-tooling", "payout-gate", "transcript-truth"],
+   ["CLI-Fleet", "models4me", "groundwork", "acme-refund-agent", "transcript-truth", "agent-colosseum"],
    [["Build agent and tool layers", "CLI-Fleet, models4me and MCP servers for sites and files", "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"],
     ["Ship LLM features with guardrails", "acme-refund-agent: deterministic policy verdict plus adversarial tests", "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"],
     ["Multi-model pipelines", "transcript-truth: seven ASR witnesses, 14 languages", "https://github.com/Alexander-Sorrell-IT/transcript-truth"]])
 _t("principal-engineer", "Principal Engineer", "engineer",
    "Leads with scope, rigor and output that can be re-counted by someone else.",
    ["measured-velocity", "two-counters", "hgx-cleanroom"],
+   ["touchstone", "starreckon", "verdict-bench", "hexbreaker", "transcript-truth", "CLI-Collective"],
    [["Set technical direction across systems", "Every system separates the component that proposes from the one that decides (28 repos written up)", ""],
-    ["Raise the bar on correctness", "Two independently written token counters reconcile on 20,217 transcripts", "https://github.com/Alexander-Sorrell-IT/starreckon-core"],
+    ["Raise the bar on correctness", "Two independently written token counters reconcile on 20,217 transcripts; Touchstone (private repo) matches factory H100 disposition 10/10", "https://github.com/Alexander-Sorrell-IT/starreckon-core"],
     ["Deliver at scale", "38 public repos, 170,650 lines, 3,342 named tests since May 2026", ""]])
 _t("evals-red-team", "AI Evaluation & Red-Team Engineer", "engineer",
    "Eval-first order: the work that grades models and attacks them comes before everything else.",
    ["absence-ledger", "hexbreaker", "doomcaller"],
+   ["hexbreaker", "doomcaller", "verdict-bench", "sentinel", "invisible-seam", "touchstone"],
    [["Author evals and benchmarks", "Absence Ledger on Labelbox Meridian", ""],
     ["Red-team systems", "hexbreaker: adversarial DFIR triage and benchmark; F1 halved under live injection, planted false positives stayed zero", "https://github.com/Alexander-Sorrell-IT/hexbreaker"],
     ["Test agents adversarially", "doomcaller: adversarial patient that grades a healthcare voice agent deterministically", "https://github.com/Alexander-Sorrell-IT/doomcaller"]])
 _t("ai-safety", "AI Safety / Trust Engineer", "engineer",
    "Leads with guardrails and verdicts that hold under attack.",
    ["payout-gate", "kernel-boundary", "hexbreaker"],
+   ["acme-refund-agent", "starreckon", "hexbreaker", "on-the-record", "terminal3-agent-mesh", "robotruth"],
    [["Guardrails that survive jailbreaks", "acme-refund-agent: 8 of 8 scripted attacks held", "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"],
     ["Verifiable claims", "starreckon: kernel-enforced no-egress, reproducible with one command", "https://github.com/Alexander-Sorrell-IT/starreckon"],
     ["Calibrated abstention", "hexbreaker: system keeps false positives at zero when the judge is attacked", "https://github.com/Alexander-Sorrell-IT/hexbreaker"]])
 _t("founding-engineer", "Founding Engineer / Technical Founder", "engineer",
    "Leads with range and shipped output from one person: products, tooling and evaluation.",
    ["measured-velocity", "agent-tooling", "proof-of-work"],
+   ["CLI-Fleet", "models4me", "ai-architect-proof-of-work", "on-the-record", "verdict-bench", "starreckon"],
    [["Ship end to end", "38 public repos in about five months, with tests", ""],
     ["Build the tools the team needs", "CLI-Fleet, models4me, package telemetry behind every download number", "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"],
     ["Run a company", "Founder, SignalCore Inc (DE) and Bastion Fold LLC (NM), 2025 to present", ""]])
 _t("creative-director", "Creative Director (AI / interactive)", "creative",
    "Leads with worlds designed as systems, then the experiences built from them.",
    ["story-universe", "absence-ledger", "bastion-fold"],
+   ["Universe 01", "Bastion Fold", "Absence Ledger", "Selected dramatic speeches"],
    [["Build a coherent world", "Universe 01: The City: four stories, one set of written rules", "#stories"],
     ["Design rules agents and people reason inside", "Absence Ledger: an RL environment task live on Labelbox Meridian", ""],
     ["Direct the whole experience", "I design the whole system first, then build every piece to fit it", ""]])
 _t("ml-platform-evals", "ML Platform (Evals)", "engineer",
    "Eval-platform order: harness-vs-harness code grading, RL environments, and adversarial benchmarks first.",
    ["verdict-bench", "absence-ledger", "hexbreaker"],
-   [["Own the eval platform", "verdict-bench: 100% (25/25, 87/87 criteria) with OmniCLI + deterministic gates vs. 68% stock Harness²", "https://github.com/Alexander-Sorrell-IT/verdict-bench"],
+   ["verdict-bench", "hexbreaker", "sentinel", "touchstone", "doomcaller", "transcript-truth"],
+   [["Own the eval platform", "verdict-bench: 100% (25/25, 87/87 criteria) with deterministic gates vs. 68% stock Google Harness²", "https://github.com/Alexander-Sorrell-IT/verdict-bench"],
     ["Frontier RL environments", "Absence Ledger on Labelbox Meridian: 86 rollouts across Claude, Gemini, Grok, Kimi, and GLM", ""],
     ["Adversarial benchmark design", "hexbreaker: Forge synthesizes cases + separate keys; 0 planted false positives under live injection", "https://github.com/Alexander-Sorrell-IT/hexbreaker"]])
 _t("agent-systems", "Agent Systems Engineer", "engineer",
    "Leads with agent harnesses, deterministic execution gates, and multi-agent tooling.",
    ["verdict-bench", "agent-tooling", "payout-gate"],
-   [["Own the agent and tool layer", "OmniCLI + deterministic gates: 25/25 on verdict-bench World 1 (+32% over stock Harness²)", "https://github.com/Alexander-Sorrell-IT/verdict-bench"],
+   ["verdict-bench", "CLI-Fleet", "models4me", "groundwork", "fleetcode", "acme-refund-agent"],
+   [["Own the agent and tool layer", "Deterministic agent harness + gates: 25/25 on verdict-bench World 1 (+32% over stock Google Harness²)", "https://github.com/Alexander-Sorrell-IT/verdict-bench"],
     ["Parallel agent fleets & MCP servers", "CLI-Fleet, models4me, sitemap-mcp, and filelens-mcp", "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"],
     ["Keep agents safe in production", "acme-refund-agent: payout function cannot receive an AI verdict; 8/8 attacks held", "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"]])
 _t("world-systems", "World & Parallel-Universe Systems", "combined",
    "Leads with rule-bound worlds that agents and people reason inside, pairing systems engineering with world design.",
    ["absence-ledger", "bastion-fold", "story-universe"],
+   ["verdict-bench", "agent-colosseum", "hexbreaker", "starreckon"],
    [["Rule-bound agent environments", "Absence Ledger on Labelbox Meridian: agents reconstruct history from surviving slot masks", ""],
     ["Interactive world modeling", "Bastion Fold: a living model of the Earth across past, present, and probable futures", ""],
     ["Shared-physics fiction universe", "Universe 01: The City — four connected stories plus crossover outline with written rules", "#stories"]])
@@ -181,11 +204,39 @@ ROLE_DOC_STEMS = {
     "philo-labs": "Alexander Sorrell Resume — Philo Labs (Parallel Universes)",
 }
 
+LENS_FILE_SUFFIX = {
+    "engineer": "Engineer",
+    "creative": "Creative",
+    "combined": "Engineer + Creative",
+}
 
-def role_doc_stem(slug):
-    """Canonical filename stem (no extension) for a tailored role resume."""
-    if slug in ROLE_DOC_STEMS:
-        return ROLE_DOC_STEMS[slug]
-    r = ROLES[slug]
-    safe = r["role"].replace("/", "&").replace(",", "")
-    return f"Alexander Sorrell Resume — {safe}"
+
+def role_doc_stem(slug, lens=None):
+    """Canonical filename stem (no extension) for a tailored role resume.
+    When lens is None or matches the role's default lens, returns the canonical stem.
+    When lens overrides the role's default lens, appends ' (<Lens>)'."""
+    base = ROLE_DOC_STEMS.get(slug)
+    if not base:
+        r = ROLES[slug]
+        safe = r["role"].replace("/", "&").replace(",", "")
+        base = f"Alexander Sorrell Resume — {safe}"
+    default_lens = ROLES[slug]["lens"]
+    if lens and lens != default_lens:
+        return f"{base} ({LENS_FILE_SUFFIX[lens]})"
+    return base
+
+
+def prebuilt_role_variants(roles_map=None):
+    """Yield (slug, lens, stem) for every pre-built role PDF/DOCX:
+    - all 3 lenses for every public role chip (no company), so every (role x lens) works
+      statically on iPhone Safari, desktop, and no-JS;
+    - the canonical lens for each company preset."""
+    rm = roles_map if roles_map is not None else ROLES
+    for slug, r in rm.items():
+        if not r.get("verified"):
+            continue
+        if r.get("company"):
+            yield slug, r["lens"], role_doc_stem(slug, r["lens"])
+        else:
+            for lens in ("engineer", "creative", "combined"):
+                yield slug, lens, role_doc_stem(slug, lens)

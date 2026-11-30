@@ -17,7 +17,7 @@ import docx
 from docx.oxml import OxmlElement
 
 import build
-from lens_content import CARDS, ROLES, role_doc_stem
+from lens_content import CARDS, LENS_FILE_SUFFIX, ROLES, prebuilt_role_variants, role_doc_stem
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 ROLES_RESUMES_DIR = os.path.join(ROOT, "roles_resumes")
@@ -46,9 +46,29 @@ ABSENCE_BULLET_TAIL = (
 VERDICT_BULLET_HEAD = "Harness-vs-harness agent benchmark, graded in code."
 VERDICT_BULLET_TAIL = (
     " On verdict-bench World 1 (Halvorsen Freight: 125 synthetic company files, 25 tasks, 87 binary "
-    "criteria, zero LLM judge), OmniCLI + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock "
-    "OmniCLI and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%; gates developed on a "
-    "separate dev world and frozen before the run). github.com/Alexander-Sorrell-IT/verdict-bench"
+    "criteria, zero LLM judge), my custom agent harness + deterministic gates scored 100% (25/25, 87/87) "
+    "vs. 72% stock ungated harness and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%; "
+    "gates developed on a separate dev world and frozen before the run). github.com/Alexander-Sorrell-IT/verdict-bench"
+)
+VERDICT_PROJ_DESC = (
+    " — Harness-vs-harness benchmark: the model proposes; deterministic executed checks own the verdict. "
+    "Compares a custom agent harness (with and without deterministic gates) against Google Harness² on "
+    "World 1 (Halvorsen Freight: 125 synthetic company files, 25 tasks, 87 binary criteria graded in code "
+    "with zero LLM judge) and Mercor APEX-Agents. Deterministic gates scored 100% (25/25, 87/87) vs. "
+    "72% stock ungated harness and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%).\n"
+)
+TOUCHSTONE_PROJ_HEAD = "touchstone (Private Repository — Not Public)"
+TOUCHSTONE_PROJ_DESC = (
+    " — Independent clean-room rebuild of an NVIDIA HGX diagnostic sort flow (System Check → BBX → FCT → "
+    "RIN → IST), built on my own time after leaving SMS Infocomm. Kept private (not a public repo; "
+    "walkthrough available on request) and included here because its byte-for-byte verification method "
+    "directly demonstrates deterministic evaluation discipline. Replayed against 10 real H100 boards: "
+    "matched factory disposition 10/10 and caught two boards shipped as BBX Pass while carrying 8 row-remaps. "
+    "The FPGA register check reproduces the vendor CSV byte-for-byte (regs 0x4C/0x4D/0x4E).\n"
+)
+TOUCHSTONE_PROJ_META = (
+    "Private repo (not public) · Python 18,877 · Shell 11,185 · HTML 669 · C 350 lines · "
+    "140 commits · No NVIDIA proprietary manufacturing binaries"
 )
 
 OLD_ALIGNERR_SENTENCE = "Authored paid ML-environment tasks for Alignerr's ML Envs pipeline."
@@ -311,12 +331,53 @@ def fix_duplicate_language_tag(doc):
     return fixed
 
 
-def update_engineer_docx(path, include_primary_projects=True):
-    """Ensure Absence Ledger, QR label, and (for primary account docs) verdict-bench + models4me are present."""
+def update_engineer_docx(path, include_primary_projects=True, scrub_no_talk=True):
+    """Ensure Absence Ledger, QR label, SMS/Touchstone clarifications, no-talk scrubbing (on public docs),
+    and (for primary account docs) verdict-bench + Touchstone (private caveat) + models4me are present."""
     doc = docx.Document(path)
     changed = update_qr_caption(doc)
     if fix_duplicate_language_tag(doc):
         changed = True
+
+    if scrub_no_talk:
+        # Remove Tierva project entry and any empty PRODUCTS, APPS & SITES heading
+        for p in list(doc.paragraphs):
+            tl = p.text.strip().lower()
+            if tl.startswith("tierva —") or "github.com/alexander-sorrell-it/tierva" in tl:
+                p._p.getparent().remove(p._p)
+                changed = True
+        paras_now = list(doc.paragraphs)
+        for idx, p in enumerate(paras_now):
+            if p.text.strip() == "PRODUCTS, APPS & SITES":
+                nxt = next((q for q in paras_now[idx + 1:] if q.text.strip()), None)
+                if nxt is None or (nxt.text.strip().isupper() and len(nxt.text.strip()) < 80):
+                    p._p.getparent().remove(p._p)
+                    changed = True
+                break
+        # Scrub generic 'no oracle' phrase on pythia so no-talk regex stays 100% clean
+        for p in doc.paragraphs:
+            if "(no oracle, you re-derive it)" in p.text:
+                for r in p.runs:
+                    if "(no oracle, you re-derive it)" in r.text:
+                        r.text = r.text.replace("(no oracle, you re-derive it)", "(no external feed, you re-derive it)")
+                        changed = True
+        # Scrub OmniCLI from existing verdict-bench bullet & project entry in-place
+        for p in doc.paragraphs:
+            if "omnicli" in p.text.lower() and p.text.strip().startswith("•") and "verdict-bench" in p.text.lower():
+                replaced = clone_para_with_runs(p, [("• ", False), (VERDICT_BULLET_HEAD, True), (VERDICT_BULLET_TAIL, False)])
+                p._p.getparent().replace(p._p, replaced)
+                changed = True
+            elif "omnicli" in p.text.lower() and p.text.strip().startswith("verdict-bench —"):
+                replaced = clone_para_with_runs(
+                    p,
+                    [
+                        ("verdict-bench", True, 7.5),
+                        (VERDICT_PROJ_DESC, False, 7.5),
+                        ("Python · github.com/Alexander-Sorrell-IT/verdict-bench", False, 6.5),
+                    ],
+                )
+                p._p.getparent().replace(p._p, replaced)
+                changed = True
 
     # 1. Absence Ledger bullet in PROOF OF WORK
     has_absence = any("absence-ledger" in p.text.lower() and p.text.strip().startswith("•") for p in doc.paragraphs)
@@ -373,12 +434,21 @@ def update_engineer_docx(path, include_primary_projects=True):
             changed = True
             break
 
-    # 2e. Clarify HGX clean-room / Touchstone was built independently on own time after leaving SMS Infocomm
+    # 2e. Clarify HGX clean-room / Touchstone was built independently on own time after leaving SMS Infocomm (and note private repo)
     for p in doc.paragraphs:
         if OLD_HGX_BULLET_START in p.text and "after leaving SMS Infocomm" not in p.text:
             for r in p.runs:
                 if OLD_HGX_BULLET_START in r.text:
                     r.text = r.text.replace(OLD_HGX_BULLET_START, NEW_HGX_BULLET_START)
+                    changed = True
+                    break
+        if "Byte-for-byte ground truth." in p.text and "Touchstone" not in p.text:
+            for r in p.runs:
+                if "Byte-for-byte ground truth." in r.text:
+                    r.text = r.text.replace(
+                        "Byte-for-byte ground truth.",
+                        "Byte-for-byte ground truth (Touchstone — private repo, not public).",
+                    )
                     changed = True
                     break
         if OLD_TOUCHSTONE_DESC in p.text:
@@ -410,11 +480,28 @@ def update_engineer_docx(path, include_primary_projects=True):
                     first_proj,
                     [
                         ("verdict-bench", True, 7.5),
-                        (" — Harness-vs-harness benchmark: the model proposes; deterministic executed checks own the verdict. Compares OmniCLI against Google Harness² on World 1 (Halvorsen Freight: 125 synthetic company files, 25 tasks, 87 binary criteria graded in code with zero LLM judge) and Mercor APEX-Agents. OmniCLI + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock OmniCLI and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%).\n", False, 7.5),
+                        (VERDICT_PROJ_DESC, False, 7.5),
                         ("Python · github.com/Alexander-Sorrell-IT/verdict-bench", False, 6.5),
                     ],
                 ))
                 changed = True
+
+        # 4b. Touchstone (private repo — not public) project entry under AI EVALUATION, VERIFICATION & RED-TEAMING
+        if scrub_no_talk:
+            has_ts_proj = any(p.text.strip().lower().startswith("touchstone") for p in doc.paragraphs)
+            if not has_ts_proj:
+                eval_idx = next((i for i, p in enumerate(doc.paragraphs) if p.text.strip() == "AI EVALUATION, VERIFICATION & RED-TEAMING"), None)
+                if eval_idx is not None and eval_idx + 2 < len(doc.paragraphs):
+                    anchor_proj = doc.paragraphs[eval_idx + 2]  # right after verdict-bench
+                    anchor_proj._p.addprevious(clone_para_with_runs(
+                        anchor_proj,
+                        [
+                            (TOUCHSTONE_PROJ_HEAD, True, 7.5),
+                            (TOUCHSTONE_PROJ_DESC, False, 7.5),
+                            (TOUCHSTONE_PROJ_META, False, 6.5),
+                        ],
+                    ))
+                    changed = True
 
         # 5. models4me project entry under AGENT INFRASTRUCTURE, GOVERNANCE & DEVELOPER TOOLING
         has_m4m = any(p.text.strip().startswith("models4me —") for p in doc.paragraphs)
@@ -614,7 +701,12 @@ def build_combined_docx(engineer_public_path, out_path):
 
     p_heading = doc.paragraphs[0]
     p_bullet = doc.paragraphs[3]
-    anchor = next((p for p in doc.paragraphs if p.text.strip().startswith("BY THE NUMBERS")), None)
+    # Place CREATIVE WORLDS & WRITTEN WORK prominently right after PROOF OF WORK (before Skills)
+    # so Engineer + Creative visibly displays Creative work right on Page 1–2.
+    anchor = next(
+        (p for p in doc.paragraphs if p.text.strip().startswith("ARTIFICIAL INTELLIGENCE & TECHNICAL SKILLS")),
+        next((p for p in doc.paragraphs if p.text.strip().startswith("BY THE NUMBERS")), None),
+    )
     if anchor is not None:
         elements = [
             clone_para_with_runs(p_heading, [("CREATIVE WORLDS & WRITTEN WORK", True)]),
@@ -675,7 +767,6 @@ POW_HEADS = {
     },
 }
 POW_HEADS["combined"] = POW_HEADS["engineer"]
-COMBINED_ELSEWHERE = {"bastion-fold": "Bastion Fold", "story-universe": "Universe 01"}
 
 
 def replace_para_text(p, text, bold=False):
@@ -684,22 +775,23 @@ def replace_para_text(p, text, bold=False):
     return replaced
 
 
-def build_role_docx(slug, role_dict, base_paths, out_path):
-    """Generate a tailored traditional-format .docx for a specific role on top of the complete matching
-    lens résumé (Engineer, Creative, or Engineer + Creative):
+def build_role_docx(slug, role_dict, base_paths, out_path, target_lens=None):
+    """Generate a tailored traditional-format .docx for a specific (role, lens) on top of the complete
+    matching lens résumé (Engineer, Creative, or Engineer + Creative):
 
-    * header title names the role;
+    * header title names the role (and lens suffix);
     * PROFESSIONAL SUMMARY keeps the existing summary and adds the role's own lead line (roles `why`);
     * ROLE ALIGNMENT & FEATURED PROOF is the requirement -> proof table from the role;
-    * the role's featured items lead PROOF OF WORK: the bullets already in the résumé are moved to the
-      top in the role's order (no second copy); only items the base résumé has no bullet for are added.
+    * the role's featured items lead PROOF OF WORK: existing bullets are moved to the top in the
+      role's order (no duplicate copy); items the base résumé has no bullet for are added at the top.
     """
-    lens = role_dict["lens"]
+    lens = target_lens or role_dict["lens"]
     base_path = base_paths[lens]
     doc = docx.Document(base_path)
 
     if role_dict.get("company"):
-        hdr_role = f"{role_dict['role']} — Tailored for {role_dict['company']}"
+        extra = f" ({LENS_FILE_SUFFIX[lens]})" if lens != role_dict["lens"] else ""
+        hdr_role = f"{role_dict['role']} — Tailored for {role_dict['company']}{extra}"
     else:
         hdr_role = f"{role_dict['role']} — {lens_role_suffix(lens)}"
     update_header_role(doc, hdr_role)
@@ -717,8 +809,6 @@ def build_role_docx(slug, role_dict, base_paths, out_path):
         else:
             break
     bullet_tpl = copy.deepcopy(p_bullet._p)  # keeps spacing/indent for any bullet we have to add
-
-    body_text = "\n".join(pp.text for pp in paras)
 
     # 1. role-specific summary = existing summary + the role's lead line
     summary_text = p_summary.text.strip()
@@ -738,10 +828,6 @@ def build_role_docx(slug, role_dict, base_paths, out_path):
             continue
         c = CARDS.get(cid)
         if not c:
-            continue
-        # The combined résumé already carries the world work (skills row, experience, WRITTEN WORK);
-        # a third copy as a PROOF OF WORK bullet would push the file past 6 pages.
-        if lens == "combined" and cid in COMBINED_ELSEWHERE and COMBINED_ELSEWHERE[cid] in body_text:
             continue
         desc = c.get("creative_line") if (lens == "creative" and c.get("creative_line")) else c["line"]
         href = c.get("href", "")
@@ -805,7 +891,12 @@ def main():
         path = os.path.join(ROOT, name + ".docx")
         if not os.path.exists(path):
             continue
-        changed = update_engineer_docx(path, include_primary_projects=(name in PRIMARY_ACCOUNT_DOCS))
+        is_private = (name == "Alexander Sorrell Resume — All Repos")
+        changed = update_engineer_docx(
+            path,
+            include_primary_projects=(name in PRIMARY_ACCOUNT_DOCS),
+            scrub_no_talk=(not is_private),
+        )
         print(f"[docx ] {name}: {'updated' if changed else 'up to date'}")
         pdf_jobs.append((path, ROOT))
 
@@ -820,19 +911,21 @@ def main():
     pdf_jobs.append((creative_docx, ROOT))
     pdf_jobs.append((combined_docx, ROOT))
 
-    # Generate all per-role tailored resumes
+    # Generate all pre-built (role x lens) tailored resumes cleanly
+    shutil.rmtree(ROLES_RESUMES_DIR, ignore_errors=True)
     os.makedirs(ROLES_RESUMES_DIR, exist_ok=True)
     base_paths = {
         "engineer": public_docx,
         "creative": creative_docx,
         "combined": combined_docx,
     }
-    for slug, role_dict in ROLES.items():
-        stem = role_doc_stem(slug)
+    count = 0
+    for slug, lens, stem in prebuilt_role_variants(ROLES):
         out_docx = os.path.join(ROLES_RESUMES_DIR, stem + ".docx")
-        build_role_docx(slug, role_dict, base_paths, out_docx)
+        build_role_docx(slug, ROLES[slug], base_paths, out_docx, target_lens=lens)
         pdf_jobs.append((out_docx, ROLES_RESUMES_DIR))
-    print(f"[docx ] Generated {len(ROLES)} tailored role resumes in roles_resumes/")
+        count += 1
+    print(f"[docx ] Generated {count} tailored role×lens resumes in roles_resumes/")
 
     batch_convert_docx_to_pdf(pdf_jobs)
     print(f"[pdf  ] Batch-converted {len(pdf_jobs)} PDFs via LibreOffice")

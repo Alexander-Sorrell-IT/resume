@@ -59,6 +59,7 @@ BASTION_ALIASES = {
 }
 
 OWNER_RX = re.compile(r"github\.com/([A-Za-z0-9_.-]+)")
+NO_TALK_RX = re.compile(r"\b(?:tierva|vortex|omnicli|scan4me|oracle|basilisk|code[\s_-]*crusher)\b", re.I)
 
 
 def docx_text(path):
@@ -198,6 +199,7 @@ def sync_resume_folder():
     roles_src = os.path.join(ROOT, "roles_resumes")
     if os.path.isdir(roles_src):
         roles_dst = os.path.join(RESUME_FOLDER, "By Role")
+        shutil.rmtree(roles_dst, ignore_errors=True)
         os.makedirs(roles_dst, exist_ok=True)
         for fname in os.listdir(roles_src):
             if fname.endswith((".docx", ".pdf")):
@@ -228,25 +230,34 @@ def sync_bastion():
 
 
 def verify_published():
-    """Nothing served anywhere may name an outside account or the private file."""
+    """Nothing served anywhere may name an outside account, a no-talk project, or the private file."""
     for base in (SITE_DIR, DOCS_DIR, BASTION_DOWNLOADS):
         if not os.path.isdir(base):
             continue
         for folder, _, files in os.walk(base):
             for name in files:
+                fpath = os.path.join(folder, name)
                 if PRIVATE_RESUME in name:
-                    raise SystemExit(
-                        f"private resume reached a published folder: "
-                        f"{os.path.join(folder, name)}"
-                    )
+                    raise SystemExit(f"private resume reached a published folder: {fpath}")
                 if name.endswith(".docx"):
-                    foreign = audit(os.path.join(folder, name))
+                    txt = docx_text(fpath)
+                    foreign = sorted(set(OWNER_RX.findall(txt)) - OWNED_ACCOUNTS)
                     if foreign:
-                        raise SystemExit(
-                            f"{os.path.join(folder, name)} names outside "
-                            f"accounts: {', '.join(foreign)}"
-                        )
-    print("[check] no outside accounts, no private resume in any published folder")
+                        raise SystemExit(f"{fpath} names outside accounts: {', '.join(foreign)}")
+                    banned = sorted({m.group(0).lower() for m in NO_TALK_RX.finditer(txt)})
+                    if banned:
+                        raise SystemExit(f"{fpath} names no-talk project(s): {', '.join(banned)}")
+                elif name.endswith(".html"):
+                    txt = open(fpath, encoding="utf-8").read()
+                    banned = sorted({m.group(0).lower() for m in NO_TALK_RX.finditer(txt)})
+                    if banned:
+                        raise SystemExit(f"{fpath} names no-talk project(s): {', '.join(banned)}")
+    if os.path.exists(BASTION_RESUME):
+        txt = open(BASTION_RESUME, encoding="utf-8").read()
+        banned = sorted({m.group(0).lower() for m in NO_TALK_RX.finditer(txt)})
+        if banned:
+            raise SystemExit(f"{BASTION_RESUME} names no-talk project(s): {', '.join(banned)}")
+    print("[check] no outside accounts, no no-talk terms, no private resume in any published folder")
 
 
 def main():

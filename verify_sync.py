@@ -8,8 +8,8 @@ all verified per-role PDF/DOCX sets, and the 3 legacy Bastion alias DOCXs.
     python3 verify_sync.py --live     # the three live URLs (fetched concurrently)
 Exits non-zero on any mismatch.
 """
-import argparse, concurrent.futures, hashlib, os, re, sys, urllib.parse, urllib.request
-from lens_content import ROLES, role_doc_stem
+import argparse, concurrent.futures, hashlib, os, re, socket, sys, time, urllib.parse, urllib.request
+from lens_content import ROLES, prebuilt_role_variants
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PAGES = "https://alexander-sorrell-resume.pages.dev/"
@@ -63,14 +63,40 @@ def main():
     for base in PUBLIC_FILES:
         for ext in (".pdf", ".docx"):
             rel_downloads.append(base + ext)
-    for slug, r in ROLES.items():
-        if r.get("verified"):
-            stem = role_doc_stem(slug)
-            for ext in (".pdf", ".docx"):
-                rel_downloads.append("roles/" + stem + ext)
+    for slug, lens, stem in prebuilt_role_variants(ROLES):
+        for ext in (".pdf", ".docx"):
+            rel_downloads.append("roles/" + stem + ext)
 
     ok = True
     if live:
+        # Force IPv4 + HTTP keep-alive session (avoids IPv6 / TLS handshake stalls)
+        orig_gai = socket.getaddrinfo
+        socket.getaddrinfo = lambda h, p, f=0, t=0, pr=0, fl=0: orig_gai(h, p, socket.AF_INET, t, pr, fl)
+        try:
+            import requests
+            sess = requests.Session()
+            sess.headers.update({"User-Agent": "sync-check"})
+            def fetch_one(url):
+                for attempt in range(4):
+                    try:
+                        r = sess.get(url, timeout=20)
+                        r.raise_for_status()
+                        return r.content
+                    except Exception as e:
+                        if attempt == 3:
+                            return e
+                        time.sleep(1.2)
+        except ImportError:
+            def fetch_one(url):
+                for attempt in range(4):
+                    try:
+                        req = urllib.request.Request(url, headers={"User-Agent": "sync-check"})
+                        return urllib.request.urlopen(req, timeout=25).read()
+                    except Exception as e:
+                        if attempt == 3:
+                            return e
+                        time.sleep(1.2)
+
         tasks = {
             "page:pages.dev": PAGES,
             "page:github.io": GITHUB,
@@ -84,16 +110,8 @@ def main():
         for long, short in ALIASES.items():
             tasks[f"alias:{short}"] = BASTION_ASSETS + urllib.parse.quote(short + ".docx")
 
-        def run_one(kv):
-            k, u = kv
-            try:
-                req = urllib.request.Request(u, headers={"User-Agent": "sync-check"})
-                return k, urllib.request.urlopen(req, timeout=30).read()
-            except Exception as e:
-                return k, e
-
-        with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
-            fetched = dict(ex.map(run_one, tasks.items()))
+        with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+            fetched = dict(ex.map(lambda kv: (kv[0], fetch_one(kv[1])), tasks.items()))
 
         hashes = {}
         for name in ("pages.dev", "github.io", "bastion"):

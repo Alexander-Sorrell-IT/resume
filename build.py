@@ -16,7 +16,29 @@ import zipfile
 import docx
 import json
 import sys
-from lens_content import LENSES, CARDS, ROLES, role_doc_stem
+from lens_content import LENSES, CARDS, ROLES, prebuilt_role_variants, role_doc_stem
+
+NO_TALK_RX = re.compile(r"\b(?:tierva|vortex|omnicli|scan4me|oracle|basilisk|code[\s_-]*crusher)\b", re.I)
+
+POW_HEADS_JS = {
+    "engineer": {
+        "absence-ledger": "World-bound RL benchmark",
+        "verdict-bench": "Harness-vs-harness agent benchmark",
+        "hexbreaker": "Calibrated abstention under attack",
+        "two-counters": "Two counters, two authors",
+        "kernel-boundary": "The kernel certifies the boundary",
+        "hgx-cleanroom": "Byte-for-byte ground truth",
+        "payout-gate": "The payout function cannot receive",
+        "measured-velocity": "Measured, not remembered",
+    },
+    "creative": {
+        "absence-ledger": "Absence Ledger (Labelbox Meridian)",
+        "bastion-fold": "Bastion Fold.",
+        "story-universe": "Universe 01 — The City.",
+        "starreckon-card": "Verified AI-coding audit card",
+    },
+}
+POW_HEADS_JS["combined"] = POW_HEADS_JS["engineer"]
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 RESUMES_DIR = os.path.join(ROOT, "resumes")
@@ -800,9 +822,11 @@ def build_all():
     roles = {k: v for k, v in ROLES.items() if v.get("verified") or not ci}
     roles_src_dir = os.path.join(ROOT, "roles_resumes")
     roles_dl_dir = os.path.join(DOWNLOADS_DIR, "roles")
+    shutil.rmtree(roles_dl_dir, ignore_errors=True)
     os.makedirs(roles_dl_dir, exist_ok=True)
-    for slug in roles:
-        stem = role_doc_stem(slug)
+    lens_stems_by_role = {k: {} for k in roles}
+    for slug, rl_lens, stem in prebuilt_role_variants(roles):
+        lens_stems_by_role[slug][rl_lens] = stem
         for ext in (".docx", ".pdf"):
             src_f = os.path.join(roles_src_dir, stem + ext)
             if os.path.exists(src_f):
@@ -818,9 +842,15 @@ def build_all():
     lens_data = json.dumps({
         "lenses": {k: {**v, "doc_stem": lens_doc_stems[k]} for k, v in LENSES.items()},
         "eng_tabs": eng_tabs_meta,
+        "pow_heads": POW_HEADS_JS,
         "cards": CARDS,
         "roles": {
-            k: {**{f: v[f] for f in ("lens", "company", "role", "featured", "why", "map")}, "doc_stem": role_doc_stem(k)}
+            k: {
+                **{f: v[f] for f in ("lens", "company", "role", "featured", "why", "map")},
+                "matched_projects": v.get("matched_projects", []),
+                "doc_stem": role_doc_stem(k),
+                "lens_stems": lens_stems_by_role[k],
+            }
             for k, v in roles.items()
         },
     }).replace("</", "<\\/")
@@ -835,6 +865,39 @@ def build_all():
         f'{html.escape(v["role"])}</button>'
         for k, v in roles.items() if not v["company"]
     )
+    public_roles = [(k, v) for k, v in roles.items() if not v["company"]]
+    guide_rows = []
+    for slug, r in public_roles:
+        stem = role_doc_stem(slug)
+        feat_titles = " → ".join(html.escape(CARDS[cid]["title"]) for cid in r["featured"] if cid in CARDS)
+        proj_tags = ", ".join(html.escape(p) for p in r.get("matched_projects", []))
+        reqs = " · ".join(html.escape(row[0]) for row in r["map"])
+        guide_rows.append(
+            f'<tr data-guide-row="{slug}">'
+            f'<td><strong>{html.escape(r["role"])}</strong><br>'
+            f'<button type="button" class="guide-apply-btn" data-apply-role="{slug}">Apply filter</button></td>'
+            f'<td><span class="guide-lens-pill">{html.escape(LENSES[r["lens"]]["label"])}</span></td>'
+            f'<td><div class="guide-detail"><strong>Summary lead:</strong> {html.escape(r["why"])}</div>'
+            f'<div class="guide-detail"><strong>Promoted to #1–#3:</strong> {feat_titles}</div>'
+            f'<div class="guide-detail"><strong>Highlighted projects:</strong> {proj_tags}</div>'
+            f'<div class="guide-detail"><strong>Alignment rows:</strong> {reqs}</div></td>'
+            f'<td class="guide-dl-links">'
+            f'<a href="{_href(stem, ".pdf", True)}" download="{html.escape(stem)}.pdf">PDF</a> · '
+            f'<a href="{_href(stem, ".docx", True)}" download="{html.escape(stem)}.docx">DOCX</a></td>'
+            f'</tr>'
+        )
+    filter_guide_html = (
+        f'<details id="filter-guide" class="filter-guide-details">'
+        f'<summary class="role-guide-toggle">See how each job filters ({len(public_roles)} public roles)</summary>'
+        f'<div class="filter-guide-body">'
+        f'<p class="filter-guide-intro">Selecting any job switches to its lens (or keeps the lens you picked), '
+        f'adds the role summary lead, inserts the 2-column Role Alignment table, promotes its top 3 Proof of Work '
+        f'bullets to #1–#3, highlights matching projects, and updates Download PDF / DOCX to match 1:1.</p>'
+        f'<div class="table-scroll" tabindex="0"><table class="filter-guide-table">'
+        f'<thead><tr><th>Job Role</th><th>Default Lens</th><th>What This Job Filters &amp; Promotes</th><th>Files</th></tr></thead>'
+        f'<tbody>{"".join(guide_rows)}</tbody></table></div>'
+        f'</div></details>'
+    )
     LENS_BAR = (
         f'<div class="lens-bar no-print">'
         f'<span class="lens-bar-label">View Alexander as</span>'
@@ -842,7 +905,8 @@ def build_all():
         f'<span class="lens-bar-label">Focus by role (select one or combine multiple)</span>'
         f'<div role="group" aria-label="Focus by role" class="role-chips-row">{role_chips}'
         f'<button type="button" id="roles-clear-btn" class="role-clear" hidden>Clear</button></div>'
-        f'<p class="lens-hint">Toggle one or more roles to see how the featured proof and reasoning adapt. Combining Engineer and Creative roles automatically opens the Engineer + Creative view.</p>'
+        f'<p class="lens-hint">Toggle one or more roles to filter and reorder the résumé live. Combining Engineer and Creative roles automatically opens the Engineer + Creative view.</p>'
+        f'{filter_guide_html}'
         f'</div>'
         f'<section id="why-panel" class="why-panel" aria-live="polite">'
         + ssr_why_panel("Why this view", LENSES["engineer"]["why"], LENS_DOC_STEMS["engineer"], "Download Engineer PDF",
@@ -977,6 +1041,10 @@ def build_all():
     <!--SCRIPTS-END-->
 </body>
 </html>"""
+
+    banned = sorted({m.group(0).lower() for m in NO_TALK_RX.finditer(index_html)})
+    if banned:
+        sys.exit(f"REFUSING BUILD: no-talk project(s) found in generated HTML: {', '.join(banned)}")
 
     with open(os.path.join(SITE_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(index_html)

@@ -9,7 +9,7 @@ Private repository under `BastionFold` housing the canonical resume `.docx` sour
    - Consolidated public view across both accounts.
 2. **Alexander-Sorrell-IT (`Alexander_Sorrell_Resume_Alexander_Sorrell_IT.docx`)**
    - **33 repos · 156k lines · 3,168 tests**
-   - Focus on core verification architectures, Starreckon, and OmniCLI.
+   - Focus on core verification architectures, Starreckon, and deterministic evaluation harnesses.
 3. **matrixbuilderops (`Alexander_Sorrell_Resume_matrixbuilderops.docx`)**
    - **5 repos · 13.8k lines · 174 tests**
    - Focus on autonomous agent fleets, Endless Watch, and runtime systems.

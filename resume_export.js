@@ -372,32 +372,78 @@
       }
     }
 
-    // 2. Insert ROLE ALIGNMENT & FEATURED PROOF before 2nd heading (bodyParas[2])
+    // 2. Match generate_lens_resumes.py 1:1:
+    //    (a) append role summary lead line to PROFESSIONAL SUMMARY
+    //    (b) reorder PROOF OF WORK / SELECTED WORLDS bullets so featured items lead #1-#3 (no duplicates)
+    //    (c) insert ROLE ALIGNMENT & FEATURED PROOF + 2-column table right before PROOF OF WORK
     if (spec.hasRoles && bodyParas.length >= 4 && bodyTables.length >= 2) {
       var pHeading = bodyParas[0];
-      var pNormal = bodyParas[1];
-      var anchor = bodyParas[2];
+      var pSummary = bodyParas[1];
+      var pPowHeading = bodyParas[2];
       var pBullet = bodyParas[3];
       var skillsTbl = bodyTables[1];
 
-      var elems = [
-        cloneParaWithRuns(xmlDoc, pHeading, [['ROLE ALIGNMENT & FEATURED PROOF', true]]),
-        cloneParaWithRuns(xmlDoc, pNormal, [[spec.summaryText, false]])
-      ];
+      // (a) Append role/combo lead line to PROFESSIONAL SUMMARY
+      if (spec.summaryAppend) {
+        var curSum = (pSummary.textContent || '').trim();
+        if (curSum.indexOf(spec.summaryAppend) === -1) {
+          var newSum = cloneParaWithRuns(xmlDoc, pSummary, [[curSum + ' ' + spec.summaryAppend, false]]);
+          body.replaceChild(newSum, pSummary);
+        }
+      }
+
+      // (b) Collect contiguous "•" bullets after pPowHeading and reorder featured first
+      var bullets = [];
+      for (var bi = 3; bi < bodyParas.length; bi++) {
+        var bt = (bodyParas[bi].textContent || '').trim();
+        if (bt.indexOf('•') === 0) bullets.push(bodyParas[bi]);
+        else break;
+      }
+      if (bullets.length && spec.featured && spec.featured.length) {
+        var powHeads = spec.powHeads || {};
+        var lead = [];
+        var usedIdx = {};
+        var bulletTpl = pBullet.cloneNode(true);
+        for (var fi = 0; fi < spec.featured.length; fi++) {
+          var fc = spec.featured[fi];
+          var headPrefix = powHeads[fc.id];
+          var foundIdx = -1;
+          if (headPrefix) {
+            for (var k = 0; k < bullets.length; k++) {
+              if (usedIdx[k]) continue;
+              var stripped = (bullets[k].textContent || '').trim().replace(/^•\s*/, '');
+              if (stripped.indexOf(headPrefix) === 0) { foundIdx = k; break; }
+            }
+          }
+          if (foundIdx !== -1) {
+            usedIdx[foundIdx] = true;
+            lead.push(bullets[foundIdx]);
+          } else {
+            var ltxt = fc.cleanHref ? (' (' + fc.cleanHref + ')') : '';
+            lead.push(cloneParaWithRuns(xmlDoc, bulletTpl, [
+              ['• ', false],
+              [fc.title + '.', true],
+              [' ' + fc.desc + ltxt, false]
+            ]));
+          }
+        }
+        var rest = [];
+        for (var r2 = 0; r2 < bullets.length; r2++) {
+          if (!usedIdx[r2]) rest.push(bullets[r2]);
+        }
+        var afterAnchor = bullets[bullets.length - 1].nextSibling;
+        for (var rm = 0; rm < bullets.length; rm++) body.removeChild(bullets[rm]);
+        var ordered = lead.concat(rest);
+        for (var oi = 0; oi < ordered.length; oi++) body.insertBefore(ordered[oi], afterAnchor);
+      }
+
+      // (c) Insert ROLE ALIGNMENT & FEATURED PROOF + 2-column table right before pPowHeading
+      var elems = [cloneParaWithRuns(xmlDoc, pHeading, [['ROLE ALIGNMENT & FEATURED PROOF', true]])];
       if (spec.rows && spec.rows.length) {
         elems.push(buildAlignmentTableXml(xmlDoc, skillsTbl, spec.rows));
       }
-      for (var fi = 0; fi < (spec.featured || []).length; fi++) {
-        var fc = spec.featured[fi];
-        var ltxt = fc.cleanHref ? (' (' + fc.cleanHref + ')') : '';
-        elems.push(cloneParaWithRuns(xmlDoc, pBullet, [
-          ['• ', false],
-          ['Featured — ' + fc.title + '.', true],
-          [' ' + fc.desc + ltxt, false]
-        ]));
-      }
       for (var ei = 0; ei < elems.length; ei++) {
-        body.insertBefore(elems[ei], anchor);
+        body.insertBefore(elems[ei], pPowHeading);
       }
     }
 
@@ -537,6 +583,14 @@
     return wrapRuns([{ text: text, font: font || 'F1' }], size, maxWidth);
   }
 
+  function cleanCloneText(el) {
+    var clone = el.cloneNode(true);
+    clone.querySelectorAll('.role-lead-badge, .role-match-badge').forEach(function (b) {
+      if (b.parentNode) b.parentNode.removeChild(b);
+    });
+    return (clone.textContent || '').trim();
+  }
+
   function extractSheetData(sheetEl) {
     var blocks = [];
     var content = sheetEl.querySelector('.resume-sheet-content');
@@ -544,32 +598,42 @@
 
     for (var child = content.firstElementChild; child; child = child.nextElementSibling) {
       var cls = child.className || '';
+      if (cls.indexOf('role-align-inline') !== -1) {
+        blocks.push({ type: 'heading', text: 'ROLE ALIGNMENT & FEATURED PROOF' });
+        var aRows = [];
+        child.querySelectorAll('tbody tr').forEach(function (tr) {
+          var tds = tr.querySelectorAll('td');
+          if (tds.length >= 2) aRows.push([cleanCloneText(tds[0]), cleanCloneText(tds[1])]);
+        });
+        if (aRows.length) blocks.push({ type: 'align_table', rows: aRows });
+        continue;
+      }
       if (child.tagName === 'H3' && cls.indexOf('resume-heading') !== -1) {
-        blocks.push({ type: 'heading', text: child.textContent.trim() });
+        blocks.push({ type: 'heading', text: cleanCloneText(child) });
       } else if (child.tagName === 'P' && cls.indexOf('resume-p') !== -1) {
-        blocks.push({ type: 'para', text: child.textContent.trim() });
+        blocks.push({ type: 'para', text: cleanCloneText(child) });
       } else if (cls.indexOf('resume-bullet') !== -1) {
         var bc = child.querySelector('.bullet-content');
         if (bc) {
           var st = bc.querySelector('strong');
-          if (st && bc.firstChild === st) {
-            var head = st.textContent.trim();
-            var full = bc.textContent.trim();
+          var full = cleanCloneText(bc);
+          if (st) {
+            var head = cleanCloneText(st);
             var tail = full.indexOf(head) === 0 ? full.slice(head.length).trim() : full;
             blocks.push({ type: 'bullet', head: head, tail: tail });
           } else {
-            blocks.push({ type: 'bullet', head: '', tail: bc.textContent.trim() });
+            blocks.push({ type: 'bullet', head: '', tail: full });
           }
         }
       } else if (cls.indexOf('skills-table-wrap') !== -1) {
         var sRows = [];
         child.querySelectorAll('tr').forEach(function (tr) {
           var tds = tr.querySelectorAll('td');
-          if (tds.length >= 2) sRows.push([tds[0].textContent.trim(), tds[1].textContent.trim()]);
+          if (tds.length >= 2) sRows.push([cleanCloneText(tds[0]), cleanCloneText(tds[1])]);
         });
         if (sRows.length) blocks.push({ type: 'skills', rows: sRows });
       } else if (child.tagName === 'H4' && cls.indexOf('exp-role-title') !== -1) {
-        var et = child.textContent.trim();
+        var et = cleanCloneText(child);
         var sep = et.indexOf(' — ');
         if (sep !== -1) blocks.push({ type: 'exp', head: et.slice(0, sep), rest: et.slice(sep) });
         else blocks.push({ type: 'exp', head: et, rest: '' });
@@ -578,26 +642,26 @@
         var ps = child.querySelector('.proj-summary');
         var sub = [];
         child.querySelectorAll('.proj-metrics-line, .proj-code-line, .proj-run-line').forEach(function (el) {
-          sub.push(el.textContent.trim());
+          sub.push(cleanCloneText(el));
         });
         blocks.push({
           type: 'project',
-          name: pn ? pn.textContent.trim() : '',
-          summary: ps ? ps.textContent.trim() : '',
+          name: pn ? cleanCloneText(pn) : '',
+          summary: ps ? cleanCloneText(ps) : '',
           details: sub
         });
       } else if (cls.indexOf('resume-table-wrapper') !== -1) {
         var headers = [];
-        child.querySelectorAll('thead th').forEach(function (th) { headers.push(th.textContent.trim()); });
+        child.querySelectorAll('thead th').forEach(function (th) { headers.push(cleanCloneText(th)); });
         var tRows = [];
         child.querySelectorAll('tbody tr').forEach(function (tr) {
           var cells = [];
-          tr.querySelectorAll('td').forEach(function (td) { cells.push(td.textContent.trim()); });
+          tr.querySelectorAll('td').forEach(function (td) { cells.push(cleanCloneText(td)); });
           tRows.push({ cells: cells, highlight: tr.className.indexOf('highlight-row') !== -1 });
         });
         if (headers.length || tRows.length) blocks.push({ type: 'table', headers: headers, rows: tRows });
       } else if (child.tagName === 'PRE' && cls.indexOf('code-block') !== -1) {
-        blocks.push({ type: 'code', text: child.textContent.trim() });
+        blocks.push({ type: 'code', text: cleanCloneText(child) });
       }
     }
     return blocks;
@@ -911,7 +975,8 @@
 
     y = Math.min(ly, ry) - 4;
 
-    // ---- Splice ROLE ALIGNMENT & FEATURED PROOF right after PROFESSIONAL SUMMARY ----
+    // ---- Use already-tailored live blocks if .role-align-inline is present; else splice cleanly ----
+    var alreadyAligned = blocks.some(function (b) { return b.type === 'align_table'; });
     var finalBlocks = [];
     var injected = false;
     var headingCount = 0;
@@ -919,10 +984,9 @@
       var blk = blocks[bi];
       if (blk.type === 'heading') {
         headingCount++;
-        if (headingCount === 2 && spec.hasRoles && !injected) {
+        if (headingCount === 2 && spec.hasRoles && !injected && !alreadyAligned) {
           injected = true;
           finalBlocks.push({ type: 'heading', text: 'ROLE ALIGNMENT & FEATURED PROOF' });
-          if (spec.summaryText) finalBlocks.push({ type: 'para', text: spec.summaryText });
           if (spec.rows && spec.rows.length) {
             finalBlocks.push({
               type: 'align_table',
@@ -930,15 +994,6 @@
                 var lt = (r[2] && r[2].indexOf('http') === 0) ? (' (' + r[2].replace(/^https?:\/\//, '') + ')') : '';
                 return [r[0], r[1] + lt];
               })
-            });
-          }
-          for (var fi = 0; fi < (spec.featured || []).length; fi++) {
-            var fc = spec.featured[fi];
-            var ltxt = fc.cleanHref ? (' (' + fc.cleanHref + ')') : '';
-            finalBlocks.push({
-              type: 'bullet',
-              head: 'Featured — ' + fc.title + '.',
-              tail: fc.desc + ltxt
             });
           }
         }

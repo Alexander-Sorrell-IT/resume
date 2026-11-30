@@ -8,29 +8,33 @@
   var q = new URLSearchParams(location.search);
   var ALIAS = { 'public': 1, 'alexander-sorrell-it': 1, 'matrixbuilderops': 1 };
 
-  var state = { lens: 'engineer', engTab: 'public', roles: [], pinnedCompanyRole: null, manualLens: false };
+  var state = {
+    lens: 'engineer',
+    engTab: 'public',
+    roles: [],
+    pinnedCompanyRole: null,
+    manualLens: false,
+    filterMatchedOnly: false
+  };
   var currentPlan = null;
   var sampleDl = document.querySelector('.download-bar a.dl-pdf');
   var dlPrefix = (sampleDl && sampleDl.getAttribute('href').indexOf('/assets/downloads/') === 0) ? '/assets/downloads/' : 'downloads/';
   // iPhone/iPad Safari does not reliably start a download from a blob built after an await
-  // (the tap's user activation is gone by then), so there the "built in the browser" combos fall back
-  // to the closest pre-built static file. Desktop browsers still build the exact combination.
+  // (the tap's user activation is gone by then), so multi-role combos fall back to the closest
+  // same-lens pre-built static file on iOS. Single role + ANY lens already has its own static file.
   var IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-  function fileNameFromUrl(u) {
-    var last = String(u).split('/').pop().split('?')[0].split('#')[0];
-    try { return decodeURIComponent(last); } catch (e) { return last; }
-  }
+  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
-  // Static file closest to a selection: the role file of the first selected role on the active lens,
-  // else the first selected role's own file, else the active lens/tab base file.
+  // Closest pre-built static file matching the ACTIVE lens (never drops Creative or Combined!)
   function closestStatic(activeObjs, base) {
-    var pick = null;
-    activeObjs.forEach(function (o) { if (!pick && o.doc_stem && o.lens === state.lens) pick = o; });
-    if (!pick) pick = activeObjs.filter(function (o) { return o.doc_stem; })[0] || null;
-    var stem = pick ? dlPrefix + 'roles/' + encodeURIComponent(pick.doc_stem) : dlPrefix + encodeURIComponent(base.docStem);
-    var plain = pick ? pick.doc_stem : base.docStem;
-    return { pdfUrl: stem + '.pdf', docxUrl: stem + '.docx', pdfFilename: plain + '.pdf', docxFilename: plain + '.docx', stem: plain };
+    var pickStem = null;
+    activeObjs.forEach(function (o) {
+      if (!pickStem && o.lens_stems && o.lens_stems[state.lens]) pickStem = o.lens_stems[state.lens];
+    });
+    var urlBase = pickStem ? dlPrefix + 'roles/' + encodeURIComponent(pickStem) : dlPrefix + encodeURIComponent(base.docStem);
+    var plain = pickStem || base.docStem;
+    return { pdfUrl: urlBase + '.pdf', docxUrl: urlBase + '.docx', pdfFilename: plain + '.pdf', docxFilename: plain + '.docx', stem: plain };
   }
 
   function triggerStatic(url, filename) {
@@ -40,7 +44,6 @@
     setTimeout(function () { document.body.removeChild(a); }, 1000);
   }
 
-  // One click handler for every download control (why-box and résumé card).
   function onDownloadClick(e, btn, kind) {
     var plan = currentPlan;
     if (!plan || plan.mode !== 'dynamic' || IS_IOS || !window.ResumeExport) return; // plain link: static file
@@ -48,18 +51,38 @@
     runDynamicExport(btn, kind, plan);
   }
 
-
-  // Snapshot original download bars & header role titles so clearing roles restores base views
+  // Snapshot original download bars, header titles, summary, and Proof-of-Work bullets on every sheet
   document.querySelectorAll('.resume-sheet').forEach(function (sheet) {
     var hr = sheet.querySelector('.header-role');
     if (hr) sheet.dataset.origRole = sheet.getAttribute('data-base-role') || hr.textContent;
+
+    var content = sheet.querySelector('.resume-sheet-content');
+    if (content) {
+      var headings = content.querySelectorAll(':scope > h3.resume-heading');
+      if (headings.length >= 2) {
+        var sumP = headings[0].nextElementSibling;
+        if (sumP && sumP.tagName === 'P') {
+          sheet._summaryEl = sumP;
+          sheet._origSummaryHtml = sumP.innerHTML;
+          sheet._origSummaryText = sumP.textContent.trim();
+        }
+        sheet._powHeading = headings[1];
+        var origBullets = [];
+        var cur = headings[1].nextElementSibling;
+        while (cur && cur.classList && cur.classList.contains('resume-bullet')) {
+          origBullets.push(cur);
+          cur = cur.nextElementSibling;
+        }
+        sheet._origPowBullets = origBullets;
+        sheet._powAfterAnchor = cur || null;
+      }
+    }
+
     var bar = sheet.querySelector('.download-bar');
     if (bar) {
       var pdf = bar.querySelector('a.dl-pdf');
       var docx = bar.querySelector('a.dl-docx');
       var lbl = bar.querySelector('.download-label strong');
-      // base file of this sheet, from lens-data (the build may already have pointed the visible
-      // sheet's links at a role file for no-JS visitors, so the markup is not the source of truth)
       var baseStem = null;
       if (sheet.id && data.eng_tabs && data.eng_tabs[sheet.id]) baseStem = data.eng_tabs[sheet.id].doc_stem;
       else if (sheet.hasAttribute('data-creative-pane')) baseStem = data.lenses.creative.doc_stem;
@@ -77,8 +100,6 @@
       });
     }
   });
-
-  function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
   function sanitizeFilenamePart(s) {
     return String(s || '')
@@ -108,6 +129,15 @@
       return r.company ? (r.company + ' — ' + r.role) : r.role;
     }).join(' + ');
     return joined + ' — ' + lensRoleSuffix(lens);
+  }
+
+  function computeSummaryAppend(activeObjs) {
+    if (!activeObjs.length) return '';
+    if (activeObjs.length === 1) return activeObjs[0].why || '';
+    var names = activeObjs.map(function (r) {
+      return r.company ? (r.company + ' — ' + r.role) : r.role;
+    }).join(' + ');
+    return 'Combined focus across ' + names + '.';
   }
 
   function activeBaseInfo() {
@@ -149,6 +179,165 @@
     return rows;
   }
 
+  function collectMatchedProjects(activeObjs) {
+    var seen = {}, list = [];
+    activeObjs.forEach(function (r) {
+      (r.matched_projects || []).forEach(function (p) {
+        var k = p.toLowerCase();
+        if (!seen[k]) { seen[k] = 1; list.push(p); }
+      });
+    });
+    return list;
+  }
+
+  // Restore a sheet back to its pristine base DOM before applying active role tailoring
+  function restoreSheet(sheet) {
+    var content = sheet.querySelector('.resume-sheet-content');
+    if (!content) return;
+    content.querySelectorAll('.role-align-inline').forEach(function (el) { el.remove(); });
+    content.querySelectorAll('.resume-bullet[data-role-injected="1"]').forEach(function (el) { el.remove(); });
+    content.querySelectorAll('.role-lead-badge, .role-match-badge').forEach(function (el) { el.remove(); });
+    if (sheet._summaryEl && typeof sheet._origSummaryHtml === 'string') {
+      sheet._summaryEl.innerHTML = sheet._origSummaryHtml;
+    }
+    if (sheet._powHeading && sheet._origPowBullets && sheet._origPowBullets.length) {
+      var parent = sheet._powHeading.parentNode;
+      var anchor = sheet._powAfterAnchor;
+      sheet._origPowBullets.forEach(function (b) {
+        if (anchor && anchor.parentNode === parent) parent.insertBefore(b, anchor);
+        else parent.appendChild(b);
+      });
+    }
+    content.querySelectorAll('.project-entry').forEach(function (pe) {
+      pe.classList.remove('project-matched', 'project-filtered-out');
+    });
+  }
+
+  // Tailor the visible sheet DOM live so it matches the downloaded PDF & DOCX 1:1
+  function applySheetTailoring(targetSheet, activeObjs, featuredIds, rows) {
+    var matchCount = 0;
+    document.querySelectorAll('.resume-sheet').forEach(restoreSheet);
+    if (!targetSheet || !activeObjs.length) return 0;
+
+    var content = targetSheet.querySelector('.resume-sheet-content');
+    if (!content || !targetSheet._powHeading) return 0;
+
+    // 1. Append role/combo summary lead line to PROFESSIONAL SUMMARY
+    var sumAdd = computeSummaryAppend(activeObjs);
+    if (targetSheet._summaryEl && sumAdd && targetSheet._origSummaryText.indexOf(sumAdd) === -1) {
+      targetSheet._summaryEl.innerHTML = targetSheet._origSummaryHtml + ' ' + esc(sumAdd);
+    }
+
+    // 2. Insert in-sheet ROLE ALIGNMENT & FEATURED PROOF 2-column table right before PROOF OF WORK
+    if (rows && rows.length) {
+      var wrap = document.createElement('div');
+      wrap.className = 'role-align-inline';
+      wrap.innerHTML =
+        '<h3 class="resume-heading">ROLE ALIGNMENT &amp; FEATURED PROOF</h3>' +
+        '<div class="skills-table-wrap"><table class="skills-table role-align-table">' +
+        '<thead><tr><th>What the role asks for</th><th>Proof</th></tr></thead><tbody>' +
+        rows.map(function (r) {
+          var proofHtml = r[2] === '#stories'
+            ? '<a href="#stories" data-open-stories="1">' + esc(r[1]) + '</a>'
+            : (r[2] ? '<a href="' + esc(r[2]) + '" target="_blank" rel="noopener">' + esc(r[1]) + '</a>' : esc(r[1]));
+          return '<tr><td class="skills-cat">' + esc(r[0]) + '</td><td class="skills-val">' + proofHtml + '</td></tr>';
+        }).join('') +
+        '</tbody></table></div>';
+      wrap.querySelectorAll('[data-open-stories]').forEach(function (a) {
+        a.addEventListener('click', function (e) { e.preventDefault(); openStoriesTab(true); });
+      });
+      targetSheet._powHeading.parentNode.insertBefore(wrap, targetSheet._powHeading);
+    }
+
+    // 3. Reorder PROOF OF WORK / SELECTED WORLDS bullets to match PDF/DOCX order (no duplicates)
+    var powHeads = (data.pow_heads && data.pow_heads[state.lens]) || {};
+    var origBullets = targetSheet._origPowBullets || [];
+    var leadNodes = [];
+    var usedIdx = {};
+    featuredIds.forEach(function (cid) {
+      var headPrefix = powHeads[cid];
+      var foundIdx = -1;
+      if (headPrefix) {
+        for (var i = 0; i < origBullets.length; i++) {
+          if (usedIdx[i]) continue;
+          var bc = origBullets[i].querySelector('.bullet-content');
+          var txt = (bc ? bc.textContent : origBullets[i].textContent).trim();
+          if (txt.indexOf(headPrefix) === 0) { foundIdx = i; break; }
+        }
+      }
+      if (foundIdx !== -1) {
+        usedIdx[foundIdx] = true;
+        var bNode = origBullets[foundIdx];
+        var st = bNode.querySelector('.bullet-content strong');
+        if (st) {
+          var badge = document.createElement('span');
+          badge.className = 'role-lead-badge';
+          badge.textContent = 'Role Lead';
+          st.insertAdjacentElement('afterend', badge);
+        }
+        leadNodes.push(bNode);
+      } else {
+        var c = data.cards[cid];
+        if (c) {
+          var desc = (state.lens === 'creative' && c.creative_line) ? c.creative_line : c.line;
+          var href = c.href || '';
+          var linkHtml = '';
+          if (href === '#stories') {
+            linkHtml = ' (<a href="#stories" data-open-stories="1">Stories &amp; Speeches</a>)';
+          } else if (href.indexOf('http') === 0) {
+            var clean = href.replace(/^https?:\/\//, '');
+            linkHtml = ' (<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(clean) + '</a>)';
+          }
+          var div = document.createElement('div');
+          div.className = 'resume-bullet';
+          div.setAttribute('data-role-injected', '1');
+          div.innerHTML = '<span class="bullet-dot">•</span><div class="bullet-content"><strong>' + esc(c.title + '.') +
+            '</strong><span class="role-lead-badge">Role Lead</span> ' + esc(desc) + linkHtml + '</div>';
+          div.querySelectorAll('[data-open-stories]').forEach(function (a) {
+            a.addEventListener('click', function (e) { e.preventDefault(); openStoriesTab(true); });
+          });
+          leadNodes.push(div);
+        }
+      }
+    });
+    var restNodes = [];
+    for (var j = 0; j < origBullets.length; j++) {
+      if (!usedIdx[j]) restNodes.push(origBullets[j]);
+    }
+    var parent = targetSheet._powHeading.parentNode;
+    var anchor = targetSheet._powAfterAnchor;
+    leadNodes.concat(restNodes).forEach(function (node) {
+      if (anchor && anchor.parentNode === parent) parent.insertBefore(node, anchor);
+      else parent.appendChild(node);
+    });
+
+    // 4. Tag matched project entries (and optionally filter to matched projects only on screen)
+    var matchedNames = collectMatchedProjects(activeObjs).map(function (s) { return s.toLowerCase(); });
+    if (matchedNames.length) {
+      content.querySelectorAll('.project-entry').forEach(function (pe) {
+        var pn = pe.querySelector('.proj-name');
+        var pname = pn ? pn.textContent.trim().toLowerCase() : '';
+        var isMatch = matchedNames.some(function (m) {
+          return pname === m || pname.indexOf(m + ' ') === 0 || pname.indexOf(m) === 0;
+        });
+        if (isMatch) {
+          matchCount++;
+          pe.classList.add('project-matched');
+          var hl = pe.querySelector('.proj-headline');
+          if (hl) {
+            var mb = document.createElement('span');
+            mb.className = 'role-match-badge';
+            mb.textContent = 'Role Match';
+            hl.appendChild(mb);
+          }
+        } else if (state.filterMatchedOnly) {
+          pe.classList.add('project-filtered-out');
+        }
+      });
+    }
+    return matchCount;
+  }
+
   function buildDownloadPlan(activeObjs, featuredIds) {
     var base = activeBaseInfo();
     var L = data.lenses[state.lens] || data.lenses.engineer;
@@ -171,29 +360,28 @@
       };
     }
 
-    // Case 1: Single role on its canonical lens & default public scope -> exact pre-built role PDF/DOCX
-    if (
-      activeObjs.length === 1 &&
-      activeObjs[0].doc_stem &&
-      state.lens === activeObjs[0].lens &&
-      !base.isNonPublicTab
-    ) {
-      var r0 = activeObjs[0];
-      var rBase = dlPrefix + 'roles/' + encodeURIComponent(r0.doc_stem);
+    // Case 1: Single role on ANY pre-built (role x lens) set & default public scope -> exact static PDF/DOCX!
+    var r0 = activeObjs[0];
+    var prebuiltStem = (activeObjs.length === 1 && !base.isNonPublicTab && r0.lens_stems)
+      ? r0.lens_stems[state.lens]
+      : null;
+    if (prebuiltStem) {
+      var rBase = dlPrefix + 'roles/' + encodeURIComponent(prebuiltStem);
+      var qual = state.lens !== r0.lens ? (' · ' + L.label) : '';
       return {
         mode: 'static',
         sheetEl: base.sheetEl,
         pdfUrl: rBase + '.pdf',
         docxUrl: rBase + '.docx',
-        barLabel: (r0.company ? r0.company + ' — ' : '') + r0.role + ' (Tailored)',
+        barLabel: (r0.company ? r0.company + ' — ' : '') + r0.role + qual + ' (Tailored)',
         whyPdfLabel: 'Download Role PDF',
         whyDocxLabel: 'Download Role DOCX',
-        pdfFilename: r0.doc_stem + '.pdf',
-        docxFilename: r0.doc_stem + '.docx'
+        pdfFilename: prebuiltStem + '.pdf',
+        docxFilename: prebuiltStem + '.docx'
       };
     }
 
-    // Case 2: Dynamic exact match (2+ combined roles, OR 1 role + overridden lens, OR 1 role + sub-tab)
+    // Case 2: Dynamic exact match (2+ combined roles, OR Engineer sub-tab override, OR company preset + lens override)
     var headerRole = computeHeaderRole(activeObjs, state.lens);
     var rows = dedupRows(activeObjs);
     var featuredList = featuredIds.map(function (id) {
@@ -202,21 +390,9 @@
       var desc = (state.lens === 'creative' && c.creative_line) ? c.creative_line : c.line;
       var href = c.href || '';
       var cleanHref = href.indexOf('http') === 0 ? href.replace(/^https?:\/\//, '') : '';
-      return { title: c.title, desc: desc, cleanHref: cleanHref };
+      return { id: id, title: c.title, desc: desc, cleanHref: cleanHref };
     }).filter(Boolean);
 
-    var scopeNote = base.isNonPublicTab ? (' · Scope: ' + base.label) : '';
-    var summaryText;
-    if (activeObjs.length === 1) {
-      summaryText = activeObjs[0].why + ' (Lens: ' + L.label + scopeNote + '.)';
-    } else {
-      var roleNames = activeObjs.map(function (r) {
-        return r.company ? (r.company + ' — ' + r.role) : r.role;
-      }).join(' + ');
-      summaryText = 'Combined view across ' + roleNames + '. Lens: ' + L.label + scopeNote + '.';
-    }
-
-    // Clean human-readable filename reflecting the exact selection
     var shortNames = activeObjs.map(function (r) {
       return sanitizeFilenamePart(r.company ? (r.company + ' ' + r.role) : r.role);
     });
@@ -225,13 +401,11 @@
       : (shortNames.slice(0, 2).join(' + ') + ' + ' + (shortNames.length - 2) + ' more');
     var qualifier = base.isNonPublicTab
       ? (' (' + sanitizeFilenamePart(base.label) + ')')
-      : (activeObjs.length === 1 && state.lens !== activeObjs[0].lens
-          ? (' (' + sanitizeFilenamePart(L.label) + ')')
-          : (' (' + sanitizeFilenamePart(L.label) + ')'));
+      : (' (' + sanitizeFilenamePart(L.label) + ')');
     var fileStem = 'Alexander Sorrell Resume — ' + rolePart + qualifier;
 
     var barName = activeObjs.length === 1
-      ? ((activeObjs[0].company ? activeObjs[0].company + ' — ' : '') + activeObjs[0].role)
+      ? ((r0.company ? r0.company + ' — ' : '') + r0.role)
       : activeObjs.map(function (r) { return r.company ? (r.company + ' — ' + r.role) : r.role; }).join(' + ');
     var barQual = base.isNonPublicTab ? (' · ' + base.label) : (' · ' + L.label);
 
@@ -240,7 +414,6 @@
       mode: 'dynamic',
       sheetEl: base.sheetEl,
       baseDocxUrl: baseDocxUrl,
-      // anchors keep a real static href (no-JS, long-press, iOS): the closest pre-built tailored file
       pdfUrl: near.pdfUrl,
       docxUrl: near.docxUrl,
       staticPdfFilename: near.pdfFilename,
@@ -254,7 +427,8 @@
       spec: {
         hasRoles: true,
         headerRole: headerRole,
-        summaryText: summaryText,
+        summaryAppend: computeSummaryAppend(activeObjs),
+        powHeads: (data.pow_heads && data.pow_heads[state.lens]) || {},
         rows: rows,
         featured: featuredList
       }
@@ -275,7 +449,7 @@
         await window.ResumeExport.downloadDynamicDocx(plan.baseDocxUrl, plan.spec, plan.docxFilename);
       }
     } catch (err) {
-      console.error('Dynamic resume export failed, using the closest pre-built file:', err);
+      console.error('Dynamic resume export failed, using the closest same-lens pre-built file:', err);
       triggerStatic(staticUrl, staticName);
     } finally {
       btnEl.innerHTML = origHtml;
@@ -310,6 +484,19 @@
         if (pdf && bar.dataset.origPdf) { pdf.setAttribute('href', bar.dataset.origPdf); pdf.setAttribute('download', ''); pdf.removeAttribute('title'); }
         if (docx && bar.dataset.origDocx) { docx.setAttribute('href', bar.dataset.origDocx); docx.setAttribute('download', ''); docx.removeAttribute('title'); }
         if (lbl && bar.dataset.origTitle) lbl.textContent = bar.dataset.origTitle;
+      }
+    });
+  }
+
+  function syncFilterGuide() {
+    document.querySelectorAll('[data-guide-row]').forEach(function (tr) {
+      var slug = tr.getAttribute('data-guide-row');
+      var on = state.roles.indexOf(slug) !== -1;
+      tr.classList.toggle('guide-row-active', on);
+      var btn = tr.querySelector('[data-apply-role]');
+      if (btn) {
+        btn.setAttribute('data-active', String(on));
+        btn.textContent = on ? 'Active ✓' : 'Apply filter';
       }
     });
   }
@@ -353,6 +540,7 @@
     var activeSlugs = (state.pinnedCompanyRole ? [state.pinnedCompanyRole] : []).concat(state.roles);
     var activeObjs = activeSlugs.map(function (s) { return data.roles[s]; }).filter(Boolean);
     var L = data.lenses[state.lens] || data.lenses.engineer;
+    if (!activeObjs.length) state.filterMatchedOnly = false;
 
     document.querySelectorAll('div[data-lens]').forEach(function (el) { el.hidden = el.dataset.lens !== state.lens; });
     document.documentElement.dataset.activeLens = state.lens;
@@ -374,20 +562,22 @@
       a.addEventListener('click', function (e) { e.preventDefault(); openStoriesTab(true); });
     });
 
+    var rows = dedupRows(activeObjs);
     currentPlan = buildDownloadPlan(activeObjs, ids);
+    var matchedProjectCount = applySheetTailoring(currentPlan.sheetEl, activeObjs, ids, rows);
     syncSheetsAndBars(activeObjs, currentPlan);
+    syncFilterGuide();
 
-    var actionsHtml = '';
     var dynamic = currentPlan.mode === 'dynamic';
     var pdfName = dynamic ? currentPlan.staticPdfFilename : currentPlan.pdfFilename;
     var docxName = dynamic ? currentPlan.staticDocxFilename : currentPlan.docxFilename;
-    actionsHtml = '<div class="why-actions no-print">' +
+    var actionsHtml = '<div class="why-actions no-print">' +
       '<a class="why-print-btn" id="why-dl-pdf" href="' + currentPlan.pdfUrl + '" download="' + esc(pdfName) + '">' + esc(currentPlan.whyPdfLabel) + '</a>' +
       '<a class="why-dl-ghost" id="why-dl-docx" href="' + currentPlan.docxUrl + '" download="' + esc(docxName) + '">' + esc(currentPlan.whyDocxLabel) + '</a>' +
       ((activeObjs.length || dynamic) ? '<button type="button" class="why-dl-ghost" id="why-print-btn">Print</button>' : '') +
       '</div>';
     if (dynamic && IS_IOS) {
-      actionsHtml += '<p class="why-dl-note no-print">This combination downloads the closest pre-built file on iPhone: ' + esc(currentPlan.staticStem) + '.</p>';
+      actionsHtml += '<p class="why-dl-note no-print">This multi-role combination downloads the closest same-lens pre-built file on iPhone: ' + esc(currentPlan.staticStem) + '.</p>';
     }
 
     var h = '<div class="why-header"><h2>' + (activeObjs.length ? 'Tailored Role Alignment' : 'Why this view') + '</h2>' + actionsHtml + '</div>';
@@ -397,17 +587,16 @@
       var r = activeObjs[0];
       h += '<p>' + esc(r.why) + '</p>';
       h += '<p class="why-role">' + (r.company ? 'Tailored for <strong>' + esc(r.company) + '</strong> — ' : 'Role focus: <strong>') + esc(r.role) + (r.company ? '' : '</strong>') +
-           '. Lens: ' + esc(L.label) + scopeTail + '. Cards: ' + ids.map(function (i) { return esc(data.cards[i].title); }).join(' → ') + '.</p>';
+           '. Lens: ' + esc(L.label) + scopeTail + '. Proof promoted to #1–#3: ' + ids.map(function (i) { return esc(data.cards[i].title); }).join(' → ') + '.</p>';
     } else if (activeObjs.length > 1) {
       h += '<p>Combined view across <strong>' + activeObjs.map(function (r) { return esc(r.role); }).join(' + ') + '</strong>.</p>';
-      h += '<p class="why-role">Lens: ' + esc(L.label) + scopeTail + '. Cards ranked by overlap across selected roles: ' + ids.map(function (i) { return esc(data.cards[i].title); }).join(' → ') + '.</p>';
+      h += '<p class="why-role">Lens: ' + esc(L.label) + scopeTail + '. Proof promoted by overlap: ' + ids.map(function (i) { return esc(data.cards[i].title); }).join(' → ') + '.</p>';
     } else {
       h += '<p>' + esc(L.why) + '</p>';
       h += '<p class="why-role">Cards are ordered: ' + ids.map(function (i) { return esc(data.cards[i].title); }).join(' → ') + '.</p>';
     }
 
     if (activeObjs.length) {
-      var rows = dedupRows(activeObjs);
       h += '<table class="why-table"><thead><tr><th>What the role asks for</th><th>Proof</th></tr></thead><tbody>' +
            rows.map(function (r) {
              var p = r[2] === '#stories'
@@ -415,6 +604,17 @@
                : (r[2] ? '<a href="' + esc(r[2]) + '" target="_blank" rel="noopener">' + esc(r[1]) + '</a>' : esc(r[1]));
              return '<tr><td>' + esc(r[0]) + '</td><td>' + p + '</td></tr>';
            }).join('') + '</tbody></table>';
+
+      var activeFileDisplay = (dynamic && !IS_IOS) ? currentPlan.pdfFilename : pdfName;
+      h += '<div class="why-filter-bar no-print">' +
+        '<span><strong>Active filter applied to résumé &amp; downloads:</strong> Summary lead + alignment table + Proof of Work #1–#3' +
+        (matchedProjectCount ? (' · ' + matchedProjectCount + ' matched projects highlighted') : '') +
+        ' · File: <code>' + esc(activeFileDisplay) + '</code></span>' +
+        (matchedProjectCount
+          ? '<button type="button" id="why-matched-only-btn" class="why-filter-toggle" aria-pressed="' + String(state.filterMatchedOnly) + '">' +
+            (state.filterMatchedOnly ? 'Showing matched projects only (Show all)' : 'Show matched projects only (' + matchedProjectCount + ')') + '</button>'
+          : '') +
+        '</div>';
     }
     why.innerHTML = h;
 
@@ -424,6 +624,13 @@
     if (whyDocx) whyDocx.addEventListener('click', function (e) { onDownloadClick(e, whyDocx, 'docx'); });
     var pBtn = document.getElementById('why-print-btn');
     if (pBtn) pBtn.addEventListener('click', function () { window.print(); });
+    var matchToggle = document.getElementById('why-matched-only-btn');
+    if (matchToggle) {
+      matchToggle.addEventListener('click', function () {
+        state.filterMatchedOnly = !state.filterMatchedOnly;
+        render(false);
+      });
+    }
     why.querySelectorAll('[data-open-stories]').forEach(function (a) {
       a.addEventListener('click', function (e) { e.preventDefault(); openStoriesTab(true); });
     });
@@ -464,6 +671,38 @@
     }
   }
 
+  function toggleRole(slug, replaceSingle) {
+    if (replaceSingle) {
+      var alreadyOnly = state.roles.length === 1 && state.roles[0] === slug && !state.pinnedCompanyRole;
+      state.roles = alreadyOnly ? [] : [slug];
+      state.pinnedCompanyRole = null;
+      state.manualLens = false;
+    } else {
+      var idx = state.roles.indexOf(slug);
+      if (idx === -1) state.roles.push(slug);
+      else state.roles.splice(idx, 1);
+    }
+    var combinedSlugs = (state.pinnedCompanyRole ? [state.pinnedCompanyRole] : []).concat(state.roles);
+    if (combinedSlugs.length === 1 && !state.manualLens) {
+      var r = data.roles[combinedSlugs[0]];
+      if (r) state.lens = r.lens;
+    } else if (combinedSlugs.length > 1) {
+      var eng = 0, cre = 0, comb = 0;
+      combinedSlugs.forEach(function (s) {
+        var l = data.roles[s] && data.roles[s].lens;
+        if (l === 'combined') comb++; else if (l === 'creative') cre++; else eng++;
+      });
+      if (comb > 0 || (eng > 0 && cre > 0)) state.lens = 'combined';
+      else if (!state.manualLens) state.lens = cre > 0 ? 'creative' : 'engineer';
+    }
+    if (state.lens === 'creative') {
+      var cr = document.querySelector('[data-creative-tab="resume"]'); if (cr) cr.click();
+    } else if (state.lens === 'combined') {
+      var cb = document.querySelector('[data-combined-tab="resume"]'); if (cb) cb.click();
+    }
+    render(true);
+  }
+
   lensBtns.forEach(function (b, idx) {
     b.addEventListener('click', function () { pickLens(b.dataset.lensBtn, false); });
     b.addEventListener('keydown', function (e) {
@@ -480,30 +719,13 @@
   });
 
   roleBtns.forEach(function (b) {
-    b.addEventListener('click', function () {
-      var slug = b.dataset.roleBtn;
-      var idx = state.roles.indexOf(slug);
-      if (idx === -1) state.roles.push(slug);
-      else state.roles.splice(idx, 1);
-      var combinedSlugs = (state.pinnedCompanyRole ? [state.pinnedCompanyRole] : []).concat(state.roles);
-      if (combinedSlugs.length === 1 && !state.manualLens) {
-        var r = data.roles[combinedSlugs[0]];
-        if (r) state.lens = r.lens;
-      } else if (combinedSlugs.length > 1) {
-        var eng = 0, cre = 0, comb = 0;
-        combinedSlugs.forEach(function (s) {
-          var l = data.roles[s] && data.roles[s].lens;
-          if (l === 'combined') comb++; else if (l === 'creative') cre++; else eng++;
-        });
-        if (comb > 0 || (eng > 0 && cre > 0)) state.lens = 'combined';
-        else if (!state.manualLens) state.lens = cre > 0 ? 'creative' : 'engineer';
-      }
-      if (state.lens === 'creative') {
-        var cr = document.querySelector('[data-creative-tab="resume"]'); if (cr) cr.click();
-      } else if (state.lens === 'combined') {
-        var cb = document.querySelector('[data-combined-tab="resume"]'); if (cb) cb.click();
-      }
-      render(true);
+    b.addEventListener('click', function () { toggleRole(b.dataset.roleBtn, false); });
+  });
+
+  document.querySelectorAll('[data-apply-role]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      toggleRole(btn.getAttribute('data-apply-role'), true);
+      if (why) why.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
   });
 
@@ -512,6 +734,7 @@
       state.roles = [];
       state.pinnedCompanyRole = null;
       state.manualLens = false;
+      state.filterMatchedOnly = false;
       render(true);
     });
   }
