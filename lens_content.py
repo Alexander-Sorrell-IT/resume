@@ -28,7 +28,7 @@ CARDS = {
     "proof-of-work": {"title": "ai-architect-proof-of-work", "line": "Reproducible AI-security and evaluation demos where every verdict is proven by execution: no LLM in any verdict path, no network at runtime. 418 tests.",
                       "href": "https://github.com/Alexander-Sorrell-IT/ai-architect-proof-of-work"},
     "kernel-boundary": {"title": "starreckon: kernel-enforced boundary",
-                        "line": "Local-only audit engine for AI-coding sessions where the no-egress guarantee is certified by the OS kernel (EPERM from a socket probe under sandbox-exec / unshare -rn) rather than an application boolean. 1,206 of 1,207 tests passing, zero dependencies, 3,354 npm downloads — reproducible with npx starreckon prove.",
+                        "line": "Local-only audit engine for AI-coding sessions where the no-egress guarantee is certified by the OS kernel (EPERM from a socket probe under sandbox-exec / unshare -rn) rather than an application boolean. 1,206 of 1,207 tests passing, zero dependencies — reproducible with npx starreckon prove.",
                         "href": "https://github.com/Alexander-Sorrell-IT/starreckon"},
     "payout-gate": {"title": "Refund agent that cannot be jailbroken", "line": "The payout function cannot receive an AI verdict: policy is re-derived deterministically server-side. 8 of 8 scripted adversarial attacks held, zero violations.",
                     "href": "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"},
@@ -41,7 +41,7 @@ CARDS = {
                    "line": "An adversarial patient that phones a healthcare voice agent and holds a real conversation; a role guard keeps the LLM caller in character while the grade is deterministic. Caught 8 findings in 10 calls with 0 false positives.",
                    "href": "https://github.com/Alexander-Sorrell-IT/doomcaller"},
     "starreckon-card": {"title": "starreckon audit card",
-                        "line": "Header QR code opens my verified Starreckon AI-coding audit card: 109.4 billion tokens of agent usage across 14,264 sessions and 1,290 hours, tracked locally by a zero-dependency audit instrument I built (3,354 npm downloads; 1,206 of 1,207 tests passing).",
+                        "line": "Header QR code opens my verified Starreckon AI-coding audit card: 109.4 billion tokens of agent usage across 14,264 sessions and 1,290 hours, tracked locally by a zero-dependency audit instrument I built (1,206 of 1,207 tests passing).",
                         "href": "https://github.com/Alexander-Sorrell-IT/starreckon"},
 }
 

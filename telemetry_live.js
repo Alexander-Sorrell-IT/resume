@@ -1,0 +1,258 @@
+/* Live per-visit PyPI & npm telemetry updater for all three resume hosts.
+ * Queries https://alexander-sorrell-resume.pages.dev/api/telemetry (CORS enabled,
+ * live PyPI + pypistats + npm fetch) on every page visit and updates the unified
+ * bottom SHIPPED TOOLING & VERIFIED DOWNLOADS section in place — showing BOTH
+ * total downloads with mirrors and direct downloads excluding PyPI mirrors.
+ */
+(function () {
+  'use strict';
+
+  var API_URL = (location.hostname === 'alexander-sorrell-resume.pages.dev')
+    ? '/api/telemetry'
+    : 'https://alexander-sorrell-resume.pages.dev/api/telemetry';
+
+  var PKG_ACCOUNT = {
+    'cli-enforcement': 'alexander-sorrell-it',
+    'cli-wikia': 'alexander-sorrell-it',
+    'cli-collective': 'alexander-sorrell-it',
+    'cli-fleet': 'alexander-sorrell-it',
+    'starforge-cli': 'alexander-sorrell-it',
+    'starreckon': 'alexander-sorrell-it',
+    'sitemap-mcp': 'matrixbuilderops',
+    'filelens-mcp': 'matrixbuilderops',
+    'verifier-mcp': 'matrixbuilderops',
+    'sorrell-engine-mcp': 'matrixbuilderops',
+    'package-telemetry': 'matrixbuilderops'
+  };
+
+  function fmt(n) {
+    return Number(n || 0).toLocaleString('en-US');
+  }
+
+  function fmt1(n) {
+    return Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  }
+
+  function sum(arr, fn) {
+    var t = 0;
+    for (var i = 0; i < arr.length; i++) t += Number(fn(arr[i]) || 0);
+    return t;
+  }
+
+  function avg(arr, fn) {
+    return arr.length ? (sum(arr, fn) / arr.length) : 0;
+  }
+
+  function setStatus(blocks, text, state) {
+    blocks.forEach(function (blk) {
+      var el = blk.querySelector('[data-telemetry-status]');
+      if (!el) return;
+      el.classList.remove('is-live', 'is-warn');
+      if (state) el.classList.add(state);
+      el.innerHTML = '<span class="telemetry-dot"></span>' + text;
+    });
+  }
+
+  function updateSummaryRow(tr, count, avgDays, avgLast, avgToday, avgMo, avgLife, totalLife, showRates) {
+    if (!tr) return;
+    var tds = tr.querySelectorAll('td');
+    if (tds.length < 8) return;
+    tds[1].textContent = count + ' pkgs';
+    tds[2].textContent = fmt1(avgDays) + 'd';
+    tds[3].textContent = showRates ? (fmt1(avgLast) + ' / day') : '—';
+    tds[4].textContent = showRates ? (fmt1(avgToday) + ' / day') : '—';
+    tds[5].textContent = showRates ? (fmt1(avgMo) + ' / mo') : '—';
+    tds[6].textContent = fmt1(avgLife) + ' / pkg';
+    tds[7].textContent = fmt(totalLife);
+  }
+
+  function applyLiveTelemetry(data, blocks) {
+    var pypiMap = {}, npmMap = {};
+    (data.pypi || []).forEach(function (p) { pypiMap[p.package] = p; });
+    (data.npm || []).forEach(function (p) { npmMap[p.package] = p; });
+
+    var dateStr = data.date || (data.timestamp ? data.timestamp.slice(0, 10) : '');
+    var timeStr = '';
+    if (data.timestamp) {
+      try {
+        var d = new Date(data.timestamp);
+        var hh = String(d.getUTCHours()).padStart(2, '0');
+        var mm = String(d.getUTCMinutes()).padStart(2, '0');
+        timeStr = dateStr + ' ' + hh + ':' + mm + ' UTC';
+      } catch (e) {
+        timeStr = dateStr;
+      }
+    }
+
+    blocks.forEach(function (blk) {
+      var scope = blk.getAttribute('data-telemetry-scope') || 'public';
+      var pypiList = (data.pypi || []).filter(function (p) {
+        return (scope === 'public' || PKG_ACCOUNT[p.package] === scope) && p.downloads_lifetime > 0;
+      });
+      var npmList = (data.npm || []).filter(function (p) {
+        return (scope === 'public' || PKG_ACCOUNT[p.package] === scope) && p.downloads_lifetime > 0;
+      });
+
+      // Only rewrite totals when every expected package in this scope returned valid live counts
+      var expectedPypi = (data.pypi || []).filter(function (p) { return scope === 'public' || PKG_ACCOUNT[p.package] === scope; }).length;
+      var expectedNpm = (data.npm || []).filter(function (p) { return scope === 'public' || PKG_ACCOUNT[p.package] === scope; }).length;
+
+      // Update each succeeded package row in the Metrics table
+      blk.querySelectorAll('tr[data-telemetry-pkg]').forEach(function (tr) {
+        var name = tr.getAttribute('data-telemetry-pkg');
+        var p = pypiMap[name] || npmMap[name];
+        if (!p || !p.downloads_lifetime) return;
+        var tds = tr.querySelectorAll('td');
+        if (tds.length < 11) return;
+        if (p.first_version && p.first_version !== 'N/A') tds[2].textContent = p.first_version;
+        if (p.first_date && p.first_date !== 'N/A') tds[3].textContent = p.first_date;
+        if (p.current_version && p.current_version !== 'N/A') tds[4].textContent = p.current_version;
+        if (p.current_date && p.current_date !== 'N/A') tds[5].textContent = p.current_date;
+        tds[6].textContent = p.days_live + 'd';
+        tds[7].textContent = fmt(p.downloads_last_day);
+        tds[8].textContent = fmt(p.downloads_current_day);
+        tds[9].textContent = fmt(p.downloads_per_month);
+        tds[10].textContent = fmt(p.downloads_lifetime);
+      });
+
+      if (pypiList.length !== expectedPypi || npmList.length !== expectedNpm) {
+        return; // keep snapshot totals intact if any package in scope failed live fetch
+      }
+
+      var pypiTot = sum(pypiList, function (p) { return p.downloads_lifetime; });
+      var pypiDirect = sum(pypiList, function (p) { return p.downloads_direct; }) || (pypiList.length ? (data.pypi_without_mirrors || 0) : 0);
+      var npmTot = sum(npmList, function (p) { return p.downloads_lifetime; });
+      var allList = pypiList.concat(npmList);
+      var totWith = pypiTot + npmTot;
+      var totDirect = pypiDirect + npmTot;
+      var totalRel = sum(allList, function (p) { return p.total_releases; });
+
+      // Update unified summary bullet
+      var sumEl = blk.querySelector('[data-telemetry-summary="1"] .bullet-content');
+      if (sumEl) {
+        if (pypiList.length) {
+          sumEl.innerHTML =
+            '<strong>' + fmt(totWith) + ' lifetime downloads with mirrors (' + fmt(totDirect) + ' direct excluding PyPI mirrors)</strong> ' +
+            'across ' + allList.length + ' published packages and ' + totalRel + ' releases on PyPI and npm ' +
+            '(live registry pull, ' + dateStr + ') — PyPI: ' + fmt(pypiTot) + ' with mirrors / ' + fmt(pypiDirect) + ' direct · npm: ' + fmt(npmTot) + '.';
+        } else {
+          sumEl.innerHTML =
+            '<strong>' + fmt(npmTot) + ' lifetime downloads</strong> ' +
+            'across ' + allList.length + ' published packages and ' + totalRel + ' releases on npm ' +
+            '(live registry pull, ' + dateStr + ').';
+        }
+      }
+
+      // Update Averages & Summary rows
+      if (pypiList.length) {
+        updateSummaryRow(
+          blk.querySelector('tr[data-telemetry-cat="pypi-with-mirrors"]'),
+          pypiList.length,
+          avg(pypiList, function (p) { return p.days_live; }),
+          avg(pypiList, function (p) { return p.downloads_last_day; }),
+          avg(pypiList, function (p) { return p.downloads_current_day; }),
+          avg(pypiList, function (p) { return p.downloads_per_month; }),
+          pypiTot / pypiList.length,
+          pypiTot,
+          true
+        );
+        updateSummaryRow(
+          blk.querySelector('tr[data-telemetry-cat="pypi-direct"]'),
+          pypiList.length,
+          avg(pypiList, function (p) { return p.days_live; }),
+          0, 0, 0,
+          pypiDirect / pypiList.length,
+          pypiDirect,
+          false
+        );
+      }
+      if (npmList.length) {
+        updateSummaryRow(
+          blk.querySelector('tr[data-telemetry-cat="npm"]'),
+          npmList.length,
+          avg(npmList, function (p) { return p.days_live; }),
+          avg(npmList, function (p) { return p.downloads_last_day; }),
+          avg(npmList, function (p) { return p.downloads_current_day; }),
+          avg(npmList, function (p) { return p.downloads_per_month; }),
+          npmTot / npmList.length,
+          npmTot,
+          true
+        );
+      }
+      if (pypiList.length) {
+        updateSummaryRow(
+          blk.querySelector('tr[data-telemetry-cat="all-with-mirrors"]'),
+          allList.length,
+          avg(allList, function (p) { return p.days_live; }),
+          avg(allList, function (p) { return p.downloads_last_day; }),
+          avg(allList, function (p) { return p.downloads_current_day; }),
+          avg(allList, function (p) { return p.downloads_per_month; }),
+          totWith / allList.length,
+          totWith,
+          true
+        );
+        updateSummaryRow(
+          blk.querySelector('tr[data-telemetry-cat="all-direct"]'),
+          allList.length,
+          avg(allList, function (p) { return p.days_live; }),
+          0, 0, 0,
+          totDirect / allList.length,
+          totDirect,
+          false
+        );
+      } else {
+        updateSummaryRow(
+          blk.querySelector('tr[data-telemetry-cat="all-ecosystem"]'),
+          allList.length,
+          avg(allList, function (p) { return p.days_live; }),
+          avg(allList, function (p) { return p.downloads_last_day; }),
+          avg(allList, function (p) { return p.downloads_current_day; }),
+          avg(allList, function (p) { return p.downloads_per_month; }),
+          npmTot / allList.length,
+          npmTot,
+          true
+        );
+      }
+
+      // Update cURL verification comments with fresh totals
+      var wmEl = blk.querySelector('[data-telemetry-with-mirrors-comment="1"]');
+      if (wmEl && pypiList.length) {
+        wmEl.textContent = '# 1. PyPI Verification (pypistats API, no key) — reproduces PyPI with mirrors (' + fmt(pypiTot) + ' across ' + pypiList.length + ' packages):';
+      }
+      var dirEl = blk.querySelector('[data-telemetry-direct-comment="1"]');
+      if (dirEl && pypiList.length) {
+        dirEl.textContent = '#    direct / without mirrors, the four PyPI packages total ' + fmt(pypiDirect) + ':';
+      }
+    });
+
+    if (data.partial) {
+      setStatus(blocks, 'Partially refreshed (' + timeStr + ') — some upstream registry endpoints were temporarily unavailable', 'is-warn');
+    } else {
+      setStatus(blocks, 'Live registry pull · verified from PyPI &amp; npm (' + timeStr + ')', 'is-live');
+    }
+  }
+
+  function init() {
+    var blocks = Array.prototype.slice.call(document.querySelectorAll('.telemetry-section-block[data-telemetry-scope]'));
+    if (!blocks.length || typeof fetch !== 'function') return;
+
+    fetch(API_URL, { mode: 'cors' })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        return resp.json();
+      })
+      .then(function (data) {
+        if (!data || (!data.pypi && !data.npm)) throw new Error('Invalid telemetry payload');
+        applyLiveTelemetry(data, blocks);
+      })
+      .catch(function () {
+        setStatus(blocks, 'Verified registry snapshot shown — live refresh unavailable in this environment', 'is-warn');
+      });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();

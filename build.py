@@ -143,6 +143,23 @@ def parse_docx_resume(file_path):
     paras = [clean(p.text) for p in doc.paragraphs if clean(p.text)]
     return skills, paras
 
+def _telemetry_cat_slug(cat):
+    c = cat.strip().lower()
+    if "pypi" in c and "direct" in c:
+        return "pypi-direct"
+    if "pypi" in c:
+        return "pypi-with-mirrors"
+    if "npm" in c:
+        return "npm"
+    if "all" in c and "direct" in c:
+        return "all-direct"
+    if "all" in c and "mirror" in c:
+        return "all-with-mirrors"
+    if "all ecosystem" in c:
+        return "all-ecosystem"
+    return ""
+
+
 def render_pipe_table(pipe_lines, title=""):
     rows = []
     for l in pipe_lines:
@@ -155,20 +172,35 @@ def render_pipe_table(pipe_lines, title=""):
         
     headers = rows[0]
     data_rows = rows[1:]
+    tbl_kind = ""
+    if headers and headers[0] == "Type" and len(headers) >= 10:
+        tbl_kind = "metrics"
+    elif headers and headers[0] == "Category":
+        tbl_kind = "summary"
+    elif headers and headers[0] == "Type" and len(headers) == 3:
+        tbl_kind = "directory"
+    tbl_attr = f" data-telemetry-table='{tbl_kind}'" if tbl_kind else ""
     
     out = ["<div class='resume-table-wrapper'>"]
     if title:
         out.append(f"<h4 class='table-title'>{html.escape(title)}</h4>")
-    out.append("<div class='table-scroll' tabindex='0'><table class='resume-data-table'>")
+    out.append(f"<div class='table-scroll' tabindex='0'><table class='resume-data-table'{tbl_attr}>")
     out.append("<thead><tr>")
     for h in headers:
         out.append(f"<th>{html.escape(h)}</th>")
     out.append("</tr></thead><tbody>")
     
     for r in data_rows:
-        is_highlight = any(kw in "".join(r).upper() for kw in ["TOTAL", "ALL ECOSYSTEM", "AVERAGES"])
+        is_highlight = any(kw in "".join(r).upper() for kw in ["TOTAL", "ALL ECOSYSTEM", "ALL (", "AVERAGES"])
         row_cls = " class='highlight-row'" if is_highlight else ""
-        out.append(f"<tr{row_cls}>")
+        row_attr = ""
+        if tbl_kind == "metrics" and len(r) >= 2:
+            row_attr = f" data-telemetry-pkg='{html.escape(r[1])}'"
+        elif tbl_kind == "summary" and r:
+            slug = _telemetry_cat_slug(r[0])
+            if slug:
+                row_attr = f" data-telemetry-cat='{slug}'"
+        out.append(f"<tr{row_cls}{row_attr}>")
         for idx, cell in enumerate(r):
             if idx == 0 and cell.lower() in ["pip", "npx"]:
                 badge_cls = "badge-pip" if cell.lower() == "pip" else "badge-npx"
@@ -204,7 +236,7 @@ def render_projects_block_html(project_spec):
     return "\n".join(out)
 
 
-def render_resume_body(skills, paras):
+def render_resume_body(skills, paras, telemetry_scope=None):
     """
     Renders paragraphs faithfully following the exact sequence of the document.
     """
@@ -212,6 +244,7 @@ def render_resume_body(skills, paras):
     i = 0
     n = len(paras)
     in_projects = False
+    in_telemetry = False
     
     while i < n:
         p = paras[i]
@@ -230,7 +263,17 @@ def render_resume_body(skills, paras):
                 html_out.append("</div>")
                 in_projects = False
 
+            if telemetry_scope and not in_telemetry and p.startswith("SHIPPED TOOLING"):
+                html_out.append(f"<div class='telemetry-section-block' data-telemetry-scope='{html.escape(telemetry_scope)}'>")
+                in_telemetry = True
+
             html_out.append(f"<h3 class='resume-heading'>{html.escape(p)}</h3>")
+
+            if in_telemetry and p.startswith("SHIPPED TOOLING"):
+                html_out.append(
+                    "<p class='telemetry-live-status no-print' data-telemetry-status>"
+                    "<span class='telemetry-dot'></span>Refreshing live counts from PyPI &amp; npm…</p>"
+                )
             
             # If this is Skills section, inject skills table right after
             if "TECHNICAL SKILLS" in p and skills:
@@ -283,6 +326,21 @@ def render_resume_body(skills, paras):
         # Bullet item
         if p.startswith("•") or p.startswith("-"):
             clean_b = re.sub(r"^[•\-\*]\s*", "", p)
+            if in_telemetry and "lifetime downloads" in clean_b:
+                m_dl = re.match(r"^([\d,]+ lifetime downloads(?:\s+with mirrors \([^)]+\))?)\s*(.*)", clean_b)
+                if m_dl:
+                    head, tail = m_dl.groups()
+                    html_out.append(
+                        f"<div class='resume-bullet' data-telemetry-summary='1'><span class='bullet-dot'>•</span>"
+                        f"<div class='bullet-content'><strong>{html.escape(head)}</strong> {linkify(tail)}</div></div>"
+                    )
+                else:
+                    html_out.append(
+                        f"<div class='resume-bullet' data-telemetry-summary='1'><span class='bullet-dot'>•</span>"
+                        f"<div class='bullet-content'>{linkify(clean_b)}</div></div>"
+                    )
+                i += 1
+                continue
             match = re.match(r"^([^.:]{4,55}[.:])\s*(.*)", clean_b)
             if match:
                 head, tail = match.groups()
@@ -313,10 +371,18 @@ def render_resume_body(skills, paras):
             continue
             
         # Standard paragraph
-        html_out.append(f"<p class='resume-p'>{linkify(p)}</p>")
+        extra_p_attr = ""
+        if in_telemetry:
+            if p.startswith("# 1. PyPI Verification"):
+                extra_p_attr = " data-telemetry-with-mirrors-comment='1'"
+            elif "direct / without mirrors" in p or "without mirrors, the four PyPI" in p:
+                extra_p_attr = " data-telemetry-direct-comment='1'"
+        html_out.append(f"<p class='resume-p'{extra_p_attr}>{linkify(p)}</p>")
         i += 1
 
     if in_projects:
+        html_out.append("</div>")
+    if in_telemetry:
         html_out.append("</div>")
 
     return "\n".join(html_out)
@@ -531,7 +597,8 @@ def render_doc_sheet(cfg, active=True, extra_attrs=""):
     """Render any .docx resume faithfully with matching header, QR, and download bar."""
     src_docx = os.path.join(ROOT, cfg["docx_src"])
     skills, paras = parse_docx_resume(src_docx)
-    rendered_body = render_resume_body(skills, paras)
+    t_scope = "public" if cfg["id"] == "combined" else None
+    rendered_body = render_resume_body(skills, paras, telemetry_scope=t_scope)
     role_line = cfg.get("role_line", "AI Principal / Builder / Breaker — Verification &amp; Evaluation")
     active_cls = "active" if active else ""
     id_attr = f' id="{cfg["id"]}"' if not extra_attrs else ""
@@ -818,7 +885,7 @@ def build_all():
         qr_html = STARRECKON_QR_HTML
         skills, paras = parse_docx_resume(src_docx)
         
-        rendered_body = render_resume_body(skills, paras)
+        rendered_body = render_resume_body(skills, paras, telemetry_scope=cfg["id"])
         active_cls = "active" if cfg["default"] else ""
         
         tab_buttons.append(f"""
@@ -989,7 +1056,8 @@ def build_all():
         sys.exit("creative lens / cards still have TODO placeholders")
     LENS_JS = (f'<script id="lens-data" type="application/json">{lens_data}</script>'
                f'<script>{open(os.path.join(ROOT, "resume_export.js"), encoding="utf-8").read()}</script>'
-               f'<script>{open(os.path.join(ROOT, "lens.js"), encoding="utf-8").read()}</script>')
+               f'<script>{open(os.path.join(ROOT, "lens.js"), encoding="utf-8").read()}</script>'
+               f'<script>{open(os.path.join(ROOT, "telemetry_live.js"), encoding="utf-8").read()}</script>')
 
     index_html = f"""<!DOCTYPE html>
 <html lang="en">

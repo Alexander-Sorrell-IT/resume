@@ -61,7 +61,7 @@ PROJECTS = {
             "via npx starreckon prove), with INCONCLUSIVE as the designed failure mode instead of PASS. "
             "Zero runtime dependencies and cryptographic allowlist pins."
         ),
-        "meta": "JavaScript 50,537 · HTML 1,748 · Python 436 lines · 1,206/1,207 tests passing · 3,354 npm downloads · github.com/Alexander-Sorrell-IT/starreckon",
+        "meta": "JavaScript 50,537 · HTML 1,748 · Python 436 lines · 1,206/1,207 tests passing · npx starreckon · github.com/Alexander-Sorrell-IT/starreckon",
     },
     "starforge": {
         "title": "starforge",
@@ -73,7 +73,7 @@ PROJECTS = {
             "variance on output tokens. Designed to fail INCONCLUSIVE rather than silently passing when "
             "schemas or log formats diverge."
         ),
-        "meta": "JavaScript · 4,981 npm downloads (npx starforge-cli) · github.com/Alexander-Sorrell-IT/starreckon-core",
+        "meta": "JavaScript · npx starforge-cli · github.com/Alexander-Sorrell-IT/starreckon-core",
     },
     "transcript-truth": {
         "title": "transcript-truth",
@@ -134,13 +134,12 @@ PROJECTS = {
         "title": "groundwork (MCP Servers & Package Telemetry Suite)",
         "desc": (
             "Production suite of five published npm tools giving AI agents structured awareness of "
-            "websites, files, and compliance rules without token blowup: sitemap-mcp (1,202 downloads), "
-            "filelens-mcp (1,187 downloads, single-call AST/structural reading), verifier-mcp (253 "
-            "downloads, deterministic EU e-invoice compliance, DevNetwork 2026), sorrell-engine-mcp "
-            "(236 downloads, OpenAI WebMCP Challenge), and package-telemetry (2,013 downloads, the live "
-            "PyPI/npm verifier backing every download metric on this résumé)."
+            "websites, files, and compliance rules without token blowup: sitemap-mcp (website topology), "
+            "filelens-mcp (single-call AST/structural reading), verifier-mcp (deterministic EU e-invoice "
+            "compliance, DevNetwork 2026), sorrell-engine-mcp (OpenAI WebMCP Challenge), and "
+            "package-telemetry (the live PyPI/npm verifier behind the download metrics section below)."
         ),
-        "meta": "Python 5,735 · JavaScript 3,510 · TypeScript 2,958 lines · 146 tests passing · 4,891 npm downloads · github.com/matrixbuilderops/groundwork",
+        "meta": "Python 5,735 · JavaScript 3,510 · TypeScript 2,958 lines · 146 tests passing · 5 npm packages · github.com/matrixbuilderops/groundwork",
     },
     "CLI-Fleet": {
         "title": "CLI-Fleet",
@@ -151,7 +150,7 @@ PROJECTS = {
             "enforcement (wrapping fleetcode, cli-enforcement, and cli-wikia) so parallel teams "
             "coordinate cleanly without clobbering shared workspace state."
         ),
-        "meta": "Shell 1,610 · Python 1,512 lines · 214/215 tests passing · 7,182 PyPI downloads (cli-fleet) · github.com/Alexander-Sorrell-IT/CLI-Fleet",
+        "meta": "Shell 1,610 · Python 1,512 lines · 214/215 tests passing · PyPI cli-fleet · github.com/Alexander-Sorrell-IT/CLI-Fleet",
     },
     "models4me": {
         "title": "models4me",
@@ -252,16 +251,16 @@ PROJECTS = {
             "coding CLIs (Claude, DeepSeek, Copilot, ChatGPT, Gemini) with model discovery, version "
             "lookup, and zero hardcoded per-model lookup tables."
         ),
-        "meta": "Python 2,884 lines · 83 tests passing · 9,427 PyPI downloads (cli-wikia) · github.com/Alexander-Sorrell-IT/CLI-Wikia",
+        "meta": "Python 2,884 lines · 83 tests passing · PyPI cli-wikia · github.com/Alexander-Sorrell-IT/CLI-Wikia",
     },
     "CLI-Collective": {
         "title": "CLI-Collective",
         "desc": (
             "Single-install meta-package and daemon supervisor bundling the complete AI coding-agent "
             "operational stack — offline reference wiki (cli-wikia), hook-level behavioral enforcement "
-            "(cli-enforcement, 10,565 PyPI downloads), and parallel team orchestration (cli-fleet)."
+            "(cli-enforcement), and parallel team orchestration (cli-fleet)."
         ),
-        "meta": "Python 412 lines · 14 tests passing · 7,589 PyPI downloads (cli-collective) · github.com/Alexander-Sorrell-IT/CLI-Collective",
+        "meta": "Python 412 lines · 14 tests passing · PyPI cli-collective · github.com/Alexander-Sorrell-IT/CLI-Collective",
     },
     # Shipped npm packages inside matrixbuilderops/groundwork (used on the matrixbuilderops sub-tab)
     "sitemap-mcp": {
@@ -271,7 +270,7 @@ PROJECTS = {
             "tool call without raw HTML token blowup. Built in TypeScript on @modelcontextprotocol/sdk "
             "with schema validation and published directly to npm."
         ),
-        "meta": "TypeScript · 1,202 npm downloads (npx sitemap-mcp) · github.com/matrixbuilderops/groundwork",
+        "meta": "TypeScript · npx sitemap-mcp · github.com/matrixbuilderops/groundwork",
     },
     "filelens-mcp": {
         "title": "filelens-mcp (via groundwork)",
@@ -279,16 +278,16 @@ PROJECTS = {
             "MCP server collapsing multi-step repository inspection into single-call AST and structural "
             "file queries so coding agents navigate large codebases accurately with minimal context waste."
         ),
-        "meta": "TypeScript · 1,187 npm downloads (npx filelens-mcp) · github.com/matrixbuilderops/groundwork",
+        "meta": "TypeScript · npx filelens-mcp · github.com/matrixbuilderops/groundwork",
     },
     "package-telemetry": {
         "title": "package-telemetry (via groundwork)",
         "desc": (
             "Cross-registry live telemetry engine querying PyPI and npm APIs directly to audit release "
-            "history, age, and lifetime download counts. Produces the verified telemetry tables and "
-            "independent cURL check endpoints published on this résumé."
+            "history, age, and lifetime install metrics. Produces the verified telemetry tables and "
+            "independent cURL check endpoints in the bottom section."
         ),
-        "meta": "Python · JavaScript · 2,013 npm downloads (npx package-telemetry) · github.com/matrixbuilderops/groundwork",
+        "meta": "Python · JavaScript · npx package-telemetry · github.com/matrixbuilderops/groundwork",
     },
     "verifier-mcp": {
         "title": "verifier-mcp (via groundwork)",
@@ -296,7 +295,7 @@ PROJECTS = {
             "Deterministic EU e-invoice compliance engine and paradox resolver exposed as an MCP tool "
             "(DevNetwork 2026), returning code-checked validation verdicts instead of probabilistic guesses."
         ),
-        "meta": "TypeScript · 253 npm downloads (npx verifier-mcp) · github.com/matrixbuilderops/groundwork",
+        "meta": "TypeScript · npx verifier-mcp · github.com/matrixbuilderops/groundwork",
     },
     "sorrell-engine-mcp": {
         "title": "sorrell-engine-mcp (via groundwork)",
@@ -304,7 +303,7 @@ PROJECTS = {
             "Browser-native neural OS and Tiny Model Swarm MCP runtime built for the OpenAI WebMCP "
             "Challenge, exposing structured local model coordination over the Model Context Protocol."
         ),
-        "meta": "TypeScript · 236 npm downloads (npx sorrell-engine-mcp) · github.com/matrixbuilderops/groundwork",
+        "meta": "TypeScript · npx sorrell-engine-mcp · github.com/matrixbuilderops/groundwork",
     },
 }
 
@@ -367,7 +366,7 @@ BASE_PROJECT_SETS = {
         "heading": "SELECTED PROJECTS (MATRIXBUILDEROPS)",
         "intro": (
             "Production MCP servers and live package-telemetry tooling published from "
-            "github.com/matrixbuilderops (5 npm packages, 4,891 lifetime downloads, 146 automated tests), "
+            "github.com/matrixbuilderops (5 npm packages, 146 automated tests), "
             "plus Touchstone (private repository on this account — not public)."
         ),
         "groups": [

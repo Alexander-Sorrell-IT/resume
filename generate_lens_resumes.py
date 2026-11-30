@@ -7,6 +7,7 @@ Idempotent: safe to re-run without duplicating bullets or sections.
 """
 
 import copy
+import json
 import re
 import os
 import shutil
@@ -416,8 +417,373 @@ BASE_DOC_PROJECT_KEYS = {
     "Alexander Sorrell Resume — Public (matrixbuilderops)": "matrixbuilderops",
 }
 
+TELEMETRY_SNAPSHOT_PATH = os.path.join(ROOT, "telemetry_snapshot.json")
 
-def update_engineer_docx(path, include_primary_projects=True, scrub_no_talk=True, project_set_key=None):
+PACKAGE_ACCOUNTS = {
+    "cli-enforcement": "alexander-sorrell-it",
+    "cli-wikia": "alexander-sorrell-it",
+    "cli-collective": "alexander-sorrell-it",
+    "cli-fleet": "alexander-sorrell-it",
+    "starforge-cli": "alexander-sorrell-it",
+    "starreckon": "alexander-sorrell-it",
+    "sitemap-mcp": "matrixbuilderops",
+    "filelens-mcp": "matrixbuilderops",
+    "verifier-mcp": "matrixbuilderops",
+    "sorrell-engine-mcp": "matrixbuilderops",
+    "package-telemetry": "matrixbuilderops",
+}
+
+PACKAGE_DESCRIPTIONS = {
+    "cli-enforcement": "Model-agnostic hook-level behavioral enforcement engine for AI coding agents.",
+    "cli-wikia": "Offline, pip-installable reference wiki & search index for AI CLIs (Claude, Gemini, Copilot, DeepSeek).",
+    "cli-collective": "The Collective bundle: knowledge (cli-wikia) + control (cli-enforcement) + parallel execution (cli-fleet).",
+    "cli-fleet": "Hardware-aware parallel Claude Code agent orchestration via shared filesystem mailboxes.",
+    "starforge-cli": "Verification CLI auditing AI-coding telemetry with kernel-enforced no-egress proof.",
+    "sitemap-mcp": "MCP server providing website structural awareness without HTML token explosion.",
+    "filelens-mcp": "MCP server for single-call intelligent AST & structural file reading.",
+    "starreckon": "Local-only developer wrapped analyzer for disk logs (Claude Code, Cowork, Codex).",
+    "verifier-mcp": "Deterministic EU e-invoice compliance engine and paradox resolver (DevNetwork 2026).",
+    "sorrell-engine-mcp": "Browser-native neural OS & Tiny Model Swarm runtime (OpenAI WebMCP Challenge).",
+    "package-telemetry": "Cross-registry package telemetry engine for tracking PyPI and NPM package metrics, releases, and downloads.",
+}
+
+
+def load_telemetry_snapshot():
+    if not os.path.exists(TELEMETRY_SNAPSHOT_PATH):
+        raise RuntimeError(f"Missing live telemetry snapshot: {TELEMETRY_SNAPSHOT_PATH}")
+    with open(TELEMETRY_SNAPSHOT_PATH, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _format_telemetry_tables(pypi_rows, npm_rows, pypi_direct):
+    """Build exact 148-char aligned monospace tables (Metrics, Averages & Summary, Program Directory)."""
+    W = 148
+    eq = "=" * W
+    dash = "─" * W
+
+    def pkg_line(prefix, p):
+        name = p["package"]
+        # Fit 18-char names like sorrell-engine-mcp cleanly without overflowing column width
+        name_col = f" {name:<17}" if len(name) <= 17 else f" {name:<18}"
+        sep = " │" if len(name) <= 17 else "│"
+        return (
+            f"{prefix:<6} │{name_col}{sep} {p['first_version']:<10} │ {p['first_date']:<11} │ "
+            f"{p['current_version']:<10} │ {p['current_date']:<11} │ {str(p['days_live']) + 'd':>10} │ "
+            f"{p['downloads_last_day']:>10,} │ {p['downloads_current_day']:>8,} │ "
+            f"{p['downloads_per_month']:>12,} │ {p['downloads_lifetime']:>13,}"
+        )
+
+    lines = [
+        eq,
+        "ALEXANDER SORRELL — PACKAGE METRICS & TELEMETRY".center(W),
+        eq,
+        "Type   │ Package           │ First Rel. │ First Date  │ Current    │ Updated     │  Days Live │   Last Day │    Today │   DL / Month │   Lifetime DL",
+        dash,
+    ]
+    for p in pypi_rows:
+        lines.append(pkg_line("pip", p))
+    if pypi_rows and npm_rows:
+        lines.append(dash)
+    for p in npm_rows:
+        lines.append(pkg_line("npx", p))
+    lines.append(eq)
+
+    def avg_row(cat, items, total_override=None, show_rates=True):
+        n = len(items)
+        avg_days = sum(i["days_live"] for i in items) / n if n else 0.0
+        tot_life = total_override if total_override is not None else sum(i["downloads_lifetime"] for i in items)
+        avg_life = tot_life / n if n else 0.0
+        if show_rates:
+            avg_ld = f"{(sum(i['downloads_last_day'] for i in items) / n):.1f} / day"
+            avg_td = f"{(sum(i['downloads_current_day'] for i in items) / n):.1f} / day"
+            avg_mo = f"{(sum(i['downloads_per_month'] for i in items) / n):.1f} / mo"
+        else:
+            avg_ld = "—"
+            avg_td = "—"
+            avg_mo = "—"
+        return (
+            f"{cat:<22} │ {str(n) + ' pkgs':>8} │ {avg_days:>11.1f}d │ {avg_ld:>12} │ {avg_td:>10} │ "
+            f"{avg_mo:>14} │ {f'{avg_life:,.1f} / pkg':>18} │ {tot_life:>16,}"
+        )
+
+    all_rows = pypi_rows + npm_rows
+    lines.extend([
+        "AVERAGES & SUMMARY".center(W),
+        eq,
+        f"{'Category':<22} │ {'Packages':>8} │ {'Avg Days':>12} │ {'Avg Last Day':>12} │ {'Avg Today':>10} │ {'Avg DL / Month':>14} │ {'Avg Lifetime / Pkg':>18} │ {'Total Lifetime DL':>16}",
+        dash,
+    ])
+    if pypi_rows:
+        lines.append(avg_row("PyPI (with mirrors)", pypi_rows))
+        lines.append(avg_row("PyPI (direct, no mirr)", pypi_rows, total_override=pypi_direct, show_rates=False))
+    if npm_rows:
+        lines.append(avg_row("NPM (npx)", npm_rows))
+    lines.append(dash)
+    if pypi_rows:
+        tot_with = sum(i["downloads_lifetime"] for i in all_rows)
+        tot_direct = pypi_direct + sum(i["downloads_lifetime"] for i in npm_rows)
+        lines.append(avg_row("ALL (with mirrors)", all_rows, total_override=tot_with))
+        lines.append(avg_row("ALL (direct, no mirr)", all_rows, total_override=tot_direct, show_rates=False))
+    else:
+        lines.append(avg_row("ALL ECOSYSTEM", all_rows))
+    lines.append(eq)
+
+    lines.extend([
+        eq,
+        "PROGRAM DIRECTORY & WHAT THEY DO".center(W),
+        eq,
+        f"{'Type':<6} │ {'Package':<19} │ What It Does / Architecture",
+        dash,
+    ])
+    for p in pypi_rows:
+        desc = PACKAGE_DESCRIPTIONS.get(p["package"], p.get("description", ""))
+        lines.append(f"{'pip':<6} │ {p['package']:<19} │ {desc}")
+    if pypi_rows and npm_rows:
+        lines.append(dash)
+    for p in npm_rows:
+        desc = PACKAGE_DESCRIPTIONS.get(p["package"], p.get("description", ""))
+        lines.append(f"{'npx':<6} │ {p['package']:<19} │ {desc}")
+    lines.append(eq)
+    return lines
+
+
+def replace_bottom_telemetry_section(doc, snapshot, scope_key):
+    """Merge old SHIPPED TOOLING & PUBLIC ADOPTION + Verified Package Telemetry appendix into
+    EDUCATION & CERTIFICATIONS followed by ONE unified bottom section:
+    SHIPPED TOOLING & VERIFIED DOWNLOADS (reporting both with-mirrors and direct totals once)."""
+    paras = list(doc.paragraphs)
+    start_idx = next(
+        (
+            i for i, p in enumerate(paras)
+            if p.text.strip().startswith(("SHIPPED TOOLING", "EDUCATION & CERTIFICATIONS"))
+            and p.text.strip().isupper()
+        ),
+        None,
+    )
+    if start_idx is None:
+        return False
+
+    p_heading_tpl = copy.deepcopy(doc.paragraphs[0])
+    p_normal_tpl = copy.deepcopy(doc.paragraphs[1])
+    p_bullet_tpl = copy.deepcopy(doc.paragraphs[3])
+    p_mono_tpl = next((copy.deepcopy(p) for p in paras[start_idx:] if "│" in p.text), copy.deepcopy(p_normal_tpl))
+    p_small_tpl = next(
+        (copy.deepcopy(p) for p in paras[start_idx:] if p.text.strip().startswith("Anyone can query")),
+        copy.deepcopy(p_normal_tpl),
+    )
+    p_code_tpl = next(
+        (copy.deepcopy(p) for p in paras[start_idx:] if p.text.strip().startswith("curl ")),
+        copy.deepcopy(p_mono_tpl),
+    )
+    p_break_tpl = next(
+        (copy.deepcopy(p._p) for p in paras[start_idx:] if p._p.xpath(".//w:br[@w:type='page']")),
+        None,
+    )
+    if p_break_tpl is None:
+        p_break_tpl = OxmlElement("w:p")
+        r = OxmlElement("w:r")
+        br = OxmlElement("w:br")
+        br.set("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}type", "page")
+        r.append(br)
+        p_break_tpl.append(r)
+
+    body = doc.element.body
+    sectPr = body.find("{http://schemas.openxmlformats.org/wordprocessingml/2006/main}sectPr")
+    for old_p in paras[start_idx:]:
+        old_p._p.getparent().remove(old_p._p)
+
+    def append_el(el):
+        if sectPr is not None:
+            sectPr.addprevious(el)
+        else:
+            body.append(el)
+
+    pypi_all = snapshot.get("pypi", [])
+    npm_all = snapshot.get("npm", [])
+    if scope_key == "public":
+        pypi_rows, npm_rows = list(pypi_all), list(npm_all)
+    else:
+        pypi_rows = [p for p in pypi_all if PACKAGE_ACCOUNTS.get(p["package"]) == scope_key]
+        npm_rows = [p for p in npm_all if PACKAGE_ACCOUNTS.get(p["package"]) == scope_key]
+
+    pypi_tot = sum(p["downloads_lifetime"] for p in pypi_rows)
+    pypi_direct = snapshot.get("pypi_without_mirrors", 0) if pypi_rows else 0
+    npm_tot = sum(p["downloads_lifetime"] for p in npm_rows)
+    tot_with = pypi_tot + npm_tot
+    tot_direct = pypi_direct + npm_tot
+    n_pkgs = len(pypi_rows) + len(npm_rows)
+    n_rel = sum(p["total_releases"] for p in pypi_rows + npm_rows)
+    date_str = snapshot["timestamp"][:10]
+    scope_lbl = "PyPI & npm live registries" if (pypi_rows and npm_rows) else ("PyPI live registry" if pypi_rows else "npm live registry")
+
+    # 1. EDUCATION & CERTIFICATIONS right after SELECTED PROJECTS
+    append_el(_add_keep_next(clone_para_with_runs(p_heading_tpl, [("EDUCATION & CERTIFICATIONS", True, 8.0)])))
+    append_el(clone_para_with_runs(
+        p_normal_tpl,
+        [("B.S., Integrative Studies — University of North Texas · 2019 · CompTIA Security+ · Network+ · A+", False, 7.5)],
+    ))
+
+    # 2. Clean page break before the unified bottom telemetry & verification section
+    append_el(p_break_tpl)
+
+    # 3. ONE unified bottom section: SHIPPED TOOLING & VERIFIED DOWNLOADS
+    append_el(_add_keep_next(clone_para_with_runs(p_heading_tpl, [("SHIPPED TOOLING & VERIFIED DOWNLOADS", True, 8.0)])))
+    if pypi_rows:
+        append_el(clone_para_with_runs(
+            p_bullet_tpl,
+            [
+                ("• ", False, 7.5),
+                (f"{tot_with:,} lifetime downloads with mirrors ({tot_direct:,} direct excluding PyPI mirrors)", True, 7.5),
+                (
+                    f" across {n_pkgs} published packages and {n_rel} releases on PyPI and npm "
+                    f"(live registry pull, {date_str}) — PyPI: {pypi_tot:,} with mirrors / {pypi_direct:,} direct · npm: {npm_tot:,}.",
+                    False, 7.5,
+                ),
+            ],
+        ))
+        append_el(clone_para_with_runs(
+            p_bullet_tpl,
+            [
+                ("• ", False, 7.5),
+                ("Methodology & source:", True, 7.5),
+                (
+                    " Gross PyPI figures include registry mirrors and CI runs; both gross (with mirrors) and direct "
+                    "(excluding PyPI mirrors) totals are reported as directional proof of real-world usage, not audited "
+                    "human seats. Live registry pull via package_telemetry.py.",
+                    False, 7.5,
+                ),
+            ],
+        ))
+    else:
+        append_el(clone_para_with_runs(
+            p_bullet_tpl,
+            [
+                ("• ", False, 7.5),
+                (f"{npm_tot:,} lifetime downloads", True, 7.5),
+                (f" across {n_pkgs} published packages and {n_rel} releases on npm (live registry pull, {date_str}).", False, 7.5),
+            ],
+        ))
+        append_el(clone_para_with_runs(
+            p_bullet_tpl,
+            [
+                ("• ", False, 7.5),
+                ("Methodology & source:", True, 7.5),
+                (
+                    " Gross npm figures include registry mirrors and CI runs; volunteered as directional proof of "
+                    "real-world usage, not audited human seats. Live registry pull via package_telemetry.py.",
+                    False, 7.5,
+                ),
+            ],
+        ))
+
+    # 4. Monospace Live Telemetry Tables (Metrics, Averages & Summary, Program Directory)
+    for line in _format_telemetry_tables(pypi_rows, npm_rows, pypi_direct):
+        append_el(clone_para_with_runs(p_mono_tpl, [(line, False, 5.5)]))
+    append_el(clone_para_with_runs(
+        p_mono_tpl,
+        [(f"Registry Ledger: packages_config.json  •  Canonical Output: package_telemetry_latest.json  •  Scope: {scope_lbl}", False, 5.5)],
+    ))
+
+    # 5. QR Code Target Engine & Reproducible Verification
+    append_el(_add_keep_next(clone_para_with_runs(
+        p_heading_tpl,
+        [("QR CODE TARGET ENGINE & REPRODUCIBLE VERIFICATION (NPX STARRECKON PROVE)", True, 8.0)],
+    )))
+    append_el(clone_para_with_runs(
+        p_small_tpl,
+        [("Routing Destination: github.com/Alexander-Sorrell-IT/starreckon · Package: npx starreckon", True, 7.0)],
+    ))
+    append_el(clone_para_with_runs(p_bullet_tpl, [("• ", False, 7.5), (QR_ENGINE_HEAD, True, 7.5), (QR_ENGINE_TAIL, False, 7.5)]))
+    append_el(clone_para_with_runs(
+        p_bullet_tpl,
+        [
+            ("• ", False, 7.5),
+            ("Reproducible Sandbox Execution:", True, 7.5),
+            (
+                " npx starreckon prove prints the exact confinement command without running it, so you read the proof "
+                "before you trust it. The command runs the scan under Apple sandbox-exec (Linux: unshare -rn) with a "
+                "profile that denies network egress: (version 1) (allow default) (deny network*) (deny network-outbound) (deny network-inbound).",
+                False, 7.5,
+            ),
+        ],
+    ))
+    append_el(clone_para_with_runs(
+        p_bullet_tpl,
+        [
+            ("• ", False, 7.5),
+            ("Kernel-Enforced Boundary:", True, 7.5),
+            (
+                " The kernel refuses the socket (EPERM), so network egress is blocked below the application, not by an "
+                "application-level boolean. A timeout is deliberately not counted as blocked.",
+                False, 7.5,
+            ),
+        ],
+    ))
+    append_el(clone_para_with_runs(
+        p_bullet_tpl,
+        [
+            ("• ", False, 7.5),
+            ("The Central Engineering Thesis:", True, 7.5),
+            (" The model proposes; deterministic executed checks own the verdict.", False, 7.5),
+        ],
+    ))
+
+    # 6. Public Independent Verification Endpoints (cURL)
+    append_el(_add_keep_next(clone_para_with_runs(
+        p_heading_tpl,
+        [("PUBLIC INDEPENDENT VERIFICATION ENDPOINTS (ZERO INSTALL REQUIRED)", True, 8.0)],
+    )))
+    append_el(clone_para_with_runs(
+        p_small_tpl,
+        [("Anyone can query public package registries directly via cURL to independently verify these live install metrics:", False, 7.0)],
+    ))
+    if pypi_rows:
+        append_el(clone_para_with_runs(
+            p_code_tpl,
+            [(f"# 1. PyPI Verification (pypistats API, no key) — reproduces PyPI with mirrors ({pypi_tot:,} across 4 packages):", False, 6.0)],
+        ))
+        append_el(clone_para_with_runs(
+            p_code_tpl,
+            [("curl -s https://pypistats.org/api/packages/cli-enforcement/overall | jq '[.data[]|select(.category==\"with_mirrors\").downloads]|add'", False, 6.0)],
+        ))
+        append_el(clone_para_with_runs(
+            p_code_tpl,
+            [(f"#    direct / without mirrors, the four PyPI packages total {pypi_direct:,}:", False, 6.0)],
+        ))
+        append_el(clone_para_with_runs(
+            p_code_tpl,
+            [("curl -s https://pypistats.org/api/packages/cli-enforcement/overall | jq '[.data[]|select(.category==\"without_mirrors\").downloads]|add'", False, 6.0)],
+        ))
+        npm_num = "2"
+    else:
+        npm_num = "1"
+
+    append_el(clone_para_with_runs(
+        p_code_tpl,
+        [(f"# {npm_num}. npm Verification (via npm Registry API)", False, 6.0)],
+    ))
+    if scope_key == "matrixbuilderops":
+        append_el(clone_para_with_runs(
+            p_code_tpl,
+            [("curl -s https://api.npmjs.org/downloads/point/last-month/package-telemetry | jq .downloads", False, 6.0)],
+        ))
+        append_el(clone_para_with_runs(
+            p_code_tpl,
+            [("curl -s https://api.npmjs.org/downloads/range/2020-01-01:2030-12-31/sitemap-mcp | jq '[.downloads[].downloads]|add'", False, 6.0)],
+        ))
+    else:
+        append_el(clone_para_with_runs(
+            p_code_tpl,
+            [("curl -s https://api.npmjs.org/downloads/point/last-month/starreckon | jq .downloads", False, 6.0)],
+        ))
+        append_el(clone_para_with_runs(
+            p_code_tpl,
+            [("curl -s https://api.npmjs.org/downloads/range/2020-01-01:2030-12-31/starforge-cli | jq '[.downloads[].downloads]|add'", False, 6.0)],
+        ))
+    return True
+
+
+def update_engineer_docx(path, include_primary_projects=True, scrub_no_talk=True, project_set_key=None, telemetry_snapshot=None):
     """Ensure Absence Ledger, QR label, SMS/Touchstone clarifications, no-talk scrubbing (on public docs),
     curated SELECTED PROJECTS section, and verdict-bench Proof of Work bullet are present."""
     doc = docx.Document(path)
@@ -638,6 +1004,10 @@ def update_engineer_docx(path, include_primary_projects=True, scrub_no_talk=True
 
     if project_set_key and project_set_key in BASE_PROJECT_SETS:
         if replace_projects_section(doc, BASE_PROJECT_SETS[project_set_key]):
+            changed = True
+
+    if project_set_key and telemetry_snapshot is not None:
+        if replace_bottom_telemetry_section(doc, telemetry_snapshot, project_set_key):
             changed = True
 
     if changed:
@@ -1140,6 +1510,7 @@ def batch_convert_docx_to_pdf(pairs):
 
 
 def main():
+    telemetry_snapshot = load_telemetry_snapshot()
     pdf_jobs = []
     for name in ENGINEER_DOCS:
         path = os.path.join(ROOT, name + ".docx")
@@ -1151,6 +1522,7 @@ def main():
             include_primary_projects=(name in PRIMARY_ACCOUNT_DOCS),
             scrub_no_talk=(not is_private),
             project_set_key=BASE_DOC_PROJECT_KEYS.get(name),
+            telemetry_snapshot=None if is_private else telemetry_snapshot,
         )
         print(f"[docx ] {name}: {'updated' if changed else 'up to date'}")
         pdf_jobs.append((path, ROOT))

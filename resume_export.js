@@ -659,8 +659,11 @@
     function visitChildren(container) {
       for (var child = container.firstElementChild; child; child = child.nextElementSibling) {
         var cls = child.className || '';
-        if (cls.indexOf('projects-section-block') !== -1) {
+        if (cls.indexOf('projects-section-block') !== -1 || cls.indexOf('telemetry-section-block') !== -1) {
           visitChildren(child);
+          continue;
+        }
+        if (cls.indexOf('telemetry-live-status') !== -1) {
           continue;
         }
         if (cls.indexOf('role-align-inline') !== -1) {
