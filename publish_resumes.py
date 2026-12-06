@@ -61,6 +61,8 @@ BASTION_ALIASES = {
 OWNER_RX = re.compile(r"github\.com/([A-Za-z0-9_-]+)")
 NO_TALK_RX = re.compile(r"\b(?:tierva|vortex|omnicli|scan4me|oracle|basilisk|code[\s_-]*crusher|bastion[\s_-]*fold|signalcore)\b", re.I)
 DOSSIER_JUNK_RX = re.compile(r"see your land|did not have|28 written up|EVERY REPOSITORY, WRITTEN FROM ITS DOSSIER", re.I)
+RESUME_JARGON_RX = re.compile(r"1st-harmonic|arctan2|dual-sine|transition-LLR|exact-cardinality|16×48\s+lossy|AUC\s+0\.5029", re.I)
+EARLY_PKG_COUNT_RX = re.compile(r"\b(?:\d+|five)\s+(?:published\s+)?(?:npm\s+|PyPI\s+|PyPI/npm\s+)?packages?\b", re.I)
 
 
 def docx_text(path):
@@ -251,6 +253,13 @@ def verify_published():
                     junk = sorted({m.group(0) for m in DOSSIER_JUNK_RX.finditer(txt)})
                     if junk:
                         raise SystemExit(f"{fpath} has stale dossier fragment(s): {', '.join(junk)}")
+                    jargon = sorted({m.group(0) for m in RESUME_JARGON_RX.finditer(txt)})
+                    if jargon:
+                        raise SystemExit(f"{fpath} has dense lab-note jargon belonging in Red-Teaming & Audits: {', '.join(jargon)}")
+                    above_bottom = txt.split("SHIPPED TOOLING")[0]
+                    early_pkg = sorted({m.group(0) for m in EARLY_PKG_COUNT_RX.finditer(above_bottom)})
+                    if early_pkg:
+                        raise SystemExit(f"{fpath} repeats package count outside bottom section: {', '.join(early_pkg)}")
                     if "Alexander-Sorrell-IT" in name and "touchstone" in txt.lower():
                         raise SystemExit(f"{fpath} must not include matrixbuilderops private repo touchstone")
                 elif name.endswith(".html"):

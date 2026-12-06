@@ -38,16 +38,14 @@ PRIMARY_ACCOUNT_DOCS = {
 
 ABSENCE_BULLET_HEAD = "Adversarial red-teaming & hardening of a live frontier-model RL benchmark."
 ABSENCE_BULLET_TAIL = (
-    " Authored and red-teamed absence-ledger (Labelbox Meridian), where agents separate genuine vs. forged "
-    "ledger entries using only 24/48 surviving slot masks with zero stored values, carry, or hashes. "
-    "Autopsied two live Claude 5.1 shortcut exploits — a 1st-harmonic Fourier centroid (0.60 calibrated) "
-    "and, after dual-sine hardening dropped it to chance (AUC 0.5029), a pairwise transition-LLR shortcut "
-    "(0.63/0.60/0.60) — then rebuilt the physics into a 9-edge non-commuting trajectory + calibrated fading "
-    "residue verified by a 13-test adversarial suite and partial-window cliff ladder (max w=1..9 margin "
-    "+0.0003 vs. +0.1810 full chain; clean-room CPU reference F1 0.8652 / AUC 0.8992 vs. 0.6667 floor and "
-    "0.72–0.74 generic learners). After my final commit (587180e), the platform logged 86 rollouts "
-    "(Aug–Oct 2026) across newer Claude, Gemini, Grok, Kimi, and GLM models started by others, scored "
-    "over private held-out data."
+    " Authored and red-teamed absence-ledger (Labelbox Meridian; private repo — not public), where agents "
+    "must separate genuine from forged historical records when half of every write is destroyed at write "
+    "time with zero stored values or hashes. After autopsying two live Claude 5.1 shortcut exploits, I "
+    "hardened the environment across three generations, built a 13-test adversarial verification suite and "
+    "19-gate CI harness, and shipped a deterministic CPU reference (F1 0.865 vs. 0.667 floor and 0.72–0.74 "
+    "generic learners). Following my final commit (587180e), the platform logged 86 rollouts (Aug–Oct 2026) "
+    "started by others across Claude Opus 5.5 (66% avg / 67% peak), Gemini 4 Argon High (61%), Grok 4.7 "
+    "(34%), Kimi k3 Max (34%), and GLM 5.3 Max (0%) over private held-out data."
 )
 
 VERDICT_BULLET_HEAD = "Harness-vs-harness agent benchmark, graded in code."
@@ -83,15 +81,21 @@ OLD_ALIGNERR_SENTENCES = (
     "Authored ML-environment tasks for Alignerr's ML Envs pipeline, including absence-ledger on "
     "Labelbox Meridian (86 rollouts across Claude, Gemini, Grok, Kimi, and GLM models, graded by "
     "a calibrated scorer over private held-out data).",
-)
-NEW_ALIGNERR_SENTENCE = (
     "Authored and adversarially red-teamed ML-environment tasks for Alignerr's ML Envs pipeline, anchored "
     "by absence-ledger on Labelbox Meridian: ran exploit autopsies on live Claude 5.1 rollouts "
     "(1st-harmonic Fourier centroid & pairwise transition-LLR shortcuts), sealed a forgery-support range "
     "leak (0.477 cheat → 0.6667 floor) and grader interface bugs, engineered a 13-test adversarial "
     "verification suite + 19-gate local CI harness (alignerr-task-factory), and shipped v3 (587180e) "
     "before the platform logged 86 rollouts (Aug–Oct 2026) across newer Claude, Gemini, Grok, Kimi, and "
-    "GLM models over private held-out data."
+    "GLM models over private held-out data.",
+)
+NEW_ALIGNERR_SENTENCE = (
+    "Authored and adversarially red-teamed ML-environment tasks for Alignerr's ML Envs pipeline, anchored "
+    "by absence-ledger on Labelbox Meridian: autopsied two live Claude 5.1 shortcut exploits, sealed a "
+    "data-support leak and grader interface bugs, engineered a 13-test adversarial verification suite and "
+    "19-gate local CI harness (alignerr-task-factory), and shipped v3 (587180e) before the platform logged "
+    "86 rollouts (Aug–Oct 2026) across newer Claude, Gemini, Grok, Kimi, and GLM models over private "
+    "held-out data."
 )
 NEW_AI_ML_SKILLS = (
     "LLM-as-judge pipelines; golden-set design & contamination control; self-preference bias calibration; "
@@ -873,12 +877,13 @@ def update_engineer_docx(path, include_primary_projects=True, scrub_no_talk=True
                 changed = True
 
     # 1. Absence Ledger bullet in PROOF OF WORK (insert or upgrade in-place)
+    expected_absence_text = ("• " + ABSENCE_BULLET_HEAD + ABSENCE_BULLET_TAIL).strip()
     existing_absence = next(
         (p for p in doc.paragraphs if "absence-ledger" in p.text.lower() and p.text.strip().startswith("•")),
         None,
     )
     if existing_absence is not None:
-        if ABSENCE_BULLET_HEAD not in existing_absence.text or "587180e" not in existing_absence.text:
+        if existing_absence.text.strip() != expected_absence_text:
             replaced = clone_para_with_runs(
                 existing_absence, [("• ", False), (ABSENCE_BULLET_HEAD, True), (ABSENCE_BULLET_TAIL, False)]
             )
@@ -891,6 +896,14 @@ def update_engineer_docx(path, include_primary_projects=True, scrub_no_talk=True
             first_bullet._p.addprevious(clone_para_with_runs(
                 first_bullet, [("• ", False), (ABSENCE_BULLET_HEAD, True), (ABSENCE_BULLET_TAIL, False)]
             ))
+            changed = True
+
+    # 1a. Keep package counts strictly in the bottom SHIPPED TOOLING section (strip 'Shipped N packages and')
+    for p in doc.paragraphs:
+        if re.search(r"\bShipped \d+ packages and ", p.text):
+            cleaned = re.sub(r"\bShipped \d+ packages and ", "Shipped published developer tooling and ", p.text)
+            replaced = clone_para_with_runs(p, [(cleaned, False)])
+            p._p.getparent().replace(p._p, replaced)
             changed = True
 
     # 1b. Upgrade AI / ML & Eval Science Skills row with exploit autopsy, shortcut audits & difficulty-ladder design
@@ -1259,7 +1272,7 @@ def build_creative_docx(template_path, out_path):
     add_para(
         "Independent world design, original fiction and dramatic writing (~18,700 words published on site and in "
         "Epics-Sagas), interactive agent environments, and deterministic verification tooling. Shipped 38 public "
-        "repositories and 11 packages across both GitHub accounts (170,650 lines, 3,342 named tests); won the "
+        "repositories across both GitHub accounts (170,650 lines, 3,342 named tests); won the "
         "T3 ADK Bounty Challenge Launch Edition with On the Record."
     )
     add_exp("Frontier-Model Evaluation & Environment Authoring", " — Handshake AI (Project Vox), Mercor (Les Artistes) & Alignerr · Remote · 2026 contracts")

@@ -29,31 +29,17 @@ PROJECTS = {
         "title": "absence-ledger (Private Repository — Not Public; Live on Labelbox Meridian)",
         "desc": (
             "Adversarial RL environment and frontier-model red-team case study (The Forgetting Ledger), "
-            "kept private because it holds sealed test truth (alignerr-ml-tasks; walkthrough available on "
-            "request). Agents judge genuine vs. forged claims over 16×48 lossy slot masks (24/48 slots "
-            "destroyed per write via exact-cardinality DP; zero stored values, carry, or hashes; "
-            "3,000-row private challenge, analytic floor 2/3 = 0.6667). Red-teamed across three "
-            "generations against live Claude 5.1 rollouts: Round 1 cracked v1's single-sine warp via a "
-            "1st-harmonic arctan2 circular centroid (0.60 calibrated); dual-sine hardening blinded the "
-            "centroid to chance (AUC 0.5029), and Round 2 pivoted to a learned pairwise transition-LLR "
-            "shortcut over mask[pos-1]→mask[pos] (0.63/0.60/0.60) — proving patching the last observed "
-            "exploit never bounds the next shortcut. Built a 13-test adversarial suite (true-state upper "
-            "bound 0.9892, claim-range leak sealed 0.477→floor, degenerate probes, knows-the-law MAP tie "
-            "test, recovery RMSE 0.904 vs. 1.74 spread) and shipped-byte window/insight ladders "
-            "(shipped_attack_suite.py, discovery_cost_probe.py). v2's 9-edge non-commuting circular "
-            "trajectory pinned every partial window w=1..9 and rung L0..L3 at floor (max +0.0003 vs. "
-            "+0.1810 full chain), eliminating shortcuts but over-stumping QA with zero learning gradient. "
-            "v3 (commit 587180e) added a calibrated 4-write fading residue (amp 1.0, decay 0.6; swept "
-            "0..5.0 to bound shortcut collapse at amp >= 2.0): clean-room deterministic CPU reference "
-            "(PCA + Newton trajectory inversion + ridge trace head + LBFGS fusion, zero generator "
-            "constants, byte-identical runs in 7.7s) hits F1 0.8652 / AUC 0.8992 (x_ref 0.5955) vs. "
-            "0.4894/0.5032 raw linear/GBT and 0.7187/0.7413 aligned MLP/GBT. Subsequent Meridian rollouts "
-            "started by others (86 total, Aug–Oct 2026) ran across newer Claude Opus 5.5 (66% avg / 67% "
-            "peak across 43+ hrs), Gemini 4 Argon High (61%), Grok 4.7 (34%), Kimi k3 Max (34% across "
-            "8.4h / 83 tool calls / 25-model ensemble), and GLM 5.3 Max (0%). Local 19-gate CI verifier "
-            "(alignerr-task-factory, 61/61) hardened after catching a false-green gate bug; independently "
-            "re-calibrated on a fresh-seeded v3 split in ali-benchmark (reference F1 0.8623; gate caught "
-            "and quarantined a stale pre-v3 archive at 0.6649)."
+            "kept private because it holds sealed test truth (alignerr-ml-tasks; full exploit autopsies "
+            "and scoreboards available in the Red-Teaming & Audits tab or on request). Agents separate "
+            "genuine from forged claims when half of every ledger write is destroyed at write time with "
+            "zero stored values or hashes (3,000-row private challenge, 0.667 no-info floor). Hardened "
+            "across three generations after autopsying two live Claude 5.1 shortcut exploits, backed by "
+            "a 13-test adversarial verification suite, 19-gate local CI (61/61 passing), and an "
+            "independent fresh-seeded re-calibration (F1 0.862; caught and quarantined a stale archive "
+            "at floor). Shipped production v3 (587180e) with a deterministic CPU reference (F1 0.865 "
+            "vs. 0.72–0.74 generic learners); subsequent Meridian rollouts started by others (86 total, "
+            "Aug–Oct 2026) scored Claude Opus 5.5 (66% avg / 67% peak), Gemini 4 Argon High (61%), "
+            "Grok 4.7 (34%), Kimi k3 Max (34%), and GLM 5.3 Max (0%)."
         ),
         "meta": "Private repo (not public; alignerr-ml-tasks) · Python 5,940 · Shell 229 lines · 23 commits · 13-test adversarial suite · 19-gate local CI",
     },
@@ -165,13 +151,13 @@ PROJECTS = {
     "groundwork": {
         "title": "groundwork (MCP Servers & Package Telemetry Suite)",
         "desc": (
-            "Production suite of five published npm tools giving AI agents structured awareness of "
+            "Production suite of published npm tools giving AI agents structured awareness of "
             "websites, files, and compliance rules without token blowup: sitemap-mcp (website topology), "
             "filelens-mcp (single-call AST/structural reading), verifier-mcp (deterministic EU e-invoice "
             "compliance, DevNetwork 2026), sorrell-engine-mcp (OpenAI WebMCP Challenge), and "
             "package-telemetry (the live PyPI/npm verifier behind the download metrics section below)."
         ),
-        "meta": "Python 5,735 · JavaScript 3,510 · TypeScript 2,958 lines · 146 tests passing · 5 npm packages · github.com/matrixbuilderops/groundwork",
+        "meta": "Python 5,735 · JavaScript 3,510 · TypeScript 2,958 lines · 146 tests passing · npm MCP & telemetry suite · github.com/matrixbuilderops/groundwork",
     },
     "CLI-Fleet": {
         "title": "CLI-Fleet",
@@ -399,7 +385,7 @@ BASE_PROJECT_SETS = {
         "heading": "SELECTED PROJECTS (MATRIXBUILDEROPS)",
         "intro": (
             "Production MCP servers and live package-telemetry tooling published from "
-            "github.com/matrixbuilderops (5 npm packages, 146 automated tests), "
+            "github.com/matrixbuilderops (146 automated tests), "
             "plus Touchstone (private repository on this account — not public)."
         ),
         "groups": [
