@@ -326,12 +326,17 @@
         rows.map(function (r) {
           var proofHtml = r[2] === '#stories'
             ? '<a href="#stories" data-open-stories="1">' + esc(r[1]) + '</a>'
-            : (r[2] ? '<a href="' + esc(r[2]) + '" target="_blank" rel="noopener">' + esc(r[1]) + '</a>' : esc(r[1]));
+            : (r[2] === '#red-team'
+              ? '<a href="#red-team" data-open-redteam="1">' + esc(r[1]) + '</a>'
+              : (r[2] ? '<a href="' + esc(r[2]) + '" target="_blank" rel="noopener">' + esc(r[1]) + '</a>' : esc(r[1])));
           return '<tr><td class="skills-cat">' + esc(r[0]) + '</td><td class="skills-val">' + proofHtml + '</td></tr>';
         }).join('') +
         '</tbody></table></div>';
       wrap.querySelectorAll('[data-open-stories]').forEach(function (a) {
         a.addEventListener('click', function (e) { e.preventDefault(); openStoriesTab(true); });
+      });
+      wrap.querySelectorAll('[data-open-redteam]').forEach(function (a) {
+        a.addEventListener('click', function (e) { e.preventDefault(); openRedTeamTab(true); });
       });
       targetSheet._powHeading.parentNode.insertBefore(wrap, targetSheet._powHeading);
     }
@@ -371,6 +376,8 @@
           var linkHtml = '';
           if (href === '#stories') {
             linkHtml = ' (<a href="#stories" data-open-stories="1">Stories &amp; Speeches</a>)';
+          } else if (href === '#red-team') {
+            linkHtml = ' (<a href="#red-team" data-open-redteam="1">Red-Teaming &amp; Audits</a>)';
           } else if (href.indexOf('http') === 0) {
             var clean = href.replace(/^https?:\/\//, '');
             linkHtml = ' (<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(clean) + '</a>)';
@@ -382,6 +389,9 @@
             '</strong><span class="role-lead-badge">Role Lead</span> ' + esc(desc) + linkHtml + '</div>';
           div.querySelectorAll('[data-open-stories]').forEach(function (a) {
             a.addEventListener('click', function (e) { e.preventDefault(); openStoriesTab(true); });
+          });
+          div.querySelectorAll('[data-open-redteam]').forEach(function (a) {
+            a.addEventListener('click', function (e) { e.preventDefault(); openRedTeamTab(true); });
           });
           leadNodes.push(div);
         }
@@ -604,7 +614,9 @@
     var t = c.href
       ? (c.href === '#stories'
           ? '<a href="#stories" data-open-stories="1">' + esc(c.title) + '</a>'
-          : '<a href="' + esc(c.href) + '" target="_blank" rel="noopener">' + esc(c.title) + '</a>')
+          : (c.href === '#red-team'
+              ? '<a href="#red-team" data-open-redteam="1">' + esc(c.title) + '</a>'
+              : '<a href="' + esc(c.href) + '" target="_blank" rel="noopener">' + esc(c.title) + '</a>'))
       : esc(c.title);
     return '<div class="feat-card"><h3>' + t + '</h3><p>' + esc(text) + '</p></div>';
   }
@@ -633,6 +645,22 @@
     }
   }
 
+  function openRedTeamTab(shouldScroll) {
+    if (state.lens === 'creative') state.lens = 'combined';
+    render(true);
+    if (state.lens === 'combined') {
+      var cBtn = document.querySelector('[data-combined-tab="redteam"]');
+      if (cBtn) {
+        cBtn.click();
+        if (shouldScroll) cBtn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } else {
+      try { selectTab('red-team'); } catch (e) {}
+      var eBtn = document.querySelector('div[data-lens="engineer"] [data-tab="red-team"]');
+      if (eBtn && shouldScroll) eBtn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
   function render(syncUrl) {
     var activeSlugs = (state.pinnedCompanyRole ? [state.pinnedCompanyRole] : []).concat(state.roles);
     var activeObjs = activeSlugs.map(function (s) { return data.roles[s]; }).filter(Boolean);
@@ -657,6 +685,9 @@
     featured.innerHTML = ids.map(function (id) { return cardHtml(id, state.lens); }).join('');
     featured.querySelectorAll('[data-open-stories]').forEach(function (a) {
       a.addEventListener('click', function (e) { e.preventDefault(); openStoriesTab(true); });
+    });
+    featured.querySelectorAll('[data-open-redteam]').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); openRedTeamTab(true); });
     });
 
     var rows = dedupRows(activeObjs);
@@ -698,7 +729,9 @@
            rows.map(function (r) {
              var p = r[2] === '#stories'
                ? '<a href="#stories" data-open-stories="1">' + esc(r[1]) + '</a>'
-               : (r[2] ? '<a href="' + esc(r[2]) + '" target="_blank" rel="noopener">' + esc(r[1]) + '</a>' : esc(r[1]));
+               : (r[2] === '#red-team'
+                 ? '<a href="#red-team" data-open-redteam="1">' + esc(r[1]) + '</a>'
+                 : (r[2] ? '<a href="' + esc(r[2]) + '" target="_blank" rel="noopener">' + esc(r[1]) + '</a>' : esc(r[1])));
              return '<tr><td>' + esc(r[0]) + '</td><td>' + p + '</td></tr>';
            }).join('') + '</tbody></table>';
 
@@ -731,6 +764,9 @@
     why.querySelectorAll('[data-open-stories]').forEach(function (a) {
       a.addEventListener('click', function (e) { e.preventDefault(); openStoriesTab(true); });
     });
+    why.querySelectorAll('[data-open-redteam]').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); openRedTeamTab(true); });
+    });
 
     if (syncUrl !== false) {
       try {
@@ -760,6 +796,9 @@
       var cr = document.querySelector('[data-creative-tab="resume"]'); if (cr) cr.click();
     } else if (state.lens === 'combined') {
       var cb = document.querySelector('[data-combined-tab="resume"]'); if (cb) cb.click();
+    } else {
+      var activeEng = document.querySelector('div[data-lens="engineer"] .resume-sheet.active');
+      if (activeEng && !ALIAS[activeEng.id]) { try { selectTab(state.engTab); } catch (e) {} }
     }
     render(true);
     if (focusBtn) {
@@ -796,6 +835,9 @@
       var cr = document.querySelector('[data-creative-tab="resume"]'); if (cr) cr.click();
     } else if (state.lens === 'combined') {
       var cb = document.querySelector('[data-combined-tab="resume"]'); if (cb) cb.click();
+    } else {
+      var activeEng = document.querySelector('div[data-lens="engineer"] .resume-sheet.active');
+      if (activeEng && !ALIAS[activeEng.id]) { try { selectTab(state.engTab); } catch (e) {} }
     }
     render(true);
   }
@@ -908,5 +950,7 @@
   render(false);
   if (location.hash === '#stories') {
     openStoriesTab(false);
+  } else if (location.hash === '#red-team') {
+    openRedTeamTab(false);
   }
 })();

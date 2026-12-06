@@ -455,8 +455,13 @@ def convert_docx_to_pdf(src_docx, outdir):
 
 
 def _inline_md(text):
-    """Escape HTML and render inline **bold**, *italic*, and `code`."""
+    """Escape HTML and render inline **bold**, *italic*, `code`, and owned GitHub links."""
     txt = html.escape(text)
+    txt = re.sub(
+        r"`(github\.com/(?:Alexander-Sorrell-IT|matrixbuilderops)/[A-Za-z0-9_.\-/]+)`",
+        r'<a href="https://\1" target="_blank" rel="noopener"><code>\1</code></a>',
+        txt,
+    )
     txt = re.sub(r"`([^`]+)`", r"<code>\1</code>", txt)
     txt = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", txt)
     txt = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", txt)
@@ -464,11 +469,14 @@ def _inline_md(text):
 
 
 def _md_to_html(md_text):
-    """Minimal safe markdown-to-HTML renderer for embedded story files."""
+    """Minimal safe markdown-to-HTML renderer for embedded story and red-team files."""
     out = []
     para = []
     in_ol = False
     in_ul = False
+    in_code = False
+    code_lines = []
+    table_rows = []
 
     def close_lists():
         nonlocal in_ol, in_ul
@@ -479,13 +487,59 @@ def _md_to_html(md_text):
             out.append("</ul>")
             in_ul = False
 
+    def flush_table():
+        if not table_rows:
+            return
+        rows = list(table_rows)
+        table_rows.clear()
+        def split_row(r):
+            return [c.strip() for c in r.strip().strip("|").split("|")]
+        if len(rows) >= 2 and re.match(r"^[\|\s:\-]+$", rows[1]):
+            headers = split_row(rows[0])
+            body_rows = [split_row(r) for r in rows[2:]]
+            th_html = "".join(f"<th>{_inline_md(h)}</th>" for h in headers)
+            tr_html = "".join(
+                "<tr>" + "".join(f"<td>{_inline_md(c)}</td>" for c in row) + "</tr>"
+                for row in body_rows
+            )
+            out.append(
+                f'<div class="table-scroll" tabindex="0"><table class="story-table">'
+                f"<thead><tr>{th_html}</tr></thead><tbody>{tr_html}</tbody></table></div>"
+            )
+        else:
+            for r in rows:
+                out.append(f"<p>{_inline_md(r)}</p>")
+
     def flush():
+        flush_table()
         if para:
             out.append(f"<p>{_inline_md(' '.join(para))}</p>")
             para.clear()
 
     for raw in md_text.splitlines():
         line = raw.strip()
+        if in_code:
+            if line.startswith("```"):
+                out.append('<pre class="story-code"><code>' + html.escape("\n".join(code_lines)) + "</code></pre>")
+                code_lines.clear()
+                in_code = False
+            else:
+                code_lines.append(raw)
+            continue
+        if line.startswith("```"):
+            flush()
+            close_lists()
+            in_code = True
+            continue
+        if line.startswith("|") and line.endswith("|") and line.count("|") >= 2:
+            if para:
+                out.append(f"<p>{_inline_md(' '.join(para))}</p>")
+                para.clear()
+            close_lists()
+            table_rows.append(line)
+            continue
+        if table_rows:
+            flush_table()
         if not line:
             flush()
             close_lists()
@@ -530,9 +584,40 @@ def _md_to_html(md_text):
         else:
             close_lists()
             para.append(line)
+    if in_code and code_lines:
+        out.append('<pre class="story-code"><code>' + html.escape("\n".join(code_lines)) + "</code></pre>")
     flush()
     close_lists()
     return "\n".join(out)
+
+
+def render_redteam_pane():
+    """Render verified red-teaming work volume, exploit autopsies, suites, and scoreboards."""
+    rt_dir = os.path.join(ROOT, "redteam")
+    entries = [
+        ("00 · Red-Teaming Work Volume & Verified Record (Summary)", "00_Red_Teaming_Work_Volume_and_Record.md"),
+        ("01 · Absence Ledger — 3-Generation Exploit Autopsies & Hardening", "01_Absence_Ledger_Exploit_Autopsies_and_Evolution.md"),
+        ("02 · 13-Test Adversarial Suite, Shipped-Byte Ladders & CI Gates", "02_Adversarial_Suite_Ladders_and_CI_Gates.md"),
+        ("03 · Frontier Model Scoreboard & Rollout Autopsies (86 Meridian Rollouts)", "03_Frontier_Model_Scoreboard_and_Trajectories.md"),
+        ("04 · Shipped Adversarial Harnesses, Benchmarks & Audit Systems (9+ Systems)", "04_Shipped_Red_Team_Harnesses_and_Systems.md"),
+    ]
+    kpis = """
+    <div class="redteam-kpi-grid">
+        <div class="redteam-kpi"><strong>86</strong><span>Live Meridian Rollouts</span><small>62 Boreal · 15 Grader · 9 RL Gym</small></div>
+        <div class="redteam-kpi"><strong>62d 9h</strong><span>Lifecycle · 64 Versions</span><small>3 Hardening Gens · 2 Exploit Autopsies</small></div>
+        <div class="redteam-kpi"><strong>13 + 30</strong><span>Adversarial Suite &amp; Scripts</span><small>19-Gate Local CI (61/61) · 17/17 Trusted CI</small></div>
+        <div class="redteam-kpi"><strong>9+</strong><span>Shipped Red-Team Systems</span><small>3 Paid 2026 Contracts · 3,342 Named Tests</small></div>
+    </div>
+    """
+    blocks = []
+    for idx, (title, fname) in enumerate(entries):
+        path = os.path.join(rt_dir, fname)
+        if not os.path.exists(path):
+            continue
+        body = _md_to_html(open(path, encoding="utf-8").read())
+        open_attr = " open" if idx == 0 else ""
+        blocks.append(f'<details class="story-card"{open_attr}><summary>{html.escape(title)}</summary><div class="story-body">{body}</div></details>')
+    return kpis + "\n<h3>Verified Red-Teaming &amp; Adversarial Audit Records</h3>\n" + "\n".join(blocks)
 
 
 def render_stories_pane():
@@ -683,8 +768,9 @@ def render_creative():
 
 
 def render_combined():
-    """Combined Engineer + Creative lens (1:1 from Combined .docx) + Stories & Speeches tab."""
+    """Combined Engineer + Creative lens (1:1 from Combined .docx) + Stories & Red-Teaming tabs."""
     stories_html = render_stories_pane()
+    redteam_html = render_redteam_pane()
     sheet_html = render_doc_sheet(COMBINED_CFG, active=True, extra_attrs=' data-combined-pane="resume"')
     return f"""
         <div data-lens="combined" hidden>
@@ -699,6 +785,10 @@ def render_combined():
                     <span class="btn-name">Stories &amp; Speeches</span>
                     <span class="btn-stat">Universe 01 + 4 Speeches</span>
                 </button>
+                <button class="resume-tab-btn resume-tab-accent" data-combined-tab="redteam">
+                    <span class="btn-name">Red-Teaming &amp; Audits</span>
+                    <span class="btn-stat">86 Rollouts · 13 Tests · 9+ Systems</span>
+                </button>
             </div>
         </nav>
         <section class="resume-sheets-container">
@@ -711,6 +801,16 @@ def render_combined():
                 </div></header>
                 <div class="resume-sheet-content">
                     {stories_html}
+                </div>
+            </article>
+            <article class="resume-sheet" data-combined-pane="redteam">
+                <header class="resume-doc-header"><div class="header-left-col">
+                    <h1 class="header-name">Red-Teaming &amp; Audits</h1>
+                    <p class="header-role">Absence Ledger (Labelbox Meridian) &amp; 9+ Shipped Adversarial Systems</p>
+                    <p class="header-contact">Read directly on the site — expand any verified audit record below.</p>
+                </div></header>
+                <div class="resume-sheet-content">
+                    {redteam_html}
                 </div>
             </article>
         </section>
@@ -755,7 +855,9 @@ def ssr_why_panel(title, why, pdf_stem, label_pdf, label_docx, roles_dir, show_p
         out += ('<table class="why-table"><thead><tr><th>What the role asks for</th><th>Proof</th></tr></thead><tbody>'
                 + "".join(
                     "<tr><td>" + esc(r[0]) + "</td><td>"
-                    + (f'<a href="{esc(r[2])}" target="_blank" rel="noopener">{esc(r[1])}</a>' if r[2] and r[2] != "#stories" else esc(r[1]))
+                    + (f'<a href="#stories" data-open-stories="1">{esc(r[1])}</a>' if r[2] == "#stories"
+                       else (f'<a href="#red-team" data-open-redteam="1">{esc(r[1])}</a>' if r[2] == "#red-team"
+                             else (f'<a href="{esc(r[2])}" target="_blank" rel="noopener">{esc(r[1])}</a>' if r[2] else esc(r[1]))))
                     + "</td></tr>" for r in role["map"])
                 + "</tbody></table>")
     return out
@@ -940,6 +1042,27 @@ def build_all():
             </div>
         </article>
         """)
+
+    # Dedicated Red-Teaming & Audits deep-dive tab inside Engineer view (mirrors Stories & Speeches)
+    redteam_eng_html = render_redteam_pane()
+    tab_buttons.append("""
+        <button class="resume-tab-btn resume-tab-accent" data-tab="red-team">
+            <span class="btn-name">Red-Teaming &amp; Audits</span>
+            <span class="btn-stat">86 Rollouts · 13 Tests · 9+ Systems</span>
+        </button>
+    """)
+    tab_panes.append(f"""
+        <article id="red-team" class="resume-sheet">
+            <header class="resume-doc-header"><div class="header-left-col">
+                <h1 class="header-name">Red-Teaming &amp; Audits</h1>
+                <p class="header-role">Absence Ledger (Labelbox Meridian) &amp; 9+ Shipped Adversarial Systems</p>
+                <p class="header-contact">Read directly on the site — expand any verified audit record below.</p>
+            </div></header>
+            <div class="resume-sheet-content">
+                {redteam_eng_html}
+            </div>
+        </article>
+    """)
 
     # --- Lens / role views ---
     ci = bool(os.environ.get("CI"))
