@@ -16,9 +16,9 @@ CARDS = {
     "verdict-bench": {"title": "verdict-bench",
                       "line": "Harness-vs-harness benchmark: same model, same tasks, same budget, graded in code with zero LLM judge. On World 1 (Halvorsen Freight, 125 synthetic company files, 25 tasks, 87 binary criteria), my custom agent harness + deterministic gates scored 100% (25/25, 87/87) vs. 72% stock ungated harness and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%; gates frozen on a separate dev world).",
                       "href": "https://github.com/Alexander-Sorrell-IT/verdict-bench"},
-    "absence-ledger": {"title": "Absence Ledger",
-                       "line": "Author of absence-ledger, an RL environment task live on Labelbox Meridian. Agents decide whether a claimed ledger entry is genuine or forged using only the slots that survived a lossy write. I tested it through Claude 5.1; the platform then logged 86 rollouts in total (Aug to Oct 2026), the later ones across newer Claude, Gemini, Grok, Kimi and GLM models, started by others after I had finished. Scored by a calibrated scorer over private held-out data.",
-                       "creative_line": "An agent-eval world with rules that agents must reason inside: they separate genuine historical entries from forged ones using only the slot masks that survive a lossy write, scored by the environment itself. Tested through Claude 5.1; 86 rollouts logged (Aug–Oct 2026) across newer Claude, Gemini, Grok, Kimi, and GLM models started by others after my final commit."},
+    "absence-ledger": {"title": "Absence Ledger (Red-Teamed RL Benchmark)",
+                       "line": "Authored and adversarially red-teamed absence-ledger (private repo — not public; live on Labelbox Meridian), where agents separate genuine vs. forged claims from 24/48 surviving slot masks with zero stored values, carry, or hashes. Autopsied two live Claude 5.1 shortcut exploits (1st-harmonic Fourier centroid & pairwise transition-LLR), hardened the physics into a 9-edge non-commuting trajectory + calibrated fading residue verified by a 13-test adversarial suite and 19-gate CI (CPU reference F1 0.8652 / AUC 0.8992 vs. 0.6667 floor), followed by 86 Meridian rollouts across Claude Opus 5.5 (66% avg), Gemini 4 Argon High (61%), Grok 4.7 (34%), Kimi k3 Max (34%), and GLM 5.3 Max (0%).",
+                       "creative_line": "The Forgetting Ledger — a rule-bound RL world built from an impossible-problem seed ('the inverse of the data is the data') and adversarially red-teamed across 3 generations through live Claude 5.1 exploit autopsies before 86 Labelbox Meridian rollouts across Claude Opus 5.5, Gemini 4 Argon High, Grok 4.7, Kimi k3 Max, and GLM 5.3 Max."},
     "dramatic-speeches": {"title": "Dramatic Speeches & Voice Monologues",
                           "line": "Four original character-driven dramatic pieces (6,871 words, readable on site): The Lost Colony (4,614-word control-room suspense triggered by an unlabelled signal), Fish Speech (1,219-word undersea-colony welcome), We Were Wrong — The Permafrost (641-word failing-terminal evacuation), and The 2004 Tsunami — God's Eraser (397-word memorial address).",
                           "href": "#stories"},
@@ -76,7 +76,7 @@ ROLES = {
         "matched_projects": ["verdict-bench", "hexbreaker", "touchstone", "sentinel", "doomcaller", "transcript-truth"],
         "why": "Eval-first order: the work that grades models and agent harnesses in code comes before everything else.",
         "map": [
-            ["Build the eval platform", "Absence Ledger on Labelbox Meridian (86 rollouts), verdict-bench harness, and hexbreaker", "https://github.com/Alexander-Sorrell-IT/verdict-bench"],
+            ["Build the eval platform", "Absence Ledger on Labelbox Meridian (red-teamed across 3 generations, 13-test adversarial suite, 86 rollouts), verdict-bench harness, and hexbreaker", "https://github.com/Alexander-Sorrell-IT/verdict-bench"],
             ["Reproducible grading in code", "verdict-bench: 25/25 (87/87 criteria) with deterministic gates vs. 68% stock Google Harness²", "https://github.com/Alexander-Sorrell-IT/verdict-bench"],
             ["Calibrated failure under attack", "hexbreaker: F1 = 1.0 on NIST CFReDS; 0 planted false positives under live prompt injection", "https://github.com/Alexander-Sorrell-IT/hexbreaker"],
         ],
@@ -89,7 +89,7 @@ ROLES = {
         "map": [
             ["Own the agent and tool layer", "Deterministic agent harness + gates: 100% (25/25, 87/87 criteria) on verdict-bench World 1", "https://github.com/Alexander-Sorrell-IT/verdict-bench"],
             ["Agent orchestration & tooling", "CLI-Fleet, models4me, and MCP servers giving agents structured awareness of sites and files", "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"],
-            ["Evaluate agents in rule-bound tasks", "Absence Ledger on Labelbox Meridian: 86 rollouts across Claude, Gemini, Grok, Kimi, and GLM", ""],
+            ["Evaluate agents in rule-bound tasks", "Absence Ledger on Labelbox Meridian: 3-generation exploit-hardened RL benchmark (F1 0.8652 reference; 86 rollouts across Claude Opus 5.5, Gemini 4, Grok 4.7, Kimi k3, GLM 5.3)", ""],
         ],
     },
     "philo-labs": {
@@ -98,7 +98,7 @@ ROLES = {
         "matched_projects": ["verdict-bench", "agent-colosseum", "hexbreaker", "doomcaller", "starreckon"],
         "why": "Leads with rule-bound worlds and shared-physics narrative universes that agents and people reason inside, backed by full engineering proof underneath.",
         "map": [
-            ["Worlds with rules agents reason inside", "Absence Ledger on Labelbox Meridian: environment-scored RL task where surviving masks carry the proof", ""],
+            ["Worlds with rules agents reason inside", "Absence Ledger (The Forgetting Ledger): adversarially hardened RL world on Labelbox Meridian (24/48 lossy masks, 13-test suite, 86 frontier rollouts)", ""],
             ["Coherent universe with shared physics", "Universe 01: The City & The God Story — Genesis synthesis, 4 connected stories, and 5-movement Balance Due crossover outline (~11,800 words)", "#stories"],
             ["Procedural & multi-agent world systems", "hexbreaker Forge (seed-to-case synthesis), agent-colosseum (multi-model simulation), and doomcaller (role-guarded voice persona)", "https://github.com/Alexander-Sorrell-IT/hexbreaker"],
         ],
@@ -144,7 +144,7 @@ _t("evals-red-team", "AI Evaluation & Red-Team Engineer", "engineer",
    "Eval-first order: the work that grades models and attacks them comes before everything else.",
    ["absence-ledger", "hexbreaker", "doomcaller"],
    ["hexbreaker", "doomcaller", "verdict-bench", "sentinel", "invisible-seam", "touchstone"],
-   [["Author evals and benchmarks", "Absence Ledger on Labelbox Meridian", ""],
+   [["Author evals and benchmarks", "Absence Ledger on Labelbox Meridian: red-teamed across 3 generations via live Claude 5.1 exploit autopsies, 13-test adversarial suite, 19-gate CI, and 86 frontier rollouts", ""],
     ["Red-team systems", "hexbreaker: adversarial DFIR triage and benchmark; F1 halved under live injection, planted false positives stayed zero", "https://github.com/Alexander-Sorrell-IT/hexbreaker"],
     ["Test agents adversarially", "doomcaller: adversarial patient that grades a healthcare voice agent deterministically", "https://github.com/Alexander-Sorrell-IT/doomcaller"]])
 _t("ai-safety", "AI Safety / Trust Engineer", "engineer",
@@ -167,13 +167,13 @@ _t("creative-director", "Creative Director (AI / interactive)", "creative",
    ["Universe 01", "The God Story", "Dramatic Speeches", "Absence Ledger", "doomcaller", "hexbreaker"],
    [["Build a coherent world", "Universe 01: The City & The God Story — Genesis synthesis, 4 connected stories, and 5-movement Balance Due crossover outline (~11,800 words)", "#stories"],
     ["Command voice, tone & dramatic pacing", "Four original dramatic speeches & monologues (6,871 words): The Lost Colony, Fish Speech, We Were Wrong, and The 2004 Tsunami", "#stories"],
-    ["Design rules agents and people reason inside", "Absence Ledger (Labelbox Meridian RL world, 86 rollouts) + doomcaller (role-guarded voice persona) + hexbreaker Forge", "https://github.com/Alexander-Sorrell-IT/doomcaller"]])
+    ["Design rules agents and people reason inside", "Absence Ledger (The Forgetting Ledger — 3-generation red-teamed Meridian RL world, 86 rollouts) + doomcaller (role-guarded voice persona) + hexbreaker Forge", "https://github.com/Alexander-Sorrell-IT/doomcaller"]])
 _t("ml-platform-evals", "ML Platform (Evals)", "engineer",
    "Eval-platform order: harness-vs-harness code grading, RL environments, and adversarial benchmarks first.",
    ["verdict-bench", "absence-ledger", "hexbreaker"],
    ["verdict-bench", "hexbreaker", "sentinel", "touchstone", "doomcaller", "transcript-truth"],
    [["Own the eval platform", "verdict-bench: 100% (25/25, 87/87 criteria) with deterministic gates vs. 68% stock Google Harness²", "https://github.com/Alexander-Sorrell-IT/verdict-bench"],
-    ["Frontier RL environments", "Absence Ledger on Labelbox Meridian: 86 rollouts across Claude, Gemini, Grok, Kimi, and GLM", ""],
+    ["Frontier RL environments", "Absence Ledger on Labelbox Meridian: 3-generation exploit-hardened RL task (F1 0.8652 CPU ref vs 0.6667 floor; 86 rollouts across Claude Opus 5.5, Gemini 4, Grok 4.7, Kimi k3, GLM 5.3)", ""],
     ["Adversarial benchmark design", "hexbreaker: Forge synthesizes cases + separate keys; 0 planted false positives under live injection", "https://github.com/Alexander-Sorrell-IT/hexbreaker"]])
 _t("agent-systems", "Agent Systems Engineer", "engineer",
    "Leads with agent harnesses, deterministic execution gates, and multi-agent tooling.",
@@ -186,7 +186,7 @@ _t("world-systems", "World & Parallel-Universe Systems", "combined",
    "Leads with rule-bound worlds and shared-physics fiction that agents and people reason inside, pairing systems engineering with world design.",
    ["absence-ledger", "story-universe", "dramatic-speeches"],
    ["verdict-bench", "agent-colosseum", "hexbreaker", "doomcaller", "starreckon"],
-   [["Rule-bound agent environments", "Absence Ledger on Labelbox Meridian: agents reconstruct history from surviving slot masks", ""],
+   [["Rule-bound agent environments", "Absence Ledger (The Forgetting Ledger): adversarially hardened Meridian RL world where agents reconstruct claims from 24/48 surviving slot masks (86 frontier rollouts)", ""],
     ["Shared-physics fiction universe", "Universe 01: The City & The God Story — Genesis synthesis, 4 connected stories, and 5-movement Balance Due crossover outline (~11,800 words)", "#stories"],
     ["Procedural & multi-agent world systems", "hexbreaker Forge (seed-to-case synthesis), agent-colosseum (multi-model simulation), and doomcaller (role-guarded voice persona)", "https://github.com/Alexander-Sorrell-IT/hexbreaker"]])
 

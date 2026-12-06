@@ -25,6 +25,38 @@ PROJECTS = {
         ),
         "meta": "Python · github.com/Alexander-Sorrell-IT/verdict-bench",
     },
+    "absence-ledger": {
+        "title": "absence-ledger (Private Repository — Not Public; Live on Labelbox Meridian)",
+        "desc": (
+            "Adversarial RL environment and frontier-model red-team case study (The Forgetting Ledger), "
+            "kept private because it holds sealed test truth (alignerr-ml-tasks; walkthrough available on "
+            "request). Agents judge genuine vs. forged claims over 16×48 lossy slot masks (24/48 slots "
+            "destroyed per write via exact-cardinality DP; zero stored values, carry, or hashes; "
+            "3,000-row private challenge, analytic floor 2/3 = 0.6667). Red-teamed across three "
+            "generations against live Claude 5.1 rollouts: Round 1 cracked v1's single-sine warp via a "
+            "1st-harmonic arctan2 circular centroid (0.60 calibrated); dual-sine hardening blinded the "
+            "centroid to chance (AUC 0.5029), and Round 2 pivoted to a learned pairwise transition-LLR "
+            "shortcut over mask[pos-1]→mask[pos] (0.63/0.60/0.60) — proving patching the last observed "
+            "exploit never bounds the next shortcut. Built a 13-test adversarial suite (true-state upper "
+            "bound 0.9892, claim-range leak sealed 0.477→floor, degenerate probes, knows-the-law MAP tie "
+            "test, recovery RMSE 0.904 vs. 1.74 spread) and shipped-byte window/insight ladders "
+            "(shipped_attack_suite.py, discovery_cost_probe.py). v2's 9-edge non-commuting circular "
+            "trajectory pinned every partial window w=1..9 and rung L0..L3 at floor (max +0.0003 vs. "
+            "+0.1810 full chain), eliminating shortcuts but over-stumping QA with zero learning gradient. "
+            "v3 (commit 587180e) added a calibrated 4-write fading residue (amp 1.0, decay 0.6; swept "
+            "0..5.0 to bound shortcut collapse at amp >= 2.0): clean-room deterministic CPU reference "
+            "(PCA + Newton trajectory inversion + ridge trace head + LBFGS fusion, zero generator "
+            "constants, byte-identical runs in 7.7s) hits F1 0.8652 / AUC 0.8992 (x_ref 0.5955) vs. "
+            "0.4894/0.5032 raw linear/GBT and 0.7187/0.7413 aligned MLP/GBT. Subsequent Meridian rollouts "
+            "started by others (86 total, Aug–Oct 2026) ran across newer Claude Opus 5.5 (66% avg / 67% "
+            "peak across 43+ hrs), Gemini 4 Argon High (61%), Grok 4.7 (34%), Kimi k3 Max (34% across "
+            "8.4h / 83 tool calls / 25-model ensemble), and GLM 5.3 Max (0%). Local 19-gate CI verifier "
+            "(alignerr-task-factory, 61/61) hardened after catching a false-green gate bug; independently "
+            "re-calibrated on a fresh-seeded v3 split in ali-benchmark (reference F1 0.8623; gate caught "
+            "and quarantined a stale pre-v3 archive at 0.6649)."
+        ),
+        "meta": "Private repo (not public; alignerr-ml-tasks) · Python 5,940 · Shell 229 lines · 23 commits · 13-test adversarial suite · 19-gate local CI",
+    },
     "hexbreaker": {
         "title": "hexbreaker",
         "desc": (
@@ -313,14 +345,14 @@ BASE_PROJECT_SETS = {
     "public": {
         "heading": "SELECTED PROJECTS",
         "intro": (
-            "14 flagship systems (13 public repositories across github.com/Alexander-Sorrell-IT and "
-            "github.com/matrixbuilderops, plus Touchstone — private repo, not public) where the "
-            "component that proposes is physically separate from the component that decides."
+            "15 flagship systems (13 public repositories across github.com/Alexander-Sorrell-IT and "
+            "github.com/matrixbuilderops, plus Touchstone and absence-ledger — private repos, not public) "
+            "where the component that proposes is physically separate from the component that decides."
         ),
         "groups": [
             (
                 "EVALUATION HARNESSES, BENCHMARKS & RED-TEAMING",
-                ["verdict-bench", "hexbreaker", "touchstone", "transcript-truth", "doomcaller"],
+                ["verdict-bench", "absence-ledger", "hexbreaker", "touchstone", "transcript-truth", "doomcaller"],
             ),
             (
                 "VERIFICATION, GUARDRAILS & SECURITY ARCHITECTURE",
@@ -340,13 +372,14 @@ BASE_PROJECT_SETS = {
     "alexander-sorrell-it": {
         "heading": "SELECTED PROJECTS",
         "intro": (
-            "14 flagship systems on github.com/Alexander-Sorrell-IT where the component that proposes "
-            "is physically separate from the component that decides."
+            "15 flagship systems on Alexander-Sorrell-IT (14 public repositories at "
+            "github.com/Alexander-Sorrell-IT, plus absence-ledger — private repo, not public) where the "
+            "component that proposes is physically separate from the component that decides."
         ),
         "groups": [
             (
                 "EVALUATION HARNESSES, BENCHMARKS & RED-TEAMING",
-                ["verdict-bench", "hexbreaker", "sentinel", "transcript-truth", "doomcaller"],
+                ["verdict-bench", "absence-ledger", "hexbreaker", "sentinel", "transcript-truth", "doomcaller"],
             ),
             (
                 "VERIFICATION, GUARDRAILS & SECURITY ARCHITECTURE",
@@ -391,70 +424,70 @@ BASE_PROJECT_SETS = {
 }
 
 
-# Per-role curated selections (10-13 projects per role, grouped under role-relevant headings).
+# Per-role curated selections (11-14 projects per role, grouped under role-relevant headings).
 ROLE_PROJECT_GROUPS = {
     "ai-architect": [
         ("ARCHITECTURE, SECURITY BOUNDARIES & RECEIPT RUNTIMES", ["starreckon", "acme-refund-agent", "ai-architect-proof-of-work", "on-the-record", "terminal3-agent-mesh"]),
-        ("DETERMINISTIC VERIFICATION & EVALUATION", ["verdict-bench", "hexbreaker", "touchstone", "robotruth"]),
+        ("DETERMINISTIC VERIFICATION & EVALUATION", ["absence-ledger", "verdict-bench", "hexbreaker", "touchstone", "robotruth"]),
         ("MULTI-AGENT & CRYPTOGRAPHIC SYSTEMS", ["glass-box-alpha", "me-html", "groundwork"]),
     ],
     "ai-engineer": [
         ("AGENT INFRASTRUCTURE, CLIS & MCP SERVERS", ["groundwork", "CLI-Fleet", "models4me", "CLI-Collective", "CLI-Wikia"]),
         ("PRODUCTION GUARDRAILS & MULTI-MODEL PIPELINES", ["acme-refund-agent", "transcript-truth", "agent-colosseum", "robotruth"]),
-        ("EVALUATION & AUDIT TOOLING", ["verdict-bench", "starreckon", "starforge"]),
+        ("EVALUATION & AUDIT TOOLING", ["absence-ledger", "verdict-bench", "starreckon", "starforge"]),
     ],
     "principal-engineer": [
         ("GROUND-TRUTH VERIFICATION & INDEPENDENT RECONCILIATION", ["touchstone", "starreckon", "starforge", "verdict-bench", "transcript-truth"]),
-        ("ADVERSARIAL EVALUATION & CODE-GRADED SYSTEMS", ["hexbreaker", "ai-architect-proof-of-work", "robotruth", "sentinel"]),
+        ("ADVERSARIAL EVALUATION & CODE-GRADED SYSTEMS", ["absence-ledger", "hexbreaker", "ai-architect-proof-of-work", "robotruth", "sentinel"]),
         ("DEVELOPER INFRASTRUCTURE & SHIPPED PACKAGES", ["groundwork", "CLI-Fleet", "CLI-Collective", "on-the-record"]),
     ],
     "evals-red-team": [
-        ("ADVERSARIAL BENCHMARKS & RED-TEAM HARNESSES", ["hexbreaker", "verdict-bench", "doomcaller", "sentinel", "invisible-seam"]),
+        ("ADVERSARIAL BENCHMARKS & RED-TEAM HARNESSES", ["absence-ledger", "hexbreaker", "verdict-bench", "doomcaller", "sentinel", "invisible-seam"]),
         ("DETERMINISTIC VERIFICATION & CONSENSUS", ["touchstone", "transcript-truth", "robotruth", "ai-architect-proof-of-work"]),
         ("GUARDRAILS & REPRODUCIBLE AUDIT", ["acme-refund-agent", "starreckon", "argus"]),
     ],
     "ai-safety": [
         ("ENFORCEABLE GUARDRAILS & KERNEL BOUNDARIES", ["acme-refund-agent", "starreckon", "terminal3-agent-mesh", "on-the-record", "me-html"]),
-        ("ADVERSARIAL RESISTANCE & JUDGE AUDITING", ["hexbreaker", "sentinel", "robotruth", "invisible-seam"]),
+        ("ADVERSARIAL RESISTANCE & JUDGE AUDITING", ["absence-ledger", "hexbreaker", "sentinel", "robotruth", "invisible-seam"]),
         ("VERIFIABLE MULTI-AGENT & AUDIT SYSTEMS", ["ai-architect-proof-of-work", "glass-box-alpha", "transcript-truth"]),
     ],
     "founding-engineer": [
         ("SHIPPED DEVELOPER PACKAGES & MCP INFRASTRUCTURE", ["groundwork", "CLI-Fleet", "models4me", "CLI-Wikia", "CLI-Collective"]),
         ("END-TO-END VERIFICATION & AUDIT PRODUCTS", ["starreckon", "starforge", "on-the-record", "ai-architect-proof-of-work"]),
-        ("EVALUATION HARNESSES & GUARDRAILS", ["verdict-bench", "acme-refund-agent", "robotruth"]),
+        ("EVALUATION HARNESSES & GUARDRAILS", ["absence-ledger", "verdict-bench", "acme-refund-agent", "robotruth"]),
     ],
     "creative-director": [
-        ("INTERACTIVE WORLDS, VOICE PERSONAS & PROCEDURAL SYSTEMS", ["agent-colosseum", "doomcaller", "hexbreaker", "verdict-bench"]),
+        ("INTERACTIVE WORLDS, VOICE PERSONAS & PROCEDURAL SYSTEMS", ["absence-ledger", "agent-colosseum", "doomcaller", "hexbreaker", "verdict-bench"]),
         ("VERIFICATION, PROVENANCE & SOVEREIGN TOOLS", ["starreckon", "me-html", "on-the-record"]),
         ("AGENT TOOLING & MULTI-MODEL PIPELINES", ["groundwork", "models4me", "transcript-truth"]),
     ],
     "ml-platform-evals": [
-        ("EVALUATION HARNESSES & ADVERSARIAL BENCHMARKS", ["verdict-bench", "hexbreaker", "sentinel", "doomcaller", "transcript-truth"]),
+        ("EVALUATION HARNESSES & ADVERSARIAL BENCHMARKS", ["absence-ledger", "verdict-bench", "hexbreaker", "sentinel", "doomcaller", "transcript-truth"]),
         ("GROUND-TRUTH RECONCILIATION & VERIFICATION", ["touchstone", "starreckon", "starforge", "invisible-seam"]),
         ("AGENT & MULTI-MODEL INFRASTRUCTURE", ["models4me", "groundwork", "agent-colosseum"]),
     ],
     "agent-systems": [
         ("AGENT HARNESSES, FLEETS & MODEL ROUTING", ["verdict-bench", "CLI-Fleet", "models4me", "CLI-Collective", "CLI-Wikia"]),
         ("MCP SERVERS & TOOL AWARENESS", ["groundwork", "robotruth", "agent-colosseum"]),
-        ("AGENT GOVERNANCE & SAFETY GATES", ["acme-refund-agent", "on-the-record", "terminal3-agent-mesh", "starreckon"]),
+        ("AGENT GOVERNANCE, EVALS & SAFETY GATES", ["absence-ledger", "acme-refund-agent", "on-the-record", "terminal3-agent-mesh", "starreckon"]),
     ],
     "world-systems": [
-        ("PROCEDURAL WORLDS, SIMULATION & VOICE PERSONAS", ["hexbreaker", "agent-colosseum", "doomcaller", "verdict-bench"]),
+        ("PROCEDURAL WORLDS, SIMULATION & VOICE PERSONAS", ["absence-ledger", "hexbreaker", "agent-colosseum", "doomcaller", "verdict-bench"]),
         ("DETERMINISTIC VERIFICATION & PROVENANCE", ["starreckon", "starforge", "touchstone", "on-the-record"]),
         ("MULTI-AGENT INFRASTRUCTURE & TOOLING", ["groundwork", "models4me", "CLI-Fleet"]),
     ],
     "runway-evals": [
-        ("EVALUATION PLATFORMS & HARNESS BENCHMARKS", ["verdict-bench", "hexbreaker", "sentinel", "doomcaller", "transcript-truth"]),
+        ("EVALUATION PLATFORMS & HARNESS BENCHMARKS", ["absence-ledger", "verdict-bench", "hexbreaker", "sentinel", "doomcaller", "transcript-truth"]),
         ("GROUND-TRUTH & INDEPENDENT VERIFICATION", ["touchstone", "starreckon", "starforge", "invisible-seam"]),
         ("MULTI-MODEL & AGENT INFRASTRUCTURE", ["models4me", "agent-colosseum", "groundwork"]),
     ],
     "openart": [
         ("AGENT HARNESSES, FLEETS & MODEL ROUTING", ["verdict-bench", "CLI-Fleet", "models4me", "CLI-Collective", "CLI-Wikia"]),
         ("MCP SERVERS & MULTI-MODEL SIMULATION", ["groundwork", "agent-colosseum", "robotruth"]),
-        ("GUARDRAILS & VERIFIABLE EXECUTION", ["acme-refund-agent", "on-the-record", "terminal3-agent-mesh", "starreckon"]),
+        ("GUARDRAILS, EVALS & VERIFIABLE EXECUTION", ["absence-ledger", "acme-refund-agent", "on-the-record", "terminal3-agent-mesh", "starreckon"]),
     ],
     "philo-labs": [
-        ("PROCEDURAL WORLDS, SIMULATION & VOICE PERSONAS", ["hexbreaker", "agent-colosseum", "doomcaller", "verdict-bench"]),
+        ("PROCEDURAL WORLDS, SIMULATION & VOICE PERSONAS", ["absence-ledger", "hexbreaker", "agent-colosseum", "doomcaller", "verdict-bench"]),
         ("DETERMINISTIC VERIFICATION & PROVENANCE", ["starreckon", "starforge", "touchstone", "on-the-record"]),
         ("MULTI-AGENT INFRASTRUCTURE & TOOLING", ["groundwork", "models4me", "CLI-Fleet"]),
     ],

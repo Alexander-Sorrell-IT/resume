@@ -24,7 +24,7 @@ DOSSIER_JUNK_RX = re.compile(r"see your land|did not have|28 written up|EVERY RE
 
 POW_HEADS_JS = {
     "engineer": {
-        "absence-ledger": "World-bound RL benchmark",
+        "absence-ledger": "Adversarial red-teaming & hardening",
         "verdict-bench": "Harness-vs-harness agent benchmark",
         "hexbreaker": "Calibrated abstention under attack",
         "two-counters": "Two counters, two authors",
@@ -341,7 +341,7 @@ def render_resume_body(skills, paras, telemetry_scope=None):
                     )
                 i += 1
                 continue
-            match = re.match(r"^([^.:]{4,55}[.:])\s*(.*)", clean_b)
+            match = re.match(r"^([^.:]{4,80}[.:])\s*(.*)", clean_b)
             if match:
                 head, tail = match.groups()
                 html_out.append(f"<div class='resume-bullet'><span class='bullet-dot'>•</span><div class='bullet-content'><strong>{html.escape(head)}</strong> {linkify(tail)}</div></div>")
@@ -1004,7 +1004,11 @@ def build_all():
                 "Creative portfolio (~18,700w Universe 01 & Dramatic Speeches, Absence Ledger, doomcaller, hexbreaker Forge)"
             )
         else:
-            disp = [("touchstone (private — not public)" if p == "touchstone" else p) for p in r_proj_ids]
+            disp = [
+                ("touchstone (private — not public)" if p == "touchstone"
+                 else ("absence-ledger (private — not public)" if p == "absence-ledger" else p))
+                for p in r_proj_ids
+            ]
             proj_summary = f"{len(r_proj_ids)} curated projects across {len(r_groups)} groups: " + ", ".join(html.escape(p) for p in disp)
         reqs = " · ".join(html.escape(row[0]) for row in r["map"])
         guide_rows.append(

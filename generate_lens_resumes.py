@@ -36,13 +36,18 @@ PRIMARY_ACCOUNT_DOCS = {
     "Alexander Sorrell Resume — All Repos",
 }
 
-ABSENCE_BULLET_HEAD = "World-bound RL benchmark running across frontier models."
+ABSENCE_BULLET_HEAD = "Adversarial red-teaming & hardening of a live frontier-model RL benchmark."
 ABSENCE_BULLET_TAIL = (
-    " Author of absence-ledger, an RL environment task live on Labelbox Meridian where agents "
-    "separate genuine historical ledger entries from forged ones using only the slots that survived "
-    "a lossy write. Tested through Claude 5.1; the platform then logged 86 rollouts (Aug–Oct 2026) "
-    "across newer Claude, Gemini, Grok, Kimi, and GLM models started by others after my final commit, "
-    "scored by a calibrated grader over private held-out data."
+    " Authored and red-teamed absence-ledger (Labelbox Meridian), where agents separate genuine vs. forged "
+    "ledger entries using only 24/48 surviving slot masks with zero stored values, carry, or hashes. "
+    "Autopsied two live Claude 5.1 shortcut exploits — a 1st-harmonic Fourier centroid (0.60 calibrated) "
+    "and, after dual-sine hardening dropped it to chance (AUC 0.5029), a pairwise transition-LLR shortcut "
+    "(0.63/0.60/0.60) — then rebuilt the physics into a 9-edge non-commuting trajectory + calibrated fading "
+    "residue verified by a 13-test adversarial suite and partial-window cliff ladder (max w=1..9 margin "
+    "+0.0003 vs. +0.1810 full chain; clean-room CPU reference F1 0.8652 / AUC 0.8992 vs. 0.6667 floor and "
+    "0.72–0.74 generic learners). After my final commit (587180e), the platform logged 86 rollouts "
+    "(Aug–Oct 2026) across newer Claude, Gemini, Grok, Kimi, and GLM models started by others, scored "
+    "over private held-out data."
 )
 
 VERDICT_BULLET_HEAD = "Harness-vs-harness agent benchmark, graded in code."
@@ -73,11 +78,25 @@ TOUCHSTONE_PROJ_META = (
     "140 commits · No NVIDIA proprietary manufacturing binaries"
 )
 
-OLD_ALIGNERR_SENTENCE = "Authored paid ML-environment tasks for Alignerr's ML Envs pipeline."
-NEW_ALIGNERR_SENTENCE = (
+OLD_ALIGNERR_SENTENCES = (
+    "Authored paid ML-environment tasks for Alignerr's ML Envs pipeline.",
     "Authored ML-environment tasks for Alignerr's ML Envs pipeline, including absence-ledger on "
     "Labelbox Meridian (86 rollouts across Claude, Gemini, Grok, Kimi, and GLM models, graded by "
-    "a calibrated scorer over private held-out data)."
+    "a calibrated scorer over private held-out data).",
+)
+NEW_ALIGNERR_SENTENCE = (
+    "Authored and adversarially red-teamed ML-environment tasks for Alignerr's ML Envs pipeline, anchored "
+    "by absence-ledger on Labelbox Meridian: ran exploit autopsies on live Claude 5.1 rollouts "
+    "(1st-harmonic Fourier centroid & pairwise transition-LLR shortcuts), sealed a forgery-support range "
+    "leak (0.477 cheat → 0.6667 floor) and grader interface bugs, engineered a 13-test adversarial "
+    "verification suite + 19-gate local CI harness (alignerr-task-factory), and shipped v3 (587180e) "
+    "before the platform logged 86 rollouts (Aug–Oct 2026) across newer Claude, Gemini, Grok, Kimi, and "
+    "GLM models over private held-out data."
+)
+NEW_AI_ML_SKILLS = (
+    "LLM-as-judge pipelines; golden-set design & contamination control; self-preference bias calibration; "
+    "principled abstention; adversarial evaluation, exploit autopsy & red-teaming; shortcut & "
+    "reward-hacking audits; difficulty-ladder design; multi-agent orchestration; deterministic QA; MCP"
 )
 
 OLD_SMS_PARA = (
@@ -853,9 +872,19 @@ def update_engineer_docx(path, include_primary_projects=True, scrub_no_talk=True
                 p._p.getparent().replace(p._p, replaced)
                 changed = True
 
-    # 1. Absence Ledger bullet in PROOF OF WORK
-    has_absence = any("absence-ledger" in p.text.lower() and p.text.strip().startswith("•") for p in doc.paragraphs)
-    if not has_absence:
+    # 1. Absence Ledger bullet in PROOF OF WORK (insert or upgrade in-place)
+    existing_absence = next(
+        (p for p in doc.paragraphs if "absence-ledger" in p.text.lower() and p.text.strip().startswith("•")),
+        None,
+    )
+    if existing_absence is not None:
+        if ABSENCE_BULLET_HEAD not in existing_absence.text or "587180e" not in existing_absence.text:
+            replaced = clone_para_with_runs(
+                existing_absence, [("• ", False), (ABSENCE_BULLET_HEAD, True), (ABSENCE_BULLET_TAIL, False)]
+            )
+            existing_absence._p.getparent().replace(existing_absence._p, replaced)
+            changed = True
+    else:
         pow_idx = next((i for i, p in enumerate(doc.paragraphs) if p.text.strip() == "PROOF OF WORK"), None)
         if pow_idx is not None and pow_idx + 1 < len(doc.paragraphs):
             first_bullet = doc.paragraphs[pow_idx + 1]
@@ -864,18 +893,22 @@ def update_engineer_docx(path, include_primary_projects=True, scrub_no_talk=True
             ))
             changed = True
 
-    # 2. Alignerr experience line
+    # 1b. Upgrade AI / ML & Eval Science Skills row with exploit autopsy, shortcut audits & difficulty-ladder design
+    if len(doc.tables) > 1:
+        for row in doc.tables[1].rows:
+            if "AI / ML" in row.cells[0].text and "exploit autopsy" not in row.cells[1].text:
+                set_cell_text_preserve(row.cells[1], NEW_AI_ML_SKILLS, bold_override=False)
+                changed = True
+                break
+
+    # 2. Alignerr experience line (upgrade from any earlier wording)
     for p in doc.paragraphs:
-        if OLD_ALIGNERR_SENTENCE in p.text:
-            for r in p.runs:
-                if OLD_ALIGNERR_SENTENCE in r.text:
-                    r.text = r.text.replace(OLD_ALIGNERR_SENTENCE, NEW_ALIGNERR_SENTENCE)
-                    changed = True
-                    break
-            else:
-                replaced = clone_para_with_runs(p, [(p.text.replace(OLD_ALIGNERR_SENTENCE, NEW_ALIGNERR_SENTENCE), False)])
+        for old_s in OLD_ALIGNERR_SENTENCES:
+            if old_s in p.text:
+                replaced = clone_para_with_runs(p, [(p.text.replace(old_s, NEW_ALIGNERR_SENTENCE), False)])
                 p._p.getparent().replace(p._p, replaced)
                 changed = True
+                break
 
     # 2b. Clarify header QR code purpose + 109.4 billion tokens on Page 1 (kernel bullet)
     for p in doc.paragraphs:
@@ -1087,10 +1120,10 @@ def build_creative_docx(template_path, out_path):
     )
     add_bullet(
         "Absence Ledger (Labelbox Meridian).",
-        "A rule-bound RL agent world where scoring emerges directly from surviving world state: agents separate "
-        "genuine historical ledger entries from forged ones using only the slot masks that survive a lossy "
-        "write. Tested through Claude 5.1; the platform then logged 86 rollouts (Aug–Oct 2026) across newer "
-        "Claude, Gemini, Grok, Kimi, and GLM models started by others after my final commit."
+        "The Forgetting Ledger — a rule-bound RL world built from an impossible-problem seed ('the inverse of "
+        "the data is the data') and adversarially red-teamed across 3 generations through live Claude 5.1 "
+        "exploit autopsies (13-test suite; CPU reference F1 0.8652 vs. 0.6667 floor) before 86 Meridian "
+        "rollouts across Claude Opus 5.5, Gemini 4 Argon High, Grok 4.7, Kimi k3 Max, and GLM 5.3 Max."
     )
     add_bullet(
         "Interactive Character & Procedural World Systems.",
@@ -1231,9 +1264,9 @@ def build_creative_docx(template_path, out_path):
     )
     add_exp("Frontier-Model Evaluation & Environment Authoring", " — Handshake AI (Project Vox), Mercor (Les Artistes) & Alignerr · Remote · 2026 contracts")
     add_para(
-        "Authored frontier-model evaluation environments, adversarial prompts, and reference reasoning tasks — "
-        "including absence-ledger on Labelbox Meridian, a rule-bound RL environment where the scoring emerges "
-        "directly from the surviving state of the world (86 rollouts across Claude, Gemini, Grok, Kimi, and GLM)."
+        "Authored and adversarially red-teamed frontier-model evaluation worlds — anchored by absence-ledger "
+        "(The Forgetting Ledger) on Labelbox Meridian, hardened across 3 generations via live Claude 5.1 "
+        "exploit autopsies and a 13-test adversarial suite before 86 rollouts across Claude, Gemini, Grok, Kimi, and GLM."
     )
     add_exp("Server Repair Technician L1 → L2", " — OnTrack Staffing, then SMS Infocomm · Jan 2024 – Apr 2025")
     add_para(
@@ -1263,8 +1296,8 @@ def build_combined_docx(engineer_public_path, out_path):
         if p.text.startswith("Models propose."):
             extra = (
                 " I design the whole system first, then build every piece to fit it: pairing deterministic "
-                "verification harnesses and RL environments with ~18,700 words of shared-physics fiction, "
-                "dramatic monologues, and interactive world systems."
+                "verification harnesses and adversarially hardened RL environments with ~18,700 words of "
+                "shared-physics fiction, dramatic monologues, and interactive world systems."
             )
             if "I design the whole system first" not in p.text:
                 replaced = clone_para_with_runs(p, [(p.text + extra, False)])
@@ -1338,9 +1371,10 @@ def build_combined_docx(engineer_public_path, out_path):
             clone_para_with_runs(p_bullet, [
                 ("• ", False),
                 ("Rule-Bound RL & Procedural Worlds.", True),
-                (" Absence Ledger (Labelbox Meridian RL environment where agents separate genuine vs. forged "
-                 "ledger entries from lossy slot masks; 86 rollouts across Claude, Gemini, Grok, Kimi, and GLM) "
-                 "paired with hexbreaker Forge (deterministic seed-to-case scenario synthesis with separate answer keys).", False),
+                (" Absence Ledger (The Forgetting Ledger — rule-bound RL world built from an impossible-problem "
+                 "seed and red-teamed across 3 adversarial generations through live Claude 5.1 exploit autopsies "
+                 "before 86 Meridian rollouts across Claude, Gemini, Grok, Kimi, and GLM) paired with hexbreaker "
+                 "Forge (deterministic seed-to-case scenario synthesis with separate answer keys).", False),
             ]),
             clone_para_with_runs(p_bullet, [
                 ("• ", False),
@@ -1369,7 +1403,7 @@ def lens_role_suffix(lens):
 # repeating them as separate "Featured" bullets.
 POW_HEADS = {
     "engineer": {
-        "absence-ledger": "World-bound RL benchmark",
+        "absence-ledger": "Adversarial red-teaming & hardening",
         "verdict-bench": "Harness-vs-harness agent benchmark",
         "hexbreaker": "Calibrated abstention under attack",
         "two-counters": "Two counters, two authors",
