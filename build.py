@@ -620,6 +620,37 @@ def render_redteam_pane():
     return kpis + "\n<h3>Verified Red-Teaming &amp; Adversarial Audit Records</h3>\n" + "\n".join(blocks)
 
 
+def render_synthesis_pane():
+    """Render the How I Work synthesis dossier: six mechanisms, each with a verified anchor."""
+    syn_dir = os.path.join(ROOT, "synthesis")
+    entries = [
+        ("00 · The Synthesis Engine — Thesis & Trade-off", "00_Synthesis_Engine_Overview.md"),
+        ("01 · Domain-Agnostic Isomorphism", "01_Domain_Agnostic_Isomorphism.md"),
+        ("02 · Real-Time Metacognition & Second-Order Modeling", "02_Real_Time_Metacognition.md"),
+        ("03 · Emergent Retro-Synthesis", "03_Retro_Synthesis.md"),
+        ("04 · Unconditioned Cross-Pollination", "04_Cross_Pollination.md"),
+        ("05 · Zero Autobiographical Dependency", "05_Zero_Autobiographical_Dependency.md"),
+        ("06 · High-Velocity Idea-to-Artifact Pipeline", "06_Idea_to_Artifact_Throughput.md"),
+    ]
+    kpis = """
+    <div class="redteam-kpi-grid">
+        <div class="redteam-kpi"><strong>4</strong><span>Primitives, Not Subjects</span><small>state · constraints · friction · failure modes</small></div>
+        <div class="redteam-kpi"><strong>6</strong><span>Mechanisms</span><small>one method across code, math & narrative</small></div>
+        <div class="redteam-kpi"><strong>2</strong><span>Domains, One Physics</span><small>absence-ledger ↔ Universe 01</small></div>
+        <div class="redteam-kpi"><strong>170,650</strong><span>Lines Behind It</span><small>38 repos · 3,342 tests · 96 active days</small></div>
+    </div>
+    """
+    blocks = []
+    for idx, (title, fname) in enumerate(entries):
+        path = os.path.join(syn_dir, fname)
+        if not os.path.exists(path):
+            continue
+        body = _md_to_html(open(path, encoding="utf-8").read())
+        open_attr = " open" if idx == 0 else ""
+        blocks.append(f'<details class="story-card"{open_attr}><summary>{html.escape(title)}</summary><div class="story-body">{body}</div></details>')
+    return kpis + "\n<h3>How I Work — mechanisms with shipped, countable proof</h3>\n" + "\n".join(blocks)
+
+
 def render_stories_pane():
     """Render Universe 01: The City stories and selected speeches for reading directly on the site."""
     stories_dir = os.path.join(ROOT, "stories")
@@ -748,6 +779,10 @@ def render_creative():
                     <span class="btn-name">Stories &amp; Speeches</span>
                     <span class="btn-stat">Universe 01 + 4 Speeches</span>
                 </button>
+                <button class="resume-tab-btn resume-tab-accent" data-creative-tab="synthesis">
+                    <span class="btn-name">How I Work — Synthesis</span>
+                    <span class="btn-stat">6 Mechanisms · Verified Anchors</span>
+                </button>
             </div>
         </nav>
         <section class="resume-sheets-container">
@@ -760,6 +795,16 @@ def render_creative():
                 </div></header>
                 <div class="resume-sheet-content">
                     {stories_html}
+                </div>
+            </article>
+            <article class="resume-sheet" data-creative-pane="synthesis">
+                <header class="resume-doc-header"><div class="header-left-col">
+                    <h1 class="header-name">How I Work — Synthesis</h1>
+                    <p class="header-role">One method applied across code, mathematics, and narrative</p>
+                    <p class="header-contact">Read directly on the site — expand any mechanism below. Every claim is anchored to shipped, countable work.</p>
+                </div></header>
+                <div class="resume-sheet-content">
+                    {render_synthesis_pane()}
                 </div>
             </article>
         </section>
@@ -784,6 +829,10 @@ def render_combined():
                 <button class="resume-tab-btn" data-combined-tab="stories">
                     <span class="btn-name">Stories &amp; Speeches</span>
                     <span class="btn-stat">Universe 01 + 4 Speeches</span>
+                </button>
+                <button class="resume-tab-btn resume-tab-accent" data-creative-tab="synthesis">
+                    <span class="btn-name">How I Work — Synthesis</span>
+                    <span class="btn-stat">6 Mechanisms · Verified Anchors</span>
                 </button>
                 <button class="resume-tab-btn resume-tab-accent" data-combined-tab="redteam">
                     <span class="btn-name">Red-Teaming &amp; Audits</span>
@@ -811,6 +860,16 @@ def render_combined():
                 </div></header>
                 <div class="resume-sheet-content">
                     {redteam_html}
+                </div>
+            </article>
+            <article class="resume-sheet" data-combined-pane="synthesis">
+                <header class="resume-doc-header"><div class="header-left-col">
+                    <h1 class="header-name">How I Work — Synthesis</h1>
+                    <p class="header-role">One method applied across code, mathematics, and narrative</p>
+                    <p class="header-contact">Read directly on the site — expand any mechanism below. Every claim is anchored to shipped, countable work.</p>
+                </div></header>
+                <div class="resume-sheet-content">
+                    {render_synthesis_pane()}
                 </div>
             </article>
         </section>
@@ -1060,6 +1119,27 @@ def build_all():
             </div></header>
             <div class="resume-sheet-content">
                 {redteam_eng_html}
+            </div>
+        </article>
+    """)
+
+    # How I Work — Synthesis deep-dive tab inside Engineer view
+    synthesis_eng_html = render_synthesis_pane()
+    tab_buttons.append("""
+        <button class="resume-tab-btn resume-tab-accent" data-tab="synthesis">
+            <span class="btn-name">How I Work — Synthesis</span>
+            <span class="btn-stat">6 Mechanisms · Verified Anchors</span>
+        </button>
+    """)
+    tab_panes.append(f"""
+        <article id="synthesis" class="resume-sheet">
+            <header class="resume-doc-header"><div class="header-left-col">
+                <h1 class="header-name">How I Work — Synthesis</h1>
+                <p class="header-role">One method applied across code, mathematics, and narrative</p>
+                <p class="header-contact">Read directly on the site — expand any mechanism below. Every claim is anchored to shipped, countable work.</p>
+            </div></header>
+            <div class="resume-sheet-content">
+                {synthesis_eng_html}
             </div>
         </article>
     """)
