@@ -246,6 +246,19 @@ def render_resume_body(skills, paras, telemetry_scope=None):
     n = len(paras)
     in_projects = False
     in_telemetry = False
+    section_open = False
+    seen_section = False
+
+    # Section-level collapse. The résumé used to render as one uninterrupted
+    # wall; every ALL-CAPS section is now a <details> so the page has structure
+    # on first paint. The first section stays open so the content is not hidden.
+    html_out.append(
+        "<div class='section-toolbar no-print'>"
+        "<span class='section-toolbar-label'>Sections</span>"
+        "<button type='button' class='sec-toggle-btn' data-sec-action='expand'>Expand all</button>"
+        "<button type='button' class='sec-toggle-btn' data-sec-action='collapse'>Collapse all</button>"
+        "</div>"
+    )
     
     while i < n:
         p = paras[i]
@@ -257,6 +270,12 @@ def render_resume_body(skills, paras, telemetry_scope=None):
             
         # Section Heading
         if p.isupper() and len(p) < 80 and not ("│" in p) and not ("•" in p):
+            # Close the previous section before opening the next one, so the
+            # wrapper <div>s below never end up nesting inside a stale <details>.
+            if section_open:
+                html_out.append("</details>")
+                section_open = False
+
             if not in_projects and (p.startswith("SELECTED PROJECTS") or p.startswith("PROJECTS —")):
                 html_out.append("<div class='projects-section-block'>")
                 in_projects = True
@@ -268,7 +287,12 @@ def render_resume_body(skills, paras, telemetry_scope=None):
                 html_out.append(f"<div class='telemetry-section-block' data-telemetry-scope='{html.escape(telemetry_scope)}'>")
                 in_telemetry = True
 
-            html_out.append(f"<h3 class='resume-heading'>{html.escape(p)}</h3>")
+            html_out.append(
+                f"<details class='resume-section'{'' if seen_section else ' open'}>"
+                f"<summary class='resume-summary'>{html.escape(p)}</summary>"
+            )
+            section_open = True
+            seen_section = True
 
             if in_telemetry and p.startswith("SHIPPED TOOLING"):
                 html_out.append(
@@ -381,6 +405,9 @@ def render_resume_body(skills, paras, telemetry_scope=None):
         html_out.append(f"<p class='resume-p'{extra_p_attr}>{linkify(p)}</p>")
         i += 1
 
+    if section_open:
+        html_out.append("</details>")
+        section_open = False
     if in_projects:
         html_out.append("</div>")
     if in_telemetry:
@@ -1436,6 +1463,39 @@ def build_all():
         if (initialHash && document.getElementById(initialHash)) {{
             selectTab(initialHash);
         }}
+    </script>
+    <script>
+        // Expand / collapse all résumé sections. Sections are real <details>
+        // elements, so this is just toggling their open attribute.
+        (function () {{
+            // Only operate on sections the user can actually see. '.active' alone is not
+            // enough: the tab system leaves several sheets marked active in the DOM,
+            // so filter by rendered visibility (offsetParent is null when hidden).
+            function sections() {{
+                return Array.prototype.slice.call(
+                    document.querySelectorAll('.resume-sheet.active details.resume-section')
+                ).filter(function (d) {{ return d.offsetParent !== null; }});
+            }}
+            document.addEventListener('click', function (e) {{
+                var btn = e.target.closest('[data-sec-action]');
+                if (!btn) return;
+                var open = btn.getAttribute('data-sec-action') === 'expand';
+                sections().forEach(function (d) {{ d.open = open; }});
+            }});
+
+            // Printing must never silently drop a collapsed section.
+            var openedForPrint = null;
+            window.addEventListener('beforeprint', function () {{
+                var s = sections().filter(function (d) {{ return !d.open; }});
+                openedForPrint = s;
+                s.forEach(function (d) {{ d.open = true; }});
+            }});
+            window.addEventListener('afterprint', function () {{
+                if (!openedForPrint) return;
+                openedForPrint.forEach(function (d) {{ d.open = false; }});
+                openedForPrint = null;
+            }});
+        }})();
     </script>
     {LENS_JS}
     <!--SCRIPTS-END-->

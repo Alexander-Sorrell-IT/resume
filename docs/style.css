@@ -337,6 +337,84 @@ a:hover {
   margin-top: 10px;
 }
 
+/* Collapsible résumé sections. <summary> replaces the old flat <h3>; the old
+   .resume-heading class is gone from generated markup, kept here so any stale
+   reference still renders instead of collapsing to default h3 styling. */
+.resume-section {
+  margin: 0 0 4px;
+  border-bottom: 1px solid var(--border);
+}
+.resume-section > *:not(summary) {
+  margin-left: 0;
+}
+.resume-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding: 14px 4px 12px;
+  user-select: none;
+}
+.resume-summary::-webkit-details-marker { display: none; }
+.resume-summary::before {
+  content: "";
+  flex: none;
+  width: 0;
+  height: 0;
+  border-left: 6px solid var(--gold);
+  border-top: 4.5px solid transparent;
+  border-bottom: 4.5px solid transparent;
+  transition: transform .15s ease;
+  transform: rotate(90deg);
+}
+.resume-section:not([open]) > .resume-summary::before { transform: rotate(0deg); }
+.resume-summary:hover { color: var(--text); }
+.resume-section > .resume-summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.resume-section[open] > .resume-summary { border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+
+.section-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 18px;
+  font-size: 12px;
+}
+.section-toolbar-label {
+  color: var(--text-muted);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: 2px;
+}
+.sec-toggle-btn {
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  border: 1px solid var(--border-light);
+  border-radius: 6px;
+  padding: 4px 10px;
+  transition: border-color .15s, color .15s;
+}
+.sec-toggle-btn:hover { border-color: var(--gold-border); color: var(--text); }
+
+/* Collapsing must never hide content from the print path. There is no reliable
+   CSS override for a closed <details>, so the beforeprint handler in build.py
+   opens every section instead; this rule only covers the print-only chrome. */
+@media print {
+  .section-toolbar { display: none !important; }
+  .resume-section > .resume-summary { border-bottom: none; }
+  .resume-section { break-inside: auto; }
+}
+
 .resume-p {
   color: var(--text-muted);
   font-size: 0.95rem;
