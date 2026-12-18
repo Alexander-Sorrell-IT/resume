@@ -634,6 +634,13 @@ a:hover {
 .role-chip { cursor: pointer; padding: 6px 12px; font: inherit; font-size: 13px; color: var(--text-muted); background: var(--surface-alt); border: 1px solid var(--border-light); border-radius: 999px; transition: border-color .15s, background .15s, color .15s; white-space: nowrap; }
 .role-chip:hover, .lens-pill:hover { border-color: var(--gold-border); color: var(--text); }
 .role-chip[aria-pressed="true"] { color: var(--bg); background: var(--gold); border-color: var(--gold); font-weight: 600; }
+.length-switch-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; max-width: 520px; }
+.length-pill { cursor: pointer; padding: 8px 14px; font: inherit; font-size: 14px; font-weight: 600; color: var(--text-muted); background: var(--surface-alt); border: 1px solid var(--border-light); border-radius: 8px; transition: border-color .15s, background .15s, color .15s; text-align: left; }
+.length-pill span { display: block; font-size: 12px; font-weight: 400; color: #94a3b8; margin-top: 2px; }
+.length-pill[aria-checked="true"] { color: var(--text); border-color: var(--gold); background: var(--gold-soft); }
+.length-pill[aria-checked="true"] span { color: var(--text-muted); }
+.length-pill:hover { border-color: var(--gold-border); color: var(--text); }
+.length-pill:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .role-clear { cursor: pointer; padding: 6px 10px; font: inherit; font-size: 12px; color: #94a3b8; background: transparent; border: 1px dashed var(--border-light); border-radius: 999px; white-space: nowrap; }
 .role-clear:hover { color: var(--text); border-color: var(--text-muted); }
 .lens-pill:focus-visible, .role-chip:focus-visible, .role-clear:focus-visible, .why-print-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -725,6 +732,7 @@ html[data-active-lens="creative"] .footer-creative-line { display: block; }
 @media (max-width: 768px) {
   .lens-bar { padding: 10px 12px; margin: 12px 0; }
   .lens-switch-row { grid-template-columns: 1fr; gap: 6px; margin-bottom: 8px; }
+  .length-switch-row { grid-template-columns: 1fr; gap: 6px; margin-bottom: 8px; max-width: none; }
   .lens-pill { padding: 6px 10px; }
   .role-chips-row { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
   .lens-hint { display: none; }

@@ -20,6 +20,13 @@ from docx.oxml import OxmlElement
 import build
 from lens_content import CARDS, LENS_FILE_SUFFIX, ROLES, prebuilt_role_variants, role_doc_stem
 from projects_catalog import BASE_PROJECT_SETS, PROJECTS, role_project_spec
+from compressed_content import (
+    COMPRESSED_BULLET_PREFIXES,
+    COMPRESSED_DELETE_SECTIONS,
+    COMPRESSED_DOC_STEMS,
+    COMPRESSED_EXPERIENCE,
+    COMPRESSED_PROJECTS,
+)
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 ROLES_RESUMES_DIR = os.path.join(ROOT, "roles_resumes")
@@ -1556,6 +1563,146 @@ def batch_convert_docx_to_pdf(pairs):
             shutil.move(produced, os.path.join(out_dir, stem + ".pdf"))
 
 
+def _is_head(text):
+    """True when a paragraph is an ALL-CAPS section heading, matching render_resume_body's test."""
+    return text.isupper() and len(text) < 80 and ("│" not in text) and ("•" not in text)
+
+
+def _drop_element(el):
+    """Remove an lxml element from its parent if attached."""
+    parent = el.getparent()
+    if parent is not None:
+        parent.remove(el)
+
+
+def build_compressed_docx(lens, base_path, out_path):
+    """Build the 1-2 page compressed variant of one lens resume.
+
+    Kept verbatim from the base document (never re-typed): the professional
+    summary, the top N PROOF OF WORK bullets, the skills table, the experience
+    role-header lines, and the selected page-2 project entries. Everything that
+    inflates the full resume past one page is removed outright rather than
+    truncated, so no paragraph ends up half-built.
+    """
+    doc = docx.Document(base_path)
+
+    bullet_prefixes = COMPRESSED_BULLET_PREFIXES[lens]
+    keep_projects = COMPRESSED_PROJECTS[lens]
+    keep_experience = COMPRESSED_EXPERIENCE[lens]
+    drop_sections = COMPRESSED_DELETE_SECTIONS.get(lens, [])
+
+    body = doc.element.body
+    all_els = [p._p for p in doc.paragraphs]
+
+    # --- locate the structural landmarks by heading text -------------------
+    sum_head = pow_head = skills_head = None
+    for p in doc.paragraphs:
+        t = p.text.strip()
+        if not _is_head(t):
+            continue
+        if t == "PROFESSIONAL SUMMARY":
+            sum_head = p
+        elif t == "PROOF OF WORK" or t.startswith("SELECTED WORLDS"):
+            pow_head = p
+        elif "TECHNICAL SKILLS" in t:
+            skills_head = p
+
+    if sum_head is None or pow_head is None or skills_head is None:
+        raise RuntimeError(f"compressed[{lens}]: base document missing a required heading "
+                           f"(summary={sum_head is not None}, pow={pow_head is not None}, skills={skills_head is not None})")
+
+    # --- 1. trim PROOF OF WORK to the top N bullets -------------------------
+    # Bullets are every "• " paragraph between the PROOF OF WORK heading and the
+    # skills heading. That range is wider than one contiguous block on the
+    # Combined resume, whose creative bullets sit under their own sub-heading.
+    pow_idx = all_els.index(pow_head._p)
+    skills_idx_all = all_els.index(skills_head._p)
+    bullets = [
+        p for p in doc.paragraphs
+        if pow_idx < all_els.index(p._p) < skills_idx_all and p.text.strip().startswith("•")
+    ]
+
+    kept, seen_prefixes = [], set()
+    for prefix in bullet_prefixes:
+        for b in bullets:
+            if b.text.strip()[1:].strip().startswith(prefix) and id(b) not in seen_prefixes:
+                seen_prefixes.add(id(b))
+                kept.append(b._p)
+                break
+    for b in bullets:
+        if b._p not in kept:
+            _drop_element(b._p)
+
+    missing = [p for p in bullet_prefixes if p not in
+               {b.text.strip()[1:].strip()[:len(p)] for b in bullets}]
+    if missing:
+        raise RuntimeError(f"compressed[{lens}]: could not match PROOF bullet(s): {missing}")
+
+    # --- 2. drop every body paragraph after the skills heading --------------
+    # The skills table is a table element, so it survives paragraph deletion.
+    skills_idx = all_els.index(skills_head._p)
+    for el in all_els[skills_idx + 1:]:
+        _drop_element(el)
+
+    # --- 3. re-add EXPERIENCE as one line per role -------------------------
+    exp_paras = [p for p in docx.Document(base_path).paragraphs]
+    exp_lines = []
+    for p in exp_paras:
+        t = p.text.strip()
+        if any(t.startswith(role) for role in keep_experience):
+            exp_lines.append(t)
+    if not exp_lines:
+        raise RuntimeError(f"compressed[{lens}]: matched no experience lines from {keep_experience}")
+
+    exp_head_tpl = doc.paragraphs[0]          # PROFESSIONAL SUMMARY heading = heading style
+    exp_txt_tpl = doc.paragraphs[1]           # summary paragraph = body text style
+    for el in (
+        clone_para_with_runs(docx.text.paragraph.Paragraph(exp_head_tpl._p, exp_head_tpl._parent),
+                              [("EXPERIENCE", True)]),
+    ):
+        skills_head._p.addnext(el)
+    anchor = skills_head._p.getnext()
+    for line in exp_lines:
+        clone = docx.text.paragraph.Paragraph(copy.deepcopy(exp_txt_tpl._p), exp_txt_tpl._parent)
+        el = clone_para_with_runs(clone, [(line, False)])
+        anchor.addnext(el)
+        anchor = el
+
+    # --- 4. page 2: SELECTED PROOF OF WORK, top 5 projects ----------------
+    src = docx.Document(base_path)
+    proj_paras = []
+    for p in src.paragraphs:
+        raw = p.text.strip()
+        if not raw or _is_head(raw) or "│" in raw:
+            continue
+        t = raw[1:].strip() if raw.startswith("•") else raw   # bullets count too (Creative entries are bullets)
+        proj_paras.append((t, p))
+
+    chosen = []
+    for name in keep_projects:
+        hit = next(((t, p) for (t, p) in proj_paras if t.startswith(name)), None)
+        if hit is None:
+            raise RuntimeError(f"compressed[{lens}]: project not found in base document: {name}")
+        chosen.append(hit)
+
+    proj_head = docx.text.paragraph.Paragraph(copy.deepcopy(exp_head_tpl._p), exp_head_tpl._parent)
+    proj_head_el = clone_para_with_runs(proj_head, [("SELECTED PROOF OF WORK", True)])
+    body.append(proj_head_el)
+
+    for text, src_p in chosen:
+        if text.startswith("•"):
+            # Source is a bullet (Creative entries all are). Re-cast as a plain
+            # paragraph so a mixed page-2 section never shows mixed indentation.
+            plain = text[1:].strip()
+            tpl = docx.text.paragraph.Paragraph(copy.deepcopy(exp_txt_tpl._p), exp_txt_tpl._parent)
+            body.append(clone_para_with_runs(tpl, [(plain, False)]))
+        else:
+            body.append(copy.deepcopy(src_p._p))
+
+    doc.save(out_path)
+    return len(kept), len(chosen), len(exp_lines)
+
+
 def main():
     telemetry_snapshot = load_telemetry_snapshot()
     pdf_jobs = []
@@ -1603,6 +1750,35 @@ def main():
 
     batch_convert_docx_to_pdf(pdf_jobs)
     print(f"[pdf  ] Batch-converted {len(pdf_jobs)} PDFs via LibreOffice")
+
+    # --- compressed 1-2 page variants, one per lens ----------------------
+    if os.environ.get("SKIP_COMPRESSED"):
+        return
+    comp_jobs = []
+    for lens in ("engineer", "creative", "combined"):
+        stem = COMPRESSED_DOC_STEMS[lens]
+        out_docx = os.path.join(ROOT, stem + ".docx")
+        n_bul, n_proj, n_exp = build_compressed_docx(lens, base_paths[lens], out_docx)
+        comp_jobs.append((out_docx, ROOT))
+        print(f"[docx ] compressed[{lens}]: {n_bul} proofs + {n_proj} projects + {n_exp} experience lines -> {stem}.docx")
+    batch_convert_docx_to_pdf(comp_jobs)
+    print(f"[pdf  ] Batch-converted {len(comp_jobs)} compressed PDFs via LibreOffice")
+    for lens in ("engineer", "creative", "combined"):
+        pages = pdf_pages(os.path.join(ROOT, COMPRESSED_DOC_STEMS[lens] + ".pdf"))
+        target = 1 if lens != "combined" else 2
+        flag = "OK " if pages <= target else "OVER"
+        print(f"[check] compressed[{lens}] = {pages} page(s) (target <= {target})  {flag}")
+
+
+def pdf_pages(path):
+    """Page count of a PDF, parsed straight from the page tree (no pdfinfo dependency)."""
+    import re as _re
+
+    data = open(path, "rb").read()
+    counts = [int(n) for n in _re.findall(rb"/Type\s*/Pages[^>]*?/Count\s+(\d+)", data)]
+    if not counts:
+        counts = [int(n) for n in _re.findall(rb"/Count\s+(\d+)", data)]
+    return max(counts) if counts else -1
 
 
 if __name__ == "__main__":

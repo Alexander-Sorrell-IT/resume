@@ -14,7 +14,8 @@
     roles: [],
     pinnedCompanyRole: null,
     manualLens: false,
-    filterMatchedOnly: false
+    filterMatchedOnly: false,
+    length: 'full'
   };
   var currentPlan = null;
   var sampleDl = document.querySelector('.download-bar a.dl-pdf');
@@ -43,6 +44,44 @@
     document.body.appendChild(a); a.click();
     setTimeout(function () { document.body.removeChild(a); }, 1000);
   }
+
+  // Length mode: Full = the complete resume; Compressed = the 1-2 page variant.
+  // Compressed rewrites every download target to the same-lens compressed file.
+  // Role-scoped compressed files are not generated yet, so a role view falls back
+  // to its lens-level compressed file (never to a full-length one).
+  var compressedStemFor = function () {
+    var L = data.lenses[state.lens] || data.lenses.engineer;
+    return L.compressed_stem || null;
+  };
+
+  function applyLength(plan) {
+    if (state.length !== 'compressed') return plan;
+    var stem = compressedStemFor();
+    if (!stem) return plan;
+    var enc = dlPrefix + encodeURIComponent(stem);
+    plan.pdfUrl = enc + '.pdf';
+    plan.docxUrl = enc + '.docx';
+    plan.pdfFilename = stem + '.pdf';
+    plan.docxFilename = stem + '.docx';
+    plan.whyPdfLabel = 'Download ' + (data.lenses[state.lens] || data.lenses.engineer).label + ' PDF (Compressed)';
+    plan.compressed = true;
+    return plan;
+  }
+
+  var lengthBtns = Array.prototype.slice.call(document.querySelectorAll('[data-length-btn]'));
+  function setLength(mode, rerender) {
+    state.length = (mode === 'compressed') ? 'compressed' : 'full';
+    lengthBtns.forEach(function (b) {
+      var on = b.getAttribute('data-length-btn') === state.length;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.classList.toggle('active', on);
+    });
+    document.body.classList.toggle('length-compressed', state.length === 'compressed');
+    if (rerender) render(false);
+  }
+  lengthBtns.forEach(function (b) {
+    b.addEventListener('click', function () { setLength(b.getAttribute('data-length-btn'), true); });
+  });
 
   function onDownloadClick(e, btn, kind) {
     var plan = currentPlan;
@@ -691,7 +730,7 @@
     });
 
     var rows = dedupRows(activeObjs);
-    currentPlan = buildDownloadPlan(activeObjs, ids);
+    currentPlan = applyLength(buildDownloadPlan(activeObjs, ids));
     var matchedProjectCount = applySheetTailoring(currentPlan.sheetEl, activeObjs, ids, rows);
     syncSheetsAndBars(activeObjs, currentPlan);
     syncFilterGuide();

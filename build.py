@@ -18,6 +18,7 @@ import json
 import sys
 from lens_content import LENSES, CARDS, ROLES, prebuilt_role_variants, role_doc_stem
 from projects_catalog import BASE_PROJECT_SETS, PROJECTS, ROLE_PROJECT_GROUPS, role_project_spec
+from compressed_content import COMPRESSED_DOC_STEMS, COMPRESSED_STATS
 
 NO_TALK_RX = re.compile(r"\b(?:tierva|vortex|omnicli|scan4me|oracle|basilisk|code[\s_-]*crusher|bastion[\s_-]*fold|signalcore)\b", re.I)
 DOSSIER_JUNK_RX = re.compile(r"see your land|did not have|28 written up|EVERY REPOSITORY, WRITTEN FROM ITS DOSSIER", re.I)
@@ -1007,7 +1008,18 @@ def build_all():
             else:
                 print(f"[warning] libreoffice not found; skipping PDF conversion for {src_docx}")
             
-    # 2. Copy assets (CSS, CNAME, Headshot, QR Code, Logo)
+    # 2. Publish the compressed (1-2 page) variants alongside their full counterparts.
+    for lens, stem in COMPRESSED_DOC_STEMS.items():
+        for ext in (".docx", ".pdf"):
+            src_f = os.path.join(ROOT, stem + ext)
+            if not os.path.exists(src_f):
+                raise FileNotFoundError(
+                    f"compressed[{lens}] artifact missing: {stem}{ext}. "
+                    f"Run generate_lens_resumes.py (it builds these) before build.py."
+                )
+            shutil.copy2(src_f, os.path.join(DOWNLOADS_DIR, stem + ext))
+
+    # 3. Copy assets (CSS, CNAME, Headshot, QR Code, Logo)
     for f in ["style.css", "CNAME"]:
         p = os.path.join(ROOT, f)
         if os.path.exists(p):
@@ -1167,7 +1179,8 @@ def build_all():
         for cfg in RESUME_CONFIGS
     }
     lens_data = json.dumps({
-        "lenses": {k: {**v, "doc_stem": lens_doc_stems[k]} for k, v in LENSES.items()},
+        "lenses": {k: {**v, "doc_stem": lens_doc_stems[k], "compressed_stem": COMPRESSED_DOC_STEMS[k]}
+                   for k, v in LENSES.items()},
         "eng_tabs": eng_tabs_meta,
         "pow_heads": POW_HEADS_JS,
         "cards": CARDS,
@@ -1248,6 +1261,16 @@ def build_all():
         f'<div role="group" aria-label="Focus by role" class="role-chips-row">{role_chips}'
         f'<button type="button" id="roles-clear-btn" class="role-clear" hidden>Clear</button></div>'
         f'<p class="lens-hint">Toggle one or more roles to filter and reorder the résumé live. Combining Engineer and Creative roles automatically opens the Engineer + Creative view.</p>'
+        f'<span class="lens-bar-label">Length</span>'
+        f'<div role="radiogroup" aria-label="Resume length" class="length-switch-row">'
+        f'<button type="button" role="radio" aria-checked="true" class="length-pill" data-length-btn="full">Full'
+        f'<span>complete résumé</span></button>'
+        f'<button type="button" role="radio" aria-checked="false" class="length-pill" data-length-btn="compressed" title="'
+        f'Compressed variants: Engineer {html.escape(COMPRESSED_STATS["engineer"])} · '
+        f'Creative {html.escape(COMPRESSED_STATS["creative"])} · '
+        f'Engineer + Creative {html.escape(COMPRESSED_STATS["combined"])}">Compressed'
+        f'<span>1–2 pages — every download switches to the short version</span></button>'
+        f'</div>'
         f'{filter_guide_html}'
         f'</div>'
         f'<section id="why-panel" class="why-panel" aria-live="polite">'
