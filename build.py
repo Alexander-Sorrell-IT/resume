@@ -764,8 +764,9 @@ def render_doc_sheet(cfg, active=True, extra_attrs=""):
 
 
 def render_creative():
-    """Creative lens sheet (1:1 from Creative .docx) + Stories & Speeches reading tab."""
+    """Creative lens sheet (1:1 from Creative .docx) + Stories, Synthesis and Red-Teaming tabs."""
     stories_html = render_stories_pane()
+    redteam_html = render_redteam_pane()
     sheet_html = render_doc_sheet(CREATIVE_CFG, active=True, extra_attrs=' data-creative-pane="resume"')
     return f"""
         <div data-lens="creative" hidden>
@@ -783,6 +784,10 @@ def render_creative():
                 <button class="resume-tab-btn resume-tab-accent" data-creative-tab="synthesis">
                     <span class="btn-name">How I Work — Synthesis</span>
                     <span class="btn-stat">6 Mechanisms · Verified Anchors</span>
+                </button>
+                <button class="resume-tab-btn resume-tab-accent" data-creative-tab="redteam">
+                    <span class="btn-name">Red-Teaming & Audits</span>
+                    <span class="btn-stat">86 Rollouts · 13 Tests · 9+ Systems</span>
                 </button>
             </div>
         </nav>
@@ -808,6 +813,16 @@ def render_creative():
                     {render_synthesis_pane()}
                 </div>
             </article>
+            <article class="resume-sheet" data-creative-pane="redteam">
+                <header class="resume-doc-header"><div class="header-left-col">
+                    <h1 class="header-name">Red-Teaming & Audits</h1>
+                    <p class="header-role">Absence Ledger (Labelbox Meridian) & 9+ Shipped Adversarial Systems</p>
+                    <p class="header-contact">Read directly on the site — expand any verified audit record below.</p>
+                </div></header>
+                <div class="resume-sheet-content">
+                    {redteam_html}
+                </div>
+            </article>
         </section>
         </div>
 """
@@ -831,7 +846,7 @@ def render_combined():
                     <span class="btn-name">Stories &amp; Speeches</span>
                     <span class="btn-stat">Universe 01 + 4 Speeches</span>
                 </button>
-                <button class="resume-tab-btn resume-tab-accent" data-creative-tab="synthesis">
+                <button class="resume-tab-btn resume-tab-accent" data-combined-tab="synthesis">
                     <span class="btn-name">How I Work — Synthesis</span>
                     <span class="btn-stat">6 Mechanisms · Verified Anchors</span>
                 </button>
@@ -1137,10 +1152,17 @@ def build_all():
 
     # How I Work — Synthesis deep-dive tab inside Engineer view
     synthesis_eng_html = render_synthesis_pane()
+    stories_eng_html = render_stories_pane()
     tab_buttons.append("""
         <button class="resume-tab-btn resume-tab-accent" data-tab="synthesis">
             <span class="btn-name">How I Work — Synthesis</span>
             <span class="btn-stat">6 Mechanisms · Verified Anchors</span>
+        </button>
+    """)
+    tab_buttons.append("""
+        <button class="resume-tab-btn resume-tab-accent" data-tab="stories">
+            <span class="btn-name">Stories & Speeches</span>
+            <span class="btn-stat">Universe 01 + 4 Speeches</span>
         </button>
     """)
     tab_panes.append(f"""
@@ -1152,6 +1174,18 @@ def build_all():
             </div></header>
             <div class="resume-sheet-content">
                 {synthesis_eng_html}
+            </div>
+        </article>
+    """)
+    tab_panes.append(f"""
+        <article id="stories" class="resume-sheet">
+            <header class="resume-doc-header"><div class="header-left-col">
+                <h1 class="header-name">Stories & Speeches</h1>
+                <p class="header-role">Universe 01 — The City & selected dramatic speeches</p>
+                <p class="header-contact">Read directly on the site — expand any piece below.</p>
+            </div></header>
+            <div class="resume-sheet-content">
+                {stories_eng_html}
             </div>
         </article>
     """)
