@@ -15,7 +15,8 @@
     pinnedCompanyRole: null,
     manualLens: false,
     filterMatchedOnly: false,
-    length: 'full'
+    length: 'full',
+    section: 'engineer'
   };
   var currentPlan = null;
   var sampleDl = document.querySelector('.download-bar a.dl-pdf');
@@ -674,29 +675,18 @@
   }
 
   function openStoriesTab(shouldScroll) {
-    if (state.lens !== 'combined' && state.lens !== 'creative') state.lens = 'creative';
-    render(true);
-    var sel = state.lens === 'combined' ? '[data-combined-tab="stories"]' : '[data-creative-tab="stories"]';
-    var btn = document.querySelector(sel);
-    if (btn) {
-      btn.click();
-      if (shouldScroll) btn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showSection('stories');
+    if (shouldScroll) {
+      var el = document.getElementById('section-stories');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 
   function openRedTeamTab(shouldScroll) {
-    if (state.lens === 'creative') state.lens = 'combined';
-    render(true);
-    if (state.lens === 'combined') {
-      var cBtn = document.querySelector('[data-combined-tab="redteam"]');
-      if (cBtn) {
-        cBtn.click();
-        if (shouldScroll) cBtn.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    } else {
-      try { selectTab('red-team'); } catch (e) {}
-      var eBtn = document.querySelector('div[data-lens="engineer"] [data-tab="red-team"]');
-      if (eBtn && shouldScroll) eBtn.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showSection('red-team');
+    if (shouldScroll) {
+      var el = document.getElementById('section-red-team');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
 
@@ -986,10 +976,43 @@
     state.lens = start;
   }
 
+  // Bottom section switcher: deep-dives accessible from any lens view
+  var sectionBtns = Array.prototype.slice.call(document.querySelectorAll('[data-section-btn]'));
+  var sectionSheets = document.querySelectorAll('.bottom-section');
+  var lensViews = document.querySelectorAll('div[data-lens]');
+
+  function showSection(sectionId) {
+    state.section = sectionId;
+    sectionBtns.forEach(function (b) {
+      var on = b.getAttribute('data-section-btn') === sectionId;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-checked', String(on));
+    });
+    sectionSheets.forEach(function (s) {
+      s.classList.toggle('active', s.id === 'section-' + sectionId);
+    });
+    if (sectionId === 'engineer') {
+      lensViews.forEach(function (el) { el.hidden = el.dataset.lens !== state.lens; });
+    } else {
+      lensViews.forEach(function (el) { el.hidden = true; });
+    }
+  }
+
+  sectionBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      showSection(btn.getAttribute('data-section-btn'));
+    });
+  });
+
+  // Initialize: show engineer section by default
+  showSection('engineer');
+
   render(false);
   if (location.hash === '#stories') {
-    openStoriesTab(false);
+    showSection('stories');
   } else if (location.hash === '#red-team') {
-    openRedTeamTab(false);
+    showSection('red-team');
+  } else if (location.hash === '#synthesis') {
+    showSection('synthesis');
   }
 })();

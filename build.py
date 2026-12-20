@@ -12,7 +12,6 @@ import re
 import html
 import subprocess
 import tempfile
-import zipfile
 import docx
 import json
 import sys
@@ -53,11 +52,6 @@ SITE_URL = (os.environ.get("SITE_URL") or "https://alexander-sorrell-resume.page
 SITE_HOST = SITE_URL.split("://", 1)[1].rstrip("/")
 ASSETS_DIR = os.path.join(SITE_DIR, "assets")
 DOWNLOADS_DIR = os.path.join(SITE_DIR, "downloads")
-
-# Menlo is Apple-proprietary; DejaVu Sans Mono shares its Bitstream Vera
-# ancestry and keeps the aligned columns when rendering PDFs off-Mac.
-PDF_SOURCE_FONT = "Menlo"
-PDF_FALLBACK_FONT = "DejaVu Sans Mono"
 
 RESUME_CONFIGS = [
     {
@@ -448,38 +442,16 @@ def derive_badge(src_docx):
 
 
 def convert_docx_to_pdf(src_docx, outdir):
-    """Convert a resume .docx to PDF with its monospace layout intact.
+    """Convert a resume .docx to PDF with LibreOffice.
 
-    The resumes are set in Menlo, which is Apple-proprietary. Where it is
-    absent (CI, most Linux hosts) LibreOffice silently falls back to a
-    proportional sans, which destroys the aligned metric columns. Convert from
-    a temporary copy whose font is rewritten to DejaVu Sans Mono -- like Menlo,
-    a descendant of Bitstream Vera Sans Mono -- so the committed .docx keeps
-    Menlo for Word and Pages.
+    Converts directly without font rewriting to avoid corrupting glyphs
+    (Menlo → DejaVu Sans Mono substitution caused broken characters like
+    Aug-0ct, unsharern, F1=1.θ, νθ.1.0 in the extracted text).
     """
-    stem = os.path.splitext(os.path.basename(src_docx))[0]
-    with tempfile.TemporaryDirectory() as tmp:
-        staged = os.path.join(tmp, stem + ".docx")
-        with zipfile.ZipFile(src_docx) as zin, \
-                zipfile.ZipFile(staged, "w", zipfile.ZIP_DEFLATED) as zout:
-            for item in zin.infolist():
-                data = zin.read(item.filename)
-                if item.filename.endswith(".xml"):
-                    text = data.decode("utf-8")
-                    if PDF_SOURCE_FONT in text:
-                        data = text.replace(
-                            f'"{PDF_SOURCE_FONT}"', f'"{PDF_FALLBACK_FONT}"'
-                        ).encode("utf-8")
-                zout.writestr(item, data)
-
-        subprocess.run(
-            ["libreoffice", "--headless", "--convert-to", "pdf", staged, "--outdir", tmp],
-            check=True, capture_output=True,
-        )
-        produced = os.path.join(tmp, stem + ".pdf")
-        if not os.path.exists(produced):
-            raise RuntimeError(f"LibreOffice produced no PDF for {src_docx}")
-        shutil.move(produced, os.path.join(outdir, stem + ".pdf"))
+    subprocess.run(
+        ["libreoffice", "--headless", "--convert-to", "pdf", src_docx, "--outdir", outdir],
+        check=True, capture_output=True,
+    )
 
 
 def _inline_md(text):
@@ -1094,6 +1066,7 @@ def build_all():
     tab_buttons = []
     tab_panes = []
     
+    base_panes = []
     for cfg in RESUME_CONFIGS:
         src_docx = os.path.join(ROOT, cfg["docx_src"])
         cfg["badge"] = derive_badge(src_docx)
@@ -1408,6 +1381,73 @@ def build_all():
         </div>
         {CREATIVE_HTML}
         {COMBINED_HTML}
+
+        <!-- Bottom section switcher: deep-dives accessible from any lens view -->
+        <nav class="bottom-section-nav no-print" aria-label="Deep-dive sections">
+            <div class="bottom-section-label">Sections</div>
+            <div class="bottom-section-buttons">
+                <button type="button" class="bottom-section-btn active" data-section-btn="engineer">
+                    <span class="sec-name">Engineer</span>
+                    <span class="sec-stat">Verification & Evals</span>
+                </button>
+                <button type="button" class="bottom-section-btn" data-section-btn="red-team">
+                    <span class="sec-name">Red-Teaming & Audits</span>
+                    <span class="sec-stat">86 Rollouts · 13 Tests · 9+ Systems</span>
+                </button>
+                <button type="button" class="bottom-section-btn" data-section-btn="synthesis">
+                    <span class="sec-name">How I Work — Synthesis</span>
+                    <span class="sec-stat">6 Mechanisms · Verified Anchors</span>
+                </button>
+                <button type="button" class="bottom-section-btn" data-section-btn="stories">
+                    <span class="sec-name">Stories & Speeches</span>
+                    <span class="sec-stat">Universe 01 + 4 Speeches</span>
+                </button>
+            </div>
+        </nav>
+
+        <section class="bottom-section-sheets-container">
+            <article id="section-engineer" class="bottom-section active">
+                <div class="bottom-section-content">
+                    {''.join(base_panes)}
+                </div>
+            </article>
+            <article id="section-red-team" class="bottom-section">
+                <header class="bottom-section-header">
+                    <div class="header-left-col">
+                        <h1 class="header-name">Red-Teaming & Audits</h1>
+                        <p class="header-role">Absence Ledger (Labelbox Meridian) & 9+ Shipped Adversarial Systems</p>
+                        <p class="header-contact">Read directly on the site — expand any verified audit record below.</p>
+                    </div>
+                </header>
+                <div class="bottom-section-content">
+                    {redteam_eng_html}
+                </div>
+            </article>
+            <article id="section-synthesis" class="bottom-section">
+                <header class="bottom-section-header">
+                    <div class="header-left-col">
+                        <h1 class="header-name">How I Work — Synthesis</h1>
+                        <p class="header-role">One method applied across code, mathematics, and narrative</p>
+                        <p class="header-contact">Read directly on the site — expand any mechanism below. Every claim is anchored to shipped, countable work.</p>
+                    </div>
+                </header>
+                <div class="bottom-section-content">
+                    {synthesis_eng_html}
+                </div>
+            </article>
+            <article id="section-stories" class="bottom-section">
+                <header class="bottom-section-header">
+                    <div class="header-left-col">
+                        <h1 class="header-name">Stories & Speeches</h1>
+                        <p class="header-role">Universe 01 — The City & selected dramatic speeches</p>
+                        <p class="header-contact">Read directly on the site — expand any piece below.</p>
+                    </div>
+                </header>
+                <div class="bottom-section-content">
+                    {stories_eng_html}
+                </div>
+            </article>
+        </section>
         <!--RESUME-BODY-END-->
     </main>
 
