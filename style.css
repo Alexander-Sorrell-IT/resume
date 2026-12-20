@@ -37,7 +37,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-main);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
@@ -187,23 +187,32 @@ a:hover {
   min-width: 0;
 }
 .header-name {
-  font-size: clamp(2rem, 4.5vw, 2.6rem);
+  font-size: clamp(2.1rem, 4.5vw, 2.8rem);
   font-weight: 850;
   letter-spacing: -0.02em;
-  line-height: 1.1;
-  margin-bottom: 6px;
+  line-height: 1.05;
+  margin-bottom: 10px;
   color: #ffffff;
 }
 .header-role {
-  font-size: 1.05rem;
+  font-size: 1.1rem;
   font-weight: 650;
   color: var(--gold);
-  margin-bottom: 10px;
+  margin-bottom: 14px;
 }
 .header-contact {
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   color: var(--text-muted);
-  line-height: 1.55;
+  line-height: 1.7;
+}
+.header-contact a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.header-contact a:hover {
+  color: var(--gold);
 }
 
 /* Header Right Col (QR Code & Audit) */
@@ -341,7 +350,7 @@ a:hover {
    .resume-heading class is gone from generated markup, kept here so any stale
    reference still renders instead of collapsing to default h3 styling. */
 .resume-section {
-  margin: 0 0 4px;
+  margin: 0 0 10px;
   border-bottom: 1px solid var(--border);
 }
 .resume-section > *:not(summary) {
@@ -350,15 +359,15 @@ a:hover {
 .resume-summary {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   cursor: pointer;
   list-style: none;
-  font-size: 1.12rem;
+  font-size: 1.18rem;
   font-weight: 800;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--gold);
-  padding: 14px 4px 12px;
+  padding: 16px 6px 14px;
   user-select: none;
 }
 .resume-summary::-webkit-details-marker { display: none; }
@@ -367,16 +376,17 @@ a:hover {
   flex: none;
   width: 0;
   height: 0;
-  border-left: 6px solid var(--gold);
-  border-top: 4.5px solid transparent;
-  border-bottom: 4.5px solid transparent;
+  border-left: 7px solid var(--gold);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
   transition: transform .15s ease;
   transform: rotate(90deg);
 }
 .resume-section:not([open]) > .resume-summary::before { transform: rotate(0deg); }
 .resume-summary:hover { color: var(--text); }
 .resume-section > .resume-summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.resume-section[open] > .resume-summary { border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+.resume-section[open] > .resume-summary { border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+.resume-section + .resume-section { margin-top: 6px; }
 
 .section-toolbar {
   display: flex;
@@ -416,10 +426,10 @@ a:hover {
 }
 
 .resume-p {
-  color: var(--text-muted);
-  font-size: 0.95rem;
-  line-height: 1.62;
-  margin-bottom: 14px;
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.75;
+  margin-bottom: 20px;
 }
 
 /* Bullets */
@@ -427,10 +437,10 @@ a:hover {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  margin-bottom: 12px;
-  font-size: 0.95rem;
-  line-height: 1.62;
-  color: var(--text-muted);
+  margin-bottom: 16px;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--text);
 }
 .bullet-dot {
   color: var(--gold);
