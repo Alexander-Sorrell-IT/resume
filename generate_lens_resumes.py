@@ -13,7 +13,6 @@ import os
 import shutil
 import subprocess
 import tempfile
-import zipfile
 import docx
 from docx.oxml import OxmlElement
 
@@ -1531,22 +1530,19 @@ def build_role_docx(slug, role_dict, base_paths, out_path, target_lens=None):
 
 
 def batch_convert_docx_to_pdf(pairs):
-    """Convert [(src_docx, out_dir), ...] to PDFs with Menlo->DejaVu Sans Mono swap in one LibreOffice call."""
+    """Convert [(src_docx, out_dir), ...] to PDFs with LibreOffice.
+
+    Converts directly without font rewriting to avoid corrupting glyphs.
+    """
     if not pairs:
         return
     with tempfile.TemporaryDirectory() as tmp:
         staged = []
         for idx, (src_docx, out_dir) in enumerate(pairs):
             stem = os.path.splitext(os.path.basename(src_docx))[0]
-            # Use unique numbered filename in temp dir to avoid any filename collisions
             tmp_stem = f"doc_{idx:03d}"
             tmp_docx = os.path.join(tmp, tmp_stem + ".docx")
-            with zipfile.ZipFile(src_docx, "r") as zin, zipfile.ZipFile(tmp_docx, "w", zipfile.ZIP_DEFLATED) as zout:
-                for item in zin.infolist():
-                    data = zin.read(item.filename)
-                    if item.filename.endswith(".xml"):
-                        data = data.replace(build.PDF_SOURCE_FONT.encode(), build.PDF_FALLBACK_FONT.encode())
-                    zout.writestr(item, data)
+            shutil.copy2(src_docx, tmp_docx)
             staged.append((tmp_docx, tmp_stem, out_dir, stem))
 
         subprocess.run(
