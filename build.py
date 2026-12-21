@@ -231,6 +231,80 @@ def render_projects_block_html(project_spec):
     return "\n".join(out)
 
 
+def dedup_resume_paras(paras):
+    """
+    De-duplicate resume content so each system appears in exactly one section.
+
+    Rules:
+    * In PROOF OF WORK, remove bullets for systems that also appear in
+      SELECTED PROJECTS (absence-ledger, verdict-bench, starreckon, touchstone).
+    * In SELECTED PROJECTS, strip the repeated " (Private Repository — Not Public"
+      suffix from touchstone/absence-ledger entries — it's already stated once
+      in the section intro line.
+    """
+    # Lead-in phrases that identify PROOF OF WORK bullets for systems
+    # that also appear in SELECTED PROJECTS.
+    POW_DUPLICATE_LEADINS = (
+        "adversarial red-teaming & hardening of a live frontier-model rl benchmark",
+        "harness-vs-harness agent benchmark, graded in code",
+        "the kernel certifies the boundary, not the code",
+        "byte-for-byte ground truth",
+    )
+    # Two formats for the "private — not public" annotation:
+    # 1. Description paragraph: "absence-ledger (Private Repository — Not Public; ...) — ..."
+    # 2. Metrics paragraph:     "Private repo (not public; alignerr-ml-tasks) · Python ..."
+    PRIVATE_DESC = " (Private Repository — Not Public"
+    PRIVATE_METRICS_START = "Private repo (not public; "
+    PRIVATE_METRICS_END = ")"
+
+    out = []
+    in_pow = False
+    in_projects = False
+
+    for p in paras:
+        # Track section headings (ALL-CAPS, short, no bullets/tables)
+        is_head = p.isupper() and len(p) < 80 and ("│" not in p) and ("•" not in p)
+        if is_head:
+            if p.startswith("PROOF OF WORK"):
+                in_pow = True
+                in_projects = False
+            elif p.startswith("SELECTED PROJECTS") or p.startswith("PROJECTS —"):
+                in_pow = False
+                in_projects = True
+            elif p.startswith("SHIPPED TOOLING") or p.startswith("EDUCATION & CERTIFICATIONS"):
+                in_pow = False
+                in_projects = False
+            out.append(p)
+            continue
+
+        # In PROOF OF WORK: skip bullets whose lead-in matches a system
+        # that also appears in SELECTED PROJECTS.
+        if in_pow and p.startswith("•"):
+            lower = p.lower()
+            if any(lead in lower for lead in POW_DUPLICATE_LEADINS):
+                continue  # drop this bullet — it appears in SELECTED PROJECTS
+
+        # In SELECTED PROJECTS: strip repeated "private — not public" from
+        # touchstone/absence-ledger entries.
+        if in_projects:
+            if PRIVATE_DESC in p:
+                p = p.replace(PRIVATE_DESC, "")
+                if p.rstrip().endswith(")"):
+                    p = p.rstrip()[:-1] + ")"
+            if PRIVATE_METRICS_START in p:
+                # Remove "Private repo (not public; X)" from metrics line
+                start = p.find(PRIVATE_METRICS_START)
+                end = p.find(PRIVATE_METRICS_END, start)
+                if end >= 0:
+                    p = p[:start] + p[end + 1:]
+                    # Clean up double separators
+                    p = p.replace(" · ·", " ·").replace(" · ", " ·", 1) if p.startswith(" ·") else p
+
+        out.append(p)
+
+    return out
+
+
 def render_resume_body(skills, paras, telemetry_scope=None):
     """
     Renders paragraphs faithfully following the exact sequence of the document.
@@ -714,6 +788,7 @@ def render_doc_sheet(cfg, active=True, extra_attrs=""):
     src_docx = os.path.join(ROOT, cfg["docx_src"])
     skills, paras = parse_docx_resume(src_docx)
     t_scope = "public" if cfg["id"] == "combined" else None
+    paras = dedup_resume_paras(paras)
     rendered_body = render_resume_body(skills, paras, telemetry_scope=t_scope)
     role_line = cfg.get("role_line", "AI Principal / Builder / Breaker — Verification &amp; Evaluation")
     active_cls = "active" if active else ""
@@ -1072,6 +1147,7 @@ def build_all():
         cfg["badge"] = derive_badge(src_docx)
         qr_html = STARRECKON_QR_HTML
         skills, paras = parse_docx_resume(src_docx)
+        paras = dedup_resume_paras(paras)
         
         rendered_body = render_resume_body(skills, paras, telemetry_scope=cfg["id"])
         active_cls = "active" if cfg["default"] else ""
