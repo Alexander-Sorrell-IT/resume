@@ -1442,6 +1442,29 @@ def build_all():
         <!--RESUME-BODY-START-->
         {LENS_BAR}
         <div data-lens="engineer">
+        <!-- Section navigation: deep-dives with explanations -->
+        <nav class="section-nav no-print" aria-label="Deep-dive sections">
+            <div class="section-nav-label">Sections</div>
+            <div class="section-nav-buttons">
+                <button type="button" class="section-nav-btn active" data-section-btn="engineer">
+                    <span class="sec-name">Engineer</span>
+                    <span class="sec-desc">Verification, evals, agent infrastructure — deterministic checks that own the verdict.</span>
+                </button>
+                <button type="button" class="section-nav-btn" data-section-btn="red-team">
+                    <span class="sec-name">Red-Teaming & Audits</span>
+                    <span class="sec-desc">Absence Ledger hardened across 3 generations; 86 live Meridian rollouts; exploit autopsies.</span>
+                </button>
+                <button type="button" class="section-nav-btn" data-section-btn="synthesis">
+                    <span class="sec-name">How I Work — Synthesis</span>
+                    <span class="sec-desc">One method across code, math & narrative: isomorphism, metacognition, retro-synthesis.</span>
+                </button>
+                <button type="button" class="section-nav-btn" data-section-btn="stories">
+                    <span class="sec-name">Stories & Speeches</span>
+                    <span class="sec-desc">Universe 01 shared-physics fiction and 4 original dramatic monologues.</span>
+                </button>
+            </div>
+        </nav>
+
         <!-- Resume Tabs Selector -->
         <nav class="tabs-header-nav no-print" aria-label="Engineer résumé versions">
             <div class="tabs-label">Select Tailored Resume Version:</div>
@@ -1458,72 +1481,62 @@ def build_all():
         {CREATIVE_HTML}
         {COMBINED_HTML}
 
-        <!-- Bottom section switcher: deep-dives accessible from any lens view -->
-        <nav class="bottom-section-nav no-print" aria-label="Deep-dive sections">
-            <div class="bottom-section-label">Sections</div>
-            <div class="bottom-section-buttons">
-                <button type="button" class="bottom-section-btn active" data-section-btn="engineer">
-                    <span class="sec-name">Engineer</span>
-                    <span class="sec-stat">Verification & Evals</span>
-                </button>
-                <button type="button" class="bottom-section-btn" data-section-btn="red-team">
-                    <span class="sec-name">Red-Teaming & Audits</span>
-                    <span class="sec-stat">86 Rollouts · 13 Tests · 9+ Systems</span>
-                </button>
-                <button type="button" class="bottom-section-btn" data-section-btn="synthesis">
-                    <span class="sec-name">How I Work — Synthesis</span>
-                    <span class="sec-stat">6 Mechanisms · Verified Anchors</span>
-                </button>
-                <button type="button" class="bottom-section-btn" data-section-btn="stories">
-                    <span class="sec-name">Stories & Speeches</span>
-                    <span class="sec-stat">Universe 01 + 4 Speeches</span>
-                </button>
-            </div>
-        </nav>
-
-        <section class="bottom-section-sheets-container">
-            <article id="section-engineer" class="bottom-section active">
-                <div class="bottom-section-content">
-                    {''.join(base_panes)}
-                </div>
-            </article>
-            <article id="section-red-team" class="bottom-section">
-                <header class="bottom-section-header">
-                    <div class="header-left-col">
-                        <h1 class="header-name">Red-Teaming & Audits</h1>
-                        <p class="header-role">Absence Ledger (Labelbox Meridian) & 9+ Shipped Adversarial Systems</p>
-                        <p class="header-contact">Read directly on the site — expand any verified audit record below.</p>
-                    </div>
-                </header>
-                <div class="bottom-section-content">
+        <!-- Deep-dive sections (linked from top section nav) -->
+        <section id="deep-dives" class="deep-dives no-print">
+            <article id="deep-red-team">
+                <header class="resume-doc-header"><div class="header-left-col">
+                    <h1 class="header-name">Red-Teaming & Audits</h1>
+                    <p class="header-role">Absence Ledger (Labelbox Meridian) & 9+ Shipped Adversarial Systems</p>
+                    <p class="header-contact">Read directly on the site — expand any verified audit record below.</p>
+                </div></header>
+                <div class="resume-sheet-content">
                     {redteam_eng_html}
                 </div>
             </article>
-            <article id="section-synthesis" class="bottom-section">
-                <header class="bottom-section-header">
-                    <div class="header-left-col">
-                        <h1 class="header-name">How I Work — Synthesis</h1>
-                        <p class="header-role">One method applied across code, mathematics, and narrative</p>
-                        <p class="header-contact">Read directly on the site — expand any mechanism below. Every claim is anchored to shipped, countable work.</p>
-                    </div>
-                </header>
-                <div class="bottom-section-content">
+            <article id="deep-synthesis">
+                <header class="resume-doc-header"><div class="header-left-col">
+                    <h1 class="header-name">How I Work — Synthesis</h1>
+                    <p class="header-role">One method applied across code, mathematics, and narrative</p>
+                    <p class="header-contact">Read directly on the site — expand any mechanism below. Every claim is anchored to shipped, countable work.</p>
+                </div></header>
+                <div class="resume-sheet-content">
                     {synthesis_eng_html}
                 </div>
             </article>
-            <article id="section-stories" class="bottom-section">
-                <header class="bottom-section-header">
-                    <div class="header-left-col">
-                        <h1 class="header-name">Stories & Speeches</h1>
-                        <p class="header-role">Universe 01 — The City & selected dramatic speeches</p>
-                        <p class="header-contact">Read directly on the site — expand any piece below.</p>
-                    </div>
-                </header>
-                <div class="bottom-section-content">
+            <article id="deep-stories">
+                <header class="resume-doc-header"><div class="header-left-col">
+                    <h1 class="header-name">Stories & Speeches</h1>
+                    <p class="header-role">Universe 01 — The City & selected dramatic speeches</p>
+                    <p class="header-contact">Read directly on the site — expand any piece below.</p>
+                </div></header>
+                <div class="resume-sheet-content">
                     {stories_eng_html}
                 </div>
             </article>
         </section>
+
+        <!-- Bottom section navigation: jump to any deep-dive section -->
+        <nav class="bottom-section-nav no-print" aria-label="Jump to sections">
+            <div class="bottom-section-label">Jump to</div>
+            <div class="bottom-section-buttons">
+                <a href="#public" class="bottom-section-btn">
+                    <span class="sec-name">Engineer Resume</span>
+                    <span class="sec-desc">Verification, evals, agent infrastructure</span>
+                </a>
+                <a href="#deep-red-team" class="bottom-section-btn">
+                    <span class="sec-name">Red-Teaming & Audits</span>
+                    <span class="sec-desc">Absence Ledger, exploit autopsies, adversarial systems</span>
+                </a>
+                <a href="#deep-synthesis" class="bottom-section-btn">
+                    <span class="sec-name">How I Work — Synthesis</span>
+                    <span class="sec-desc">Isomorphism, metacognition, retro-synthesis</span>
+                </a>
+                <a href="#deep-stories" class="bottom-section-btn">
+                    <span class="sec-name">Stories & Speeches</span>
+                    <span class="sec-desc">Universe 01 fiction and dramatic monologues</span>
+                </a>
+            </div>
+        </nav>
         <!--RESUME-BODY-END-->
     </main>
 

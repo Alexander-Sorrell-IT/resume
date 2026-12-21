@@ -976,43 +976,28 @@
     state.lens = start;
   }
 
-  // Bottom section switcher: deep-dives accessible from any lens view
+  // Top section navigation: scroll to deep-dive sections
   var sectionBtns = Array.prototype.slice.call(document.querySelectorAll('[data-section-btn]'));
-  var sectionSheets = document.querySelectorAll('.bottom-section');
-  var lensViews = document.querySelectorAll('div[data-lens]');
-
-  function showSection(sectionId) {
-    state.section = sectionId;
-    sectionBtns.forEach(function (b) {
-      var on = b.getAttribute('data-section-btn') === sectionId;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-checked', String(on));
-    });
-    sectionSheets.forEach(function (s) {
-      s.classList.toggle('active', s.id === 'section-' + sectionId);
-    });
-    if (sectionId === 'engineer') {
-      lensViews.forEach(function (el) { el.hidden = el.dataset.lens !== state.lens; });
-    } else {
-      lensViews.forEach(function (el) { el.hidden = true; });
-    }
-  }
 
   sectionBtns.forEach(function (btn) {
     btn.addEventListener('click', function () {
-      showSection(btn.getAttribute('data-section-btn'));
+      var targetId = btn.getAttribute('data-section-btn');
+      var targetEl = document.getElementById(targetId === 'engineer' ? 'public' : 'deep-' + targetId);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
   });
 
-  // Initialize: show engineer section by default
-  showSection('engineer');
-
   render(false);
   if (location.hash === '#stories') {
-    showSection('stories');
+    var el = document.getElementById('deep-stories');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } else if (location.hash === '#red-team') {
-    showSection('red-team');
+    var el = document.getElementById('deep-red-team');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } else if (location.hash === '#synthesis') {
-    showSection('synthesis');
+    var el = document.getElementById('deep-synthesis');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 })();
