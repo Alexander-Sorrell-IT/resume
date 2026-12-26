@@ -8,18 +8,25 @@ resume repository, rebuilds the static site, syncs the Bastion Fold copy, and
 refuses to publish anything that names an account outside OWNED_ACCOUNTS.
 
     python3 publish_resumes.py --from ~/Desktop/job-hunt/resumes/current
-    python3 publish_resumes.py --telemetry <package-stats dir>   # refresh numbers only
-    python3 publish_resumes.py --from <dir> --telemetry <dir> --no-push
+    python3 publish_resumes.py --telemetry            # refresh download numbers only
+    python3 publish_resumes.py --from <dir> --telemetry --no-push
+
+Publishing pushes both repositories, deploys both Cloudflare sites with the local
+wrangler login, then runs verify_sync.py --live. It fails if any site differs.
 """
 
 import argparse
+import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 
 import docx
+
+from compressed_content import COMPRESSED_DOC_STEMS
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BASTION = os.path.normpath(os.path.join(ROOT, "..", "bastion-fold"))
@@ -44,6 +51,7 @@ PUBLIC_RESUMES = [
 EXTRA_PUBLIC_RESUMES = [
     "Alexander Sorrell Resume — Creative",
     "Alexander Sorrell Resume — Engineer + Creative",
+    *COMPRESSED_DOC_STEMS.values(),
 ]
 
 # Covers private repositories. Stays on disk, never published, never committed.
@@ -112,14 +120,21 @@ def stage(source_dir):
     return staged
 
 
-def refresh_telemetry(tool_dir):
-    """Live package numbers into all four resumes (the private one stays local), then PDFs."""
-    every = [os.path.join(ROOT, n + ".docx") for n in PUBLIC_RESUMES + [PRIVATE_RESUME]]
-    run([sys.executable, "refresh_telemetry.py", "--tool", tool_dir, *every], ROOT)
-    import build
-    for path in every:
-        build.convert_docx_to_pdf(path, ROOT)
-    print("[pdf  ] regenerated all four PDFs")
+def refresh_telemetry():
+    """Write telemetry_snapshot.json, which generate_lens_resumes.py puts in every public resume.
+
+    The numbers come from the site's own /api/telemetry code, so files and pages cannot disagree.
+    """
+    result = subprocess.run(["node", "telemetry_snapshot.mjs"], cwd=ROOT, check=True,
+                            capture_output=True, text=True)
+    data = json.loads(result.stdout)
+    if not data["ok"]:
+        raise SystemExit(f"telemetry incomplete, nothing changed: {data['errors']}")
+    snapshot = {key: data[key] for key in ("timestamp", "pypi", "npm", "pypi_without_mirrors")}
+    with open(os.path.join(ROOT, "telemetry_snapshot.json"), "w", encoding="utf-8") as handle:
+        handle.write(json.dumps(snapshot, indent=2) + "\n")
+    total = sum(p["downloads_lifetime"] for p in data["pypi"] + data["npm"])
+    print(f"[stats] {total:,} lifetime downloads as of {data['date']}")
 
 
 BODY_START = "<!--RESUME-BODY-START-->"
@@ -128,21 +143,25 @@ SCRIPTS_START = "<!--SCRIPTS-START-->"
 SCRIPTS_END = "<!--SCRIPTS-END-->"
 LENS_CSS_START = "/* ---- Lens / role view switch ---- */"
 LENS_CSS_END = "/* ---- end lens ---- */"
+SHEET_CSS_START = "/* Top Navigation */"
+SHEET_CSS_END = "/* Site Footer */"
+SHARED_CSS = ((SHEET_CSS_START, SHEET_CSS_END), (LENS_CSS_START, LENS_CSS_END))
 BASTION_CSS = os.path.join(BASTION, "src", "style.css")
 
 
 def sync_lens_css():
-    """Keep the lens/role switch styles in the Bastion stylesheet identical to the resume's."""
+    """Keep the resume sheet and lens/role styles in the Bastion stylesheet identical to the resume's."""
     css = open(os.path.join(ROOT, "style.css"), encoding="utf-8").read()
-    block = css[css.index(LENS_CSS_START):css.index(LENS_CSS_END) + len(LENS_CSS_END)]
     target = open(BASTION_CSS, encoding="utf-8").read()
-    if LENS_CSS_START in target:
-        target = target[:target.index(LENS_CSS_START)] + block + target[target.index(LENS_CSS_END) + len(LENS_CSS_END):]
-    else:
-        target = target.rstrip("\n") + "\n\n" + block + "\n"
+    for start, end in SHARED_CSS:
+        for text, where in ((css, "resume"), (target, "Bastion")):
+            if text.count(start) != 1 or text.count(end) != 1:
+                raise SystemExit(f"expected one {start!r} and one {end!r} in the {where} stylesheet")
+        block = css[css.index(start):css.index(end)]
+        target = target[:target.index(start)] + block + target[target.index(end):]
     with open(BASTION_CSS, "w", encoding="utf-8") as handle:
         handle.write(target)
-    print("[sync ] lens styles copied into the Bastion stylesheet")
+    print("[sync ] resume styles copied into the Bastion stylesheet")
 
 
 def regenerate_nested_resume():
@@ -280,12 +299,29 @@ def verify_published():
     print("[check] no outside accounts, no no-talk/company terms, no private resume in any published folder")
 
 
+def deploy():
+    """Deploy both Cloudflare sites with the local wrangler login (github.io deploys from the push)."""
+    wrangler = os.path.join(BASTION, "node_modules", ".bin", "wrangler")
+    run([wrangler, "pages", "deploy", "_site", "--project-name=alexander-sorrell-resume", "--branch=main"], ROOT)
+    run([wrangler, "deploy"], BASTION)
+
+
+def verify_live():
+    """All three live sites must match; github.io can take a few minutes to rebuild."""
+    for attempt in range(6):
+        if subprocess.run([sys.executable, "verify_sync.py", "--live"], cwd=ROOT).returncode == 0:
+            return
+        if attempt < 5:
+            time.sleep(45)
+    raise SystemExit("published, but the live sites are OUT OF SYNC")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--from", dest="source",
                         help="folder build_master_resume.py wrote the resumes to")
-    parser.add_argument("--telemetry", metavar="DIR",
-                        help="package-stats folder; refresh live package numbers before building")
+    parser.add_argument("--telemetry", action="store_true",
+                        help="refresh live package numbers before building")
     parser.add_argument("--sync-only", action="store_true",
                         help="rebuild and sync all three sites from the current repo resumes")
     parser.add_argument("--no-push", action="store_true",
@@ -300,7 +336,7 @@ def main():
             raise SystemExit(f"no such folder: {source_dir}")
         stage(source_dir)
     if args.telemetry:
-        refresh_telemetry(os.path.expanduser(args.telemetry))
+        refresh_telemetry()
     if args.source or args.telemetry:
         run([sys.executable, "generate_lens_resumes.py"], ROOT)
 
@@ -330,15 +366,18 @@ def main():
         return
 
     message = "Publish regenerated resumes\n\nGenerated by repo-dossier; published by publish_resumes.py."
-    for repo, remotes in ((ROOT, ["origin", "personal"]), (BASTION, ["origin"])):
+    # Bastion first: the resume repo's pre-push hook refuses to push while Bastion is behind.
+    for repo, remotes in ((BASTION, ["origin"]), (ROOT, ["origin", "personal"])):
         subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
         if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=repo).returncode == 0:
-            print(f"[push ] {os.path.basename(repo)}: nothing changed")
-            continue
-        run(["git", "commit", "-q", "-m", message], repo)
+            print(f"[push ] {os.path.basename(repo)}: nothing new to commit")
+        else:
+            run(["git", "commit", "-q", "-m", message], repo)
         for remote in remotes:
             run(["git", "push", remote, "main"], repo)
         print(f"[push ] {os.path.basename(repo)}: pushed to {', '.join(remotes)}")
+    deploy()
+    verify_live()
 
 
 if __name__ == "__main__":

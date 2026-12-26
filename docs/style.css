@@ -835,8 +835,6 @@ html[data-active-lens="creative"] .footer-creative-line { display: block; }
   .role-align-inline .role-align-table th { background: #f0f0f0 !important; color: #000 !important; border-color: #ccc !important; }
   .project-entry.project-filtered-out { display: block !important; }
 }
-/* ---- end lens ---- */
-
 /* Bottom section navigation: jump to deep-dive sections */
 .bottom-section-nav {
     display: flex;
@@ -961,6 +959,8 @@ html[data-active-lens="creative"] .footer-creative-line { display: block; }
     outline: 2px solid var(--gold);
     outline-offset: 2px;
 }
+
+/* ---- end lens ---- */
 
 /* Smooth scrolling for anchor links */
 html {

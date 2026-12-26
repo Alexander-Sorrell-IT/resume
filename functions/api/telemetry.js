@@ -21,6 +21,9 @@ const NPM_PKGS = [
   "package-telemetry",
 ];
 
+// On or before the first npm release (starforge-cli, 2026-08-07).
+const NPM_FIRST_DAY = "2026-08-01";
+
 const UA = "PackageTelemetry/2.0 (+https://github.com/Alexander-Sorrell-IT)";
 
 function corsHeaders(extra = {}) {
@@ -133,12 +136,29 @@ async function fetchPypiPkg(pkg, todayStr, nowDate) {
   };
 }
 
-async function fetchNpmPkg(pkg, todayStr, nowDate) {
-  const [metaRes, rangeRes, dayRes, monthRes] = await Promise.allSettled([
+// Daily downloads for every npm package. One bulk request per 365-day window (npm's
+// bulk limit): per-package requests get rate limited (HTTP 429) and leave totals stale.
+async function fetchNpmDownloads(todayStr) {
+  const byPkg = Object.fromEntries(NPM_PKGS.map((p) => [p, []]));
+  const end = Date.parse(todayStr + "T00:00:00Z");
+  const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
+  for (let from = Date.parse(NPM_FIRST_DAY + "T00:00:00Z"); from <= end; from += 365 * 86400000) {
+    const to = Math.min(from + 364 * 86400000, end);
+    const data = await fetchJson(
+      `https://api.npmjs.org/downloads/range/${isoDay(from)}:${isoDay(to)}/${NPM_PKGS.join(",")}`
+    );
+    for (const pkg of NPM_PKGS) {
+      if (!data[pkg]) throw new Error(`npm bulk downloads missing ${pkg}`);
+      byPkg[pkg].push(...data[pkg].downloads);
+    }
+  }
+  return byPkg;
+}
+
+async function fetchNpmPkg(pkg, todayStr, nowDate, downloadsPromise) {
+  const [metaRes, rangeRes] = await Promise.allSettled([
     fetchJson(`https://registry.npmjs.org/${pkg}`),
-    fetchJson(`https://api.npmjs.org/downloads/range/2020-01-01:${todayStr}/${pkg}`),
-    fetchJson(`https://api.npmjs.org/downloads/point/last-day/${pkg}`),
-    fetchJson(`https://api.npmjs.org/downloads/point/last-month/${pkg}`),
+    downloadsPromise,
   ]);
 
   let firstVer = "N/A";
@@ -167,24 +187,18 @@ async function fetchNpmPkg(pkg, todayStr, nowDate) {
   let error = null;
 
   if (rangeRes.status === "fulfilled") {
-    let dlList = Array.isArray(rangeRes.value.downloads) ? rangeRes.value.downloads : [];
+    let dlList = rangeRes.value[pkg];
     if (firstDate !== "N/A") {
       dlList = dlList.filter((d) => d.day >= firstDate);
     }
     lifetime = dlList.reduce((s, d) => s + (Number(d.downloads) || 0), 0);
     const todayEntry = dlList.find((d) => d.day === todayStr);
     if (todayEntry) todayDl = Number(todayEntry.downloads) || 0;
-    const last30 = dlList.slice(-30);
-    perMonth = last30.reduce((s, d) => s + (Number(d.downloads) || 0), 0);
+    const past = dlList.filter((d) => d.day < todayStr);
+    if (past.length) lastDay = Number(past[past.length - 1].downloads) || 0;
+    perMonth = past.slice(-30).reduce((s, d) => s + (Number(d.downloads) || 0), 0);
   } else {
     error = String(rangeRes.reason && rangeRes.reason.message || rangeRes.reason || "npm range fetch failed");
-  }
-
-  if (dayRes.status === "fulfilled" && typeof dayRes.value.downloads === "number") {
-    lastDay = dayRes.value.downloads;
-  }
-  if (monthRes.status === "fulfilled" && typeof monthRes.value.downloads === "number" && monthRes.value.downloads > 0) {
-    perMonth = monthRes.value.downloads;
   }
 
   const fmtV = (v) => (v === "N/A" || String(v).startsWith("v") ? v : `v${v}`);
@@ -223,9 +237,10 @@ export async function onRequestGet(context) {
   const now = new Date();
   const todayStr = now.toISOString().slice(0, 10);
 
+  const npmDownloads = fetchNpmDownloads(todayStr);
   const [pypi, npm] = await Promise.all([
     Promise.all(PYPI_PKGS.map((p) => fetchPypiPkg(p, todayStr, now))),
-    Promise.all(NPM_PKGS.map((p) => fetchNpmPkg(p, todayStr, now))),
+    Promise.all(NPM_PKGS.map((p) => fetchNpmPkg(p, todayStr, now, npmDownloads))),
   ]);
 
   const errors = [...pypi, ...npm]

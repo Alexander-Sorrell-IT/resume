@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """SHA-256 sync check: the résumé on pages.dev, github.io and the Bastion Fold nested
 page must be the same content. Compares the résumé body + scripts (between the build
-markers) after normalizing host names and asset paths, plus all 5 base PDF/DOCX sets,
-all verified per-role PDF/DOCX sets, and the 3 legacy Bastion alias DOCXs.
+markers) after normalizing host names and asset paths, the shared résumé
+styles, plus all 5 base and 3 compressed PDF/DOCX sets, all verified per-role PDF/DOCX sets, and the 3 legacy Bastion alias DOCXs.
 
     python3 verify_sync.py            # local files: _site, docs, ../bastion-fold/src/resume.njk
     python3 verify_sync.py --live     # the three live URLs (fetched concurrently)
 Exits non-zero on any mismatch.
 """
 import argparse, concurrent.futures, hashlib, os, re, socket, sys, time, urllib.parse, urllib.request
+from compressed_content import COMPRESSED_DOC_STEMS
 from lens_content import ROLES, prebuilt_role_variants
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -23,7 +24,10 @@ PUBLIC_FILES = [
     "Alexander Sorrell Resume — Public (matrixbuilderops)",
     "Alexander Sorrell Resume — Creative",
     "Alexander Sorrell Resume — Engineer + Creative",
+    *COMPRESSED_DOC_STEMS.values(),
 ]
+SHARED_CSS = (("/* Top Navigation */", "/* Site Footer */"),
+              ("/* ---- Lens / role view switch ---- */", "/* ---- end lens ---- */"))
 ALIASES = {
     "Alexander Sorrell Resume — Public": "Alexander_Sorrell_Resume_Public_All",
     "Alexander Sorrell Resume — Public (Alexander-Sorrell-IT)": "Alexander_Sorrell_Resume_Alexander_Sorrell_IT",
@@ -52,6 +56,22 @@ def core(html):
     for long, short in ALIASES.items():
         out = out.replace(short, long)
     return re.sub(r"\s+", " ", out)
+
+
+def check_css(sheets):
+    """The shared style blocks must be present and identical in every stylesheet."""
+    hashes = {}
+    for name, css in sheets.items():
+        if isinstance(css, Exception):
+            print(f"[FAIL] {name} style.css: {css}"); return False
+        css = css.decode("utf-8")
+        if any(css.count(a) != 1 or css.count(b) != 1 for a, b in SHARED_CSS):
+            print(f"[FAIL] {name} style.css: shared style markers missing"); return False
+        hashes[name] = sha("".join(css[css.index(a):css.index(b)] for a, b in SHARED_CSS).encode("utf-8"))
+        print(f"[style] {name:10} {hashes[name][:16]}")
+    if len(set(hashes.values())) > 1:
+        print("[FAIL] résumé styles differ"); return False
+    return True
 
 
 def main():
@@ -101,6 +121,9 @@ def main():
             "page:pages.dev": PAGES,
             "page:github.io": GITHUB,
             "page:bastion": BASTION,
+            "css:pages.dev": PAGES + "style.css",
+            "css:github.io": GITHUB + "style.css",
+            "css:bastion": urllib.parse.urljoin(BASTION, "/style.css"),
         }
         for rel in rel_downloads:
             enc = urllib.parse.quote(rel, safe="/")
@@ -112,6 +135,7 @@ def main():
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
             fetched = dict(ex.map(lambda kv: (kv[0], fetch_one(kv[1])), tasks.items()))
+        ok &= check_css({n: fetched[f"css:{n}"] for n in ("pages.dev", "github.io", "bastion")})
 
         hashes = {}
         for name in ("pages.dev", "github.io", "bastion"):
@@ -150,6 +174,9 @@ def main():
         print(f"[{'ok  ' if ok else 'FAIL'}] 3 legacy Bastion aliases verified")
     else:
         rd = lambda p: open(p, encoding="utf-8").read()
+        ok &= check_css({n: open(os.path.join(ROOT, *p), "rb").read() for n, p in (
+            ("pages.dev", ("_site", "style.css")), ("github.io", ("docs", "style.css")),
+            ("bastion", ("..", "bastion-fold", "src", "style.css")))})
         pages = rd(os.path.join(ROOT, "_site", "index.html"))
         github = rd(os.path.join(ROOT, "docs", "index.html"))
         bastion = rd(os.path.join(ROOT, "..", "bastion-fold", "src", "resume.njk"))

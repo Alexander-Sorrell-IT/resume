@@ -17,12 +17,27 @@ Private repository under `BastionFold` housing the canonical resume `.docx` sour
    - **119 repos · 786k lines · 6,150 tests**
    - Full masterwork dossier (public + private).
 
-## How Dynamic Updates Work
+## How Updates Work
 
-When you update or add any `.docx` file in `resumes/` and push to `main`:
-1. The GitHub Action runs `python build.py`.
-2. Re-parses all `.docx` files into clean, ATS-compliant HTML with tabbed navigation.
-3. Deploys live to Cloudflare Pages.
+The résumé is served from three places that must always match:
+
+| Site | Source |
+|---|---|
+| alexander-sorrell-resume.pages.dev | this repo, `_site/` |
+| alexander-sorrell-it.github.io/resume | this repo, `docs/` |
+| bastion-fold-site.workers.dev/get-to-know-us/resume | the separate `BastionFold/website` repo |
+
+Publish with the script, not a plain `git push`:
+
+```bash
+python3 publish_resumes.py --sync-only    # publish content changes
+python3 publish_resumes.py --telemetry    # also refresh download numbers
+python3 verify_sync.py --live             # check the three live sites
+```
+
+It rebuilds everything, pushes both repositories, deploys both Cloudflare sites and fails if
+the live sites differ. `.githooks/pre-push` blocks a push from this repo while the Bastion Fold
+copy is behind; enable it once per clone with `git config core.hooksPath .githooks`.
 
 ## Local Preview
 

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Refuse to publish the resume while the Bastion Fold copy is behind it.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+fail() { echo "pre-push: $1. Publish with: python3 publish_resumes.py --sync-only" >&2; exit 1; }
+python3 verify_sync.py >&2 || fail "the three site copies differ"
+[ -z "$(git -C ../bastion-fold status --porcelain -- src)" ] || fail "bastion-fold has uncommitted site changes"
+[ "$(git -C ../bastion-fold rev-parse main)" = "$(git -C ../bastion-fold rev-parse origin/main)" ] || fail "bastion-fold has unpushed commits"
