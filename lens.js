@@ -84,9 +84,15 @@
     b.addEventListener('click', function () { setLength(b.getAttribute('data-length-btn'), true); });
   });
 
+  function hasTelemetry(plan) {
+    return !plan.compressed && !!plan.sheetEl && !!plan.sheetEl.querySelector('.telemetry-section-block');
+  }
+
   function onDownloadClick(e, btn, kind) {
     var plan = currentPlan;
-    if (!plan || plan.mode !== 'dynamic' || IS_IOS || !window.ResumeExport) return; // plain link: static file
+    if (!plan || IS_IOS || !window.ResumeExport) return; // plain link: static file
+    // Pre-built files are rebuilt with live download numbers when the page has a complete live pull
+    if (plan.mode !== 'dynamic' && !(window.ResumeTelemetry && hasTelemetry(plan))) return;
     e.preventDefault();
     runDynamicExport(btn, kind, plan);
   }
@@ -98,7 +104,7 @@
 
     var content = sheet.querySelector('.resume-sheet-content');
     if (content) {
-      var headings = content.querySelectorAll(':scope > h3.resume-heading');
+      var headings = content.querySelectorAll(':scope > details.resume-section > summary.resume-summary');
       if (headings.length >= 2) {
         var sumP = headings[0].nextElementSibling;
         if (sumP && sumP.tagName === 'P') {
@@ -288,14 +294,14 @@
     };
   }
 
-  function renderProjectsInnerHtml(spec) {
+  function renderProjectsInnerHtml(spec, open) {
     if (!spec || !data.projects) return '';
-    var parts = [
-      '<h3 class="resume-heading">' + esc(spec.heading) + '</h3>',
-      '<p class="resume-p">' + linkifyText(spec.intro) + '</p>'
-    ];
+    var section = function (title) {
+      return '<details class="resume-section"' + (open ? ' open' : '') + '><summary class="resume-summary">' + esc(title) + '</summary>';
+    };
+    var parts = [section(spec.heading), '<p class="resume-p">' + linkifyText(spec.intro) + '</p>', '</details>'];
     (spec.groups || []).forEach(function (g) {
-      parts.push('<h3 class="resume-heading">' + esc(g[0]) + '</h3>');
+      parts.push(section(g[0]));
       (g[1] || []).forEach(function (pid) {
         var p = data.projects[pid];
         if (!p) return;
@@ -307,6 +313,7 @@
           '</div>'
         );
       });
+      parts.push('</details>');
     });
     if (spec.footer) parts.push('<p class="resume-p">' + linkifyText(spec.footer) + '</p>');
     return parts.join('\n');
@@ -378,7 +385,9 @@
       wrap.querySelectorAll('[data-open-redteam]').forEach(function (a) {
         a.addEventListener('click', function (e) { e.preventDefault(); openRedTeamTab(true); });
       });
-      targetSheet._powHeading.parentNode.insertBefore(wrap, targetSheet._powHeading);
+      var powSection = targetSheet._powHeading.parentNode;
+      powSection.parentNode.insertBefore(wrap, powSection);
+      powSection.open = true;
     }
 
     // 3. Reorder PROOF OF WORK / SELECTED WORLDS bullets to match PDF/DOCX order (no duplicates)
@@ -453,7 +462,7 @@
     var baseKey = sheetBaseProjectKey(targetSheet);
     if (projBlock && baseKey && state.lens !== 'creative') {
       var projSpec = computeRoleProjectSpec(activeObjs, baseKey);
-      if (projSpec) projBlock.innerHTML = renderProjectsInnerHtml(projSpec);
+      if (projSpec) projBlock.innerHTML = renderProjectsInnerHtml(projSpec, true);
     }
 
     // 5. Tag matched project entries (and optionally filter to matched projects only on screen)
@@ -584,16 +593,20 @@
 
   async function runDynamicExport(btnEl, kind, plan) {
     var staticUrl = kind === 'pdf' ? plan.pdfUrl : plan.docxUrl;
-    var staticName = kind === 'pdf' ? plan.staticPdfFilename : plan.staticDocxFilename;
+    var staticName = (kind === 'pdf' ? plan.staticPdfFilename : plan.staticDocxFilename) ||
+      (kind === 'pdf' ? plan.pdfFilename : plan.docxFilename);
+    var live = hasTelemetry(plan) ? window.ResumeTelemetry : null;
     if (!window.ResumeExport) { triggerStatic(staticUrl, staticName); return; }
     var origHtml = btnEl.innerHTML;
     btnEl.setAttribute('aria-busy', 'true');
     btnEl.textContent = kind === 'pdf' ? 'Building PDF…' : 'Building DOCX…';
     try {
-      if (kind === 'pdf') {
+      if (plan.mode !== 'dynamic' && kind === 'pdf') {
+        await window.ResumeExport.downloadLivePdf(plan.pdfUrl, plan.sheetEl, (dlPrefix.charAt(0) === '/' ? '/assets/' : 'assets/') + 'pdf-lib.min.js', plan.pdfFilename);
+      } else if (kind === 'pdf') {
         await window.ResumeExport.downloadDynamicPdf(plan.sheetEl, plan.spec, plan.pdfFilename);
       } else {
-        await window.ResumeExport.downloadDynamicDocx(plan.baseDocxUrl, plan.spec, plan.docxFilename);
+        await window.ResumeExport.downloadDynamicDocx(plan.baseDocxUrl || plan.docxUrl, plan.spec || {}, plan.docxFilename, live);
       }
     } catch (err) {
       console.error('Dynamic resume export failed, using the closest same-lens pre-built file:', err);

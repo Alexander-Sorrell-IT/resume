@@ -212,43 +212,13 @@
 <div class='resume-bullet'><span class='bullet-dot'>•</span><div class='bullet-content'><strong>How it is counted:</strong> bundled libraries, other people&#x27;s code, generated files and duplicate copies are excluded (77,343 lines left out); a file in more than one repo counts once; commits count only mine and my agents&#x27;.</div></div>
 </details>
 <div class='projects-section-block'>
-<details class='resume-section'><summary class='resume-summary'>SELECTED PROJECTS</summary>
-<p class='resume-p'>15 flagship systems (13 public repositories across <a href="https://github.com/Alexander-Sorrell-IT" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT</a> and <a href="https://github.com/matrixbuilderops" target="_blank" rel="noopener">github.com/matrixbuilderops</a>, plus Touchstone and absence-ledger — private repos, not public) where the component that proposes is physically separate from the component that decides.</p>
+<details class='resume-section' open><summary class='resume-summary'>SELECTED PROJECTS</summary>
+<p class='resume-p'>13 selected systems matched to AI Architect (out of 38 public repositories across <a href="https://github.com/Alexander-Sorrell-IT" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT</a> and <a href="https://github.com/matrixbuilderops" target="_blank" rel="noopener">github.com/matrixbuilderops</a>), grouped by domain.</p>
 </details>
-<details class='resume-section'><summary class='resume-summary'>EVALUATION HARNESSES, BENCHMARKS &amp; RED-TEAMING</summary>
-<div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>verdict-bench</strong> — <span class='proj-summary'>Harness-vs-harness agent benchmark where the model proposes and deterministic executed checks own the verdict. Compares a custom agent harness (with and without deterministic gates) against stock Google Harness² on World 1 (Halvorsen Freight: 125 synthetic company files, 25 tasks, 87 binary criteria graded in code with zero LLM judge) and Mercor APEX-Agents. Deterministic gates scored 100% (25/25 tasks, 87/87 criteria) vs. 72% stock ungated harness and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%; gates built on a separate dev world and frozen before evaluation).</span></p>
-<p class='proj-metrics-line'>Python · <a href="https://github.com/Alexander-Sorrell-IT/verdict-bench" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/verdict-bench</a></p>
-</div>
-<div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>absence-ledger; Live on Labelbox Meridian)</strong> — <span class='proj-summary'>Adversarial RL environment and frontier-model red-team case study (The Forgetting Ledger), kept private because it holds sealed test truth (alignerr-ml-tasks; full exploit autopsies and scoreboards available in the Red-Teaming &amp; Audits tab or on request). Agents separate genuine from forged claims when half of every ledger write is destroyed at write time with zero stored values or hashes (3,000-row private challenge, 0.667 no-info floor). Hardened across three generations after autopsying two live Claude 5.1 shortcut exploits, backed by a 13-test adversarial verification suite, 19-gate local CI (61/61 passing), and an independent fresh-seeded re-calibration (F1 0.862; caught and quarantined a stale archive at floor). Shipped production v3 (587180e) with a deterministic CPU reference (F1 0.865 vs. 0.72–0.74 generic learners); subsequent Meridian rollouts started by others (86 total, Aug–Oct 2026) scored Claude Opus 5.5 (66% avg / 67% peak), Gemini 4 Argon High (61%), Grok 4.7 (34%), Kimi k3 Max (34%), and GLM 5.3 Max (0%).</span></p>
-<p class='proj-metrics-line'>· Python 5,940 · Shell 229 lines · 23 commits · 13-test adversarial suite · 19-gate local CI</p>
-</div>
-<div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>hexbreaker</strong> — <span class='proj-summary'>Deterministic DFIR benchmark generator and adversarial triage court (SANS Find Evil! 2026). Built Forge to synthesize disk-forensics cases from a seed (manifest + separate answer key that never travels with the case, including adversarial decoys) and Court as a five-role agent with a pure-Python judge and live prompt-injection provocateur. Scored F1 = 1.0 across five signed runs on the genuine NIST CFReDS disk image and 0.95–0.975 on generated cases; under live injection trying to poison the judge, F1 halved while planted false positives stayed at 0 and every degraded run abstained cleanly.</span></p>
-<p class='proj-metrics-line'>Python 10,278 lines · 175 tests passing · 60 commits · <a href="https://github.com/Alexander-Sorrell-IT/hexbreaker" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/hexbreaker</a></p>
-</div>
-<div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>touchstone)</strong> — <span class='proj-summary'>Independent clean-room rebuild of an NVIDIA HGX diagnostic sort flow (System Check → BBX → FCT → RIN → IST), built on my own time after leaving SMS Infocomm. Kept private (not a public repo; walkthrough available on request) and included here because its byte-for-byte verification method directly demonstrates deterministic evaluation discipline. Replayed against 10 real H100 boards: matched factory disposition 10/10, reproduced the vendor FPGA register CSV (regs 0x4C/0x4D/0x4E) to an identical md5, and caught two boards shipped as BBX Pass while carrying 8 row-remaps.</span></p>
-<p class='proj-metrics-line'>· Python 18,877 · Shell 11,185 · HTML 669 · C 350 lines · 140 commits · No NVIDIA proprietary binaries</p>
-</div>
-<div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>transcript-truth</strong> — <span class='proj-summary'>14-language multi-model ASR consensus and transcription accuracy grader. Runs seven independent acoustic witnesses deduplicated by model family so shared-lineage transcription errors cannot win a majority vote. Model-proposed flags sit at weight zero and never enter the hard error score; the final A–F verdict is computed by pure deterministic arithmetic that prints its full execution trace.</span></p>
-<p class='proj-metrics-line'>Python 20,796 · Shell 117 lines · 548/549 tests passing · 117 commits · <a href="https://github.com/Alexander-Sorrell-IT/transcript-truth" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/transcript-truth</a></p>
-</div>
-<div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>doomcaller</strong> — <span class='proj-summary'>Adversarial voice-agent red-team harness that phones a live healthcare voice agent and holds a realistic multi-turn conversation as an improvised patient. Separates character generation from verification: a deterministic role guard prevents the LLM caller from breaking character mid-call, and post-call scoring runs strictly in code. Caught 8 real handling and policy findings across 10 live calls with 0 false positives.</span></p>
-<p class='proj-metrics-line'>Python 764 lines · 11 commits · <a href="https://github.com/Alexander-Sorrell-IT/doomcaller" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/doomcaller</a></p>
-</div>
-</details>
-<details class='resume-section'><summary class='resume-summary'>VERIFICATION, GUARDRAILS &amp; SECURITY ARCHITECTURE</summary>
+<details class='resume-section' open><summary class='resume-summary'>ARCHITECTURE, SECURITY BOUNDARIES &amp; RECEIPT RUNTIMES</summary>
 <div class='project-entry'>
 <p class='proj-headline'><strong class='proj-name'>starreckon</strong> — <span class='proj-summary'>Local-only audit engine and developer Wrapped for AI-coding sessions, backing the header QR verification card (109.4B tokens across 14,264 sessions and 1,290 hours). Enforces zero network egress at the OS kernel level rather than in application code: a live socket probe executes under Apple sandbox-exec / Linux unshare -rn and must fail with EPERM (reproducible via npx starreckon prove), with INCONCLUSIVE as the designed failure mode instead of PASS. Zero runtime dependencies and cryptographic allowlist pins.</span></p>
 <p class='proj-metrics-line'>JavaScript 50,537 · HTML 1,748 · Python 436 lines · 1,206/1,207 tests passing · npx starreckon · <a href="https://github.com/Alexander-Sorrell-IT/starreckon" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/starreckon</a></p>
-</div>
-<div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>starforge</strong> — <span class='proj-summary'>Independent token counter and telemetry verification CLI for local AI-coding session logs. Cross-checked in read-only containers against an independently written counter by a different author (different language, zero shared code) across 20,217 transcripts from 5 machines: exact agreement on sessions, active days, hours, input, and cache tokens, with a 0.07% variance on output tokens. Designed to fail INCONCLUSIVE rather than silently passing when schemas or log formats diverge.</span></p>
-<p class='proj-metrics-line'>JavaScript · npx starforge-cli · <a href="https://github.com/Alexander-Sorrell-IT/starreckon-core" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/starreckon-core</a></p>
 </div>
 <div class='project-entry'>
 <p class='proj-headline'><strong class='proj-name'>acme-refund-agent</strong> — <span class='proj-summary'>Provable transaction-authorization architecture demonstrating an un-jailbreakable AI refund agent. The payout function cannot accept a model verdict: policy eligibility is re-derived deterministically server-side, and every approve or deny emits a tamper-evident offline-verifiable audit receipt. Held 8 of 8 scripted adversarial jailbreak and prompt-injection attacks with zero policy violations.</span></p>
@@ -262,26 +232,48 @@
 <p class='proj-headline'><strong class='proj-name'>on-the-record</strong> — <span class='proj-summary'>Atomic receipt runtime for autonomous AI agents: every agent files its intent and supporting evidence before executing an action, producing an offline-verifiable cryptographic receipt chain. Built in JavaScript and Rust with a standalone client-side verifier so third parties can audit filings without trusting the originating server. Won the T3 ADK Bounty Challenge, Launch Edition.</span></p>
 <p class='proj-metrics-line'>JavaScript 2,536 · Rust 603 lines · 6 tests passing · T3 ADK Bounty Winner · <a href="https://github.com/Alexander-Sorrell-IT/on-the-record" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/on-the-record</a></p>
 </div>
+<div class='project-entry'>
+<p class='proj-headline'><strong class='proj-name'>terminal3-agent-mesh</strong> — <span class='proj-summary'>Hardware-enforced financial governance boundary for autonomous LLM buyer agents. Physically separates reasoning from signing credentials so the agent cannot inspect payment secrets or exceed spending caps, while logging every attempted and settled transaction to a verifiable audit trail.</span></p>
+<p class='proj-metrics-line'>TypeScript 905 · Rust 263 · HTML 226 lines · 10 commits · <a href="https://github.com/Alexander-Sorrell-IT/terminal3-agent-mesh" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/terminal3-agent-mesh</a></p>
+</div>
 </details>
-<details class='resume-section'><summary class='resume-summary'>AGENT INFRASTRUCTURE, MCP SERVERS &amp; SIMULATION</summary>
+<details class='resume-section' open><summary class='resume-summary'>DETERMINISTIC VERIFICATION &amp; EVALUATION</summary>
+<div class='project-entry'>
+<p class='proj-headline'><strong class='proj-name'>absence-ledger (Private Repository — Not Public; Live on Labelbox Meridian)</strong> — <span class='proj-summary'>Adversarial RL environment and frontier-model red-team case study (The Forgetting Ledger), kept private because it holds sealed test truth (alignerr-ml-tasks; full exploit autopsies and scoreboards available in the Red-Teaming &amp; Audits tab or on request). Agents separate genuine from forged claims when half of every ledger write is destroyed at write time with zero stored values or hashes (3,000-row private challenge, 0.667 no-info floor). Hardened across three generations after autopsying two live Claude 5.1 shortcut exploits, backed by a 13-test adversarial verification suite, 19-gate local CI (61/61 passing), and an independent fresh-seeded re-calibration (F1 0.862; caught and quarantined a stale archive at floor). Shipped production v3 (587180e) with a deterministic CPU reference (F1 0.865 vs. 0.72–0.74 generic learners); subsequent Meridian rollouts started by others (86 total, Aug–Oct 2026) scored Claude Opus 5.5 (66% avg / 67% peak), Gemini 4 Argon High (61%), Grok 4.7 (34%), Kimi k3 Max (34%), and GLM 5.3 Max (0%).</span></p>
+<p class='proj-metrics-line'>Private repo (not public; alignerr-ml-tasks) · Python 5,940 · Shell 229 lines · 23 commits · 13-test adversarial suite · 19-gate local CI</p>
+</div>
+<div class='project-entry'>
+<p class='proj-headline'><strong class='proj-name'>verdict-bench</strong> — <span class='proj-summary'>Harness-vs-harness agent benchmark where the model proposes and deterministic executed checks own the verdict. Compares a custom agent harness (with and without deterministic gates) against stock Google Harness² on World 1 (Halvorsen Freight: 125 synthetic company files, 25 tasks, 87 binary criteria graded in code with zero LLM judge) and Mercor APEX-Agents. Deterministic gates scored 100% (25/25 tasks, 87/87 criteria) vs. 72% stock ungated harness and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%; gates built on a separate dev world and frozen before evaluation).</span></p>
+<p class='proj-metrics-line'>Python · <a href="https://github.com/Alexander-Sorrell-IT/verdict-bench" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/verdict-bench</a></p>
+</div>
+<div class='project-entry'>
+<p class='proj-headline'><strong class='proj-name'>hexbreaker</strong> — <span class='proj-summary'>Deterministic DFIR benchmark generator and adversarial triage court (SANS Find Evil! 2026). Built Forge to synthesize disk-forensics cases from a seed (manifest + separate answer key that never travels with the case, including adversarial decoys) and Court as a five-role agent with a pure-Python judge and live prompt-injection provocateur. Scored F1 = 1.0 across five signed runs on the genuine NIST CFReDS disk image and 0.95–0.975 on generated cases; under live injection trying to poison the judge, F1 halved while planted false positives stayed at 0 and every degraded run abstained cleanly.</span></p>
+<p class='proj-metrics-line'>Python 10,278 lines · 175 tests passing · 60 commits · <a href="https://github.com/Alexander-Sorrell-IT/hexbreaker" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/hexbreaker</a></p>
+</div>
+<div class='project-entry'>
+<p class='proj-headline'><strong class='proj-name'>touchstone (Private Repository — Not Public)</strong> — <span class='proj-summary'>Independent clean-room rebuild of an NVIDIA HGX diagnostic sort flow (System Check → BBX → FCT → RIN → IST), built on my own time after leaving SMS Infocomm. Kept private (not a public repo; walkthrough available on request) and included here because its byte-for-byte verification method directly demonstrates deterministic evaluation discipline. Replayed against 10 real H100 boards: matched factory disposition 10/10, reproduced the vendor FPGA register CSV (regs 0x4C/0x4D/0x4E) to an identical md5, and caught two boards shipped as BBX Pass while carrying 8 row-remaps.</span></p>
+<p class='proj-metrics-line'>Private repo (not public; matrixbuilderops) · Python 18,877 · Shell 11,185 · HTML 669 · C 350 lines · 140 commits · No NVIDIA proprietary binaries</p>
+</div>
+<div class='project-entry'>
+<p class='proj-headline'><strong class='proj-name'>robotruth</strong> — <span class='proj-summary'>Deterministic verification receipts for AI-generated pull requests with an integrated MCP server. Extracts factual claims from model-written PR summaries, scans the actual git diff with deterministic AST analyzers, and computes an A–F accuracy grade with zero models in the verdict path — citing every discrepancy between claimed and actual behavior at exact file:line coordinates.</span></p>
+<p class='proj-metrics-line'>TypeScript 3,038 · Python 2,521 lines · 96 tests passing · 83 commits · <a href="https://github.com/Alexander-Sorrell-IT/robotruth" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/robotruth</a></p>
+</div>
+</details>
+<details class='resume-section' open><summary class='resume-summary'>MULTI-AGENT &amp; CRYPTOGRAPHIC SYSTEMS</summary>
+<div class='project-entry'>
+<p class='proj-headline'><strong class='proj-name'>glass-box-alpha</strong> — <span class='proj-summary'>On-chain verifiable AI reasoning protocol where a four-agent ensemble commits a cryptographic hash of each decision&#x27;s reasoning trace before market outcomes resolve, preventing post-hoc rationalization. Tested across three stacks (59 Foundry Solidity, 76 Python, and 15 TypeScript tests) with 5 smart contracts deployed and source-verified on Mantle Sepolia.</span></p>
+<p class='proj-metrics-line'>Python 3,601 · TypeScript 3,214 · Solidity 1,768 lines · 150 tests passing · <a href="https://github.com/Alexander-Sorrell-IT/glass-box-alpha" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/glass-box-alpha</a></p>
+</div>
+<div class='project-entry'>
+<p class='proj-headline'><strong class='proj-name'>me-html</strong> — <span class='proj-summary'>Sovereign, zero-server professional identity packaged as a single offline-verifiable HTML file (Anything Applied Agentic Hackathon, SF, Nov 2026). Generates ECDSA P-256 keys via the browser Web Crypto API, signs portable .me.json profiles, and merges two profiles offline through six deterministic gates with zero network calls and zero dependencies.</span></p>
+<p class='proj-metrics-line'>HTML 1,180 · JavaScript 520 lines · 26/26 tests passing · 0 network calls · <a href="https://github.com/Alexander-Sorrell-IT/me-html" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/me-html</a></p>
+</div>
 <div class='project-entry'>
 <p class='proj-headline'><strong class='proj-name'>groundwork (MCP Servers &amp; Package Telemetry Suite)</strong> — <span class='proj-summary'>Production suite of published npm tools giving AI agents structured awareness of websites, files, and compliance rules without token blowup: sitemap-mcp (website topology), filelens-mcp (single-call AST/structural reading), verifier-mcp (deterministic EU e-invoice compliance, DevNetwork 2026), sorrell-engine-mcp (OpenAI WebMCP Challenge), and package-telemetry (the live PyPI/npm verifier behind the download metrics section below).</span></p>
 <p class='proj-metrics-line'>Python 5,735 · JavaScript 3,510 · TypeScript 2,958 lines · 146 tests passing · npm MCP &amp; telemetry suite · <a href="https://github.com/matrixbuilderops/groundwork" target="_blank" rel="noopener">github.com/matrixbuilderops/groundwork</a></p>
 </div>
-<div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>CLI-Fleet</strong> — <span class='proj-summary'>Hardware-aware parallel orchestration runtime for launching multiple enforced Claude Code agent teams concurrently across shared filesystem mailboxes. Combines a multi-team communication protocol, per-model launch specifications, and hook-level behavioral enforcement (wrapping fleetcode, cli-enforcement, and cli-wikia) so parallel teams coordinate cleanly without clobbering shared workspace state.</span></p>
-<p class='proj-metrics-line'>Shell 1,610 · Python 1,512 lines · 214/215 tests passing · PyPI cli-fleet · <a href="https://github.com/Alexander-Sorrell-IT/CLI-Fleet" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/CLI-Fleet</a></p>
-</div>
-<div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>models4me</strong> — <span class='proj-summary'>Unified model discovery and routing CLI that inspects every model reachable through local agent runtimes (opencode) alongside every model unlocked by configured API keys, exposing one consistent interface to query either pool. Includes Freebuff model and tier reporting for rapid multi-model evaluation and comparison workflows.</span></p>
-<p class='proj-metrics-line'>Python · <a href="https://github.com/Alexander-Sorrell-IT/models4me" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/models4me</a></p>
-</div>
-<div class='project-entry'>
-<p class='proj-headline'><strong class='proj-name'>agent-colosseum</strong> — <span class='proj-summary'>Multi-model agent simulation and red-team arena where Nemotron hosts competing AI agents, each backed by a distinct Crusoe-hosted model and rendered with a generated character persona. Includes automated security-boundary red-teaming (Lark Gatekeeper) and comparative host/run reporting to measure how model families behave under identical world constraints.</span></p>
-<p class='proj-metrics-line'>Python 6,217 lines · 14 tests passing · 41 commits · <a href="https://github.com/Alexander-Sorrell-IT/agent-colosseum" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT/agent-colosseum</a></p>
-</div>
-<p class='resume-p'>Additional verified public repositories — including sentinel, robotruth, invisible-seam, glass-box-alpha, argus, terminal3-agent-mesh, me-html, CLI-Wikia, and CLI-Collective — are open at <a href="https://github.com/Alexander-Sorrell-IT" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT</a> and <a href="https://github.com/matrixbuilderops" target="_blank" rel="noopener">github.com/matrixbuilderops</a>.</p>
 </details>
+<p class='resume-p'>Full public portfolio (38 repositories, 170,650 lines, 3,342 named tests) is open at <a href="https://github.com/Alexander-Sorrell-IT" target="_blank" rel="noopener">github.com/Alexander-Sorrell-IT</a> and <a href="https://github.com/matrixbuilderops" target="_blank" rel="noopener">github.com/matrixbuilderops</a>.</p>
 </div>
 <details class='resume-section'><summary class='resume-summary'>EDUCATION &amp; CERTIFICATIONS</summary>
 <h4 class='exp-role-title'>B.S., Integrative Studies — University of North Texas · 2019 · CompTIA Security+ · Network+ · A+</h4>
@@ -7158,7 +7150,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
     return tbl;
   }
 
-  function patchDocumentXml(xmlText, spec) {
+  function patchDocumentXml(xmlText, spec, live) {
     var parser = new DOMParser();
     var xmlDoc = parser.parseFromString(xmlText, 'application/xml');
     var parseErr = xmlDoc.getElementsByTagName('parsererror');
@@ -7328,6 +7320,8 @@ write_center = np.arctan2(sy, cx)</code></pre>
       }
     }
 
+    if (live) patchTelemetry(xmlDoc, live);
+
     var outXml = new XMLSerializer().serializeToString(xmlDoc);
     if (outXml.indexOf('<?xml') !== 0) {
       outXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + outXml;
@@ -7335,7 +7329,82 @@ write_center = np.arctan2(sy, cx)</code></pre>
     return outXml;
   }
 
-  async function buildDocxBytes(baseDocxU8, spec) {
+  // Write live download numbers into the telemetry lines of a resume .docx. Lines keep the
+  // column widths generate_lens_resumes.py gave them.
+  function patchTelemetry(xmlDoc, live) {
+    var int = function (n) { return Math.round(n).toLocaleString('en-US'); };
+    var dec = function (n) { return n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); };
+    var sum = function (list, key) { return list.reduce(function (t, p) { return t + p[key]; }, 0); };
+    var byName = {};
+    live.pypi.concat(live.npm).forEach(function (p) { byName[p.package] = p; });
+    var paras = Array.prototype.slice.call(xmlDoc.getElementsByTagNameNS(W_NS, 'p'));
+    var lines = paras.map(function (p) { return p.textContent; });
+
+    // The document's own metrics table says which packages are in scope
+    var isMetric = function (cells) { return cells.length === 11 && byName[cells[1].trim()]; };
+    var scope = lines.map(function (t) { return t.split('│'); }).filter(isMetric).map(function (c) { return byName[c[1].trim()]; });
+    if (!scope.length) throw new Error('DOCX has no package metrics table');
+    var pypi = scope.filter(function (p) { return live.pypi.indexOf(p) !== -1; });
+    var npm = scope.filter(function (p) { return live.npm.indexOf(p) !== -1; });
+    var L = 'downloads_lifetime';
+    var pTot = sum(pypi, L), pDirect = sum(pypi, 'downloads_direct'), nTot = sum(npm, L);
+
+    function setCells(p, cells, values) { // values: {column index: text}
+      var out = cells.map(function (c, i) {
+        if (values[i] === undefined) return c;
+        var right = i > 5 || cells.length === 8; // number columns are right-aligned
+        var pad = i === cells.length - 1 ? 0 : 1;
+        var w = c.length - 1 - pad;
+        return ' ' + (right ? values[i].padStart(w) : values[i].padEnd(w)) + (pad ? ' ' : '');
+      });
+      setRuns(p, [out.join('│')]);
+    }
+    function setRuns(p, texts) {
+      var ts = p.getElementsByTagNameNS(W_NS, 't');
+      if (ts.length !== texts.length) throw new Error('Unexpected runs in telemetry line: ' + p.textContent.slice(0, 60));
+      for (var i = 0; i < texts.length; i++) {
+        ts[i].textContent = texts[i];
+        ts[i].setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve');
+      }
+    }
+    var categories = {
+      'PyPI (with mirrors)': [pypi, pTot, true], 'PyPI (direct, no mirr)': [pypi, pDirect, false],
+      'NPM (npx)': [npm, nTot, true], 'ALL (with mirrors)': [scope, pTot + nTot, true],
+      'ALL (direct, no mirr)': [scope, pDirect + nTot, false], 'ALL ECOSYSTEM': [scope, nTot, true]
+    };
+
+    paras.forEach(function (p, i) {
+      var t = lines[i], cells = t.split('│');
+      if (isMetric(cells)) {
+        var m = byName[cells[1].trim()];
+        setCells(p, cells, {
+          2: m.first_version, 3: m.first_date, 4: m.current_version, 5: m.current_date, 6: m.days_live + 'd',
+          7: int(m.downloads_last_day), 8: int(m.downloads_current_day), 9: int(m.downloads_per_month), 10: int(m[L])
+        });
+      } else if (cells.length === 8 && categories[cells[0].trim()]) {
+        var c = categories[cells[0].trim()], list = c[0], n = list.length;
+        var values = { 1: n + ' pkgs', 2: dec(sum(list, 'days_live') / n) + 'd', 6: dec(c[1] / n) + ' / pkg', 7: int(c[1]) };
+        if (c[2]) {
+          values[3] = dec(sum(list, 'downloads_last_day') / n) + ' / day';
+          values[4] = dec(sum(list, 'downloads_current_day') / n) + ' / day';
+          values[5] = dec(sum(list, 'downloads_per_month') / n) + ' / mo';
+        }
+        setCells(p, cells, values);
+      } else if (/^• [\d,]+ lifetime downloads/.test(t)) {
+        var across = ' across ' + scope.length + ' published packages and ' + sum(scope, 'total_releases') + ' releases on ';
+        setRuns(p, pypi.length ? [
+          '• ', int(pTot + nTot) + ' lifetime downloads with mirrors (' + int(pDirect + nTot) + ' direct excluding PyPI mirrors)',
+          across + 'PyPI and npm (live registry pull, ' + live.date + ') — PyPI: ' + int(pTot) + ' with mirrors / ' + int(pDirect) + ' direct · npm: ' + int(nTot) + '.'
+        ] : ['• ', int(nTot) + ' lifetime downloads', across + 'npm (live registry pull, ' + live.date + ').']);
+      } else if (t.indexOf('reproduces PyPI with mirrors (') !== -1) {
+        setRuns(p, [t.replace(/mirrors \([\d,]+ across/, 'mirrors (' + int(pTot) + ' across')]);
+      } else if (t.indexOf('the four PyPI packages total ') !== -1) {
+        setRuns(p, [t.replace(/total [\d,]+:/, 'total ' + int(pDirect) + ':')]);
+      }
+    });
+  }
+
+  async function buildDocxBytes(baseDocxU8, spec, live) {
     var entries = readZip(baseDocxU8);
     var docEntry = null;
     for (var i = 0; i < entries.length; i++) {
@@ -7344,7 +7413,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
     if (!docEntry) throw new Error('Base DOCX missing word/document.xml');
 
     var xmlU8 = docEntry.method === 0 ? docEntry.compData : await inflateRaw(docEntry.compData);
-    var patchedXml = patchDocumentXml(utf8Decode(xmlU8), spec);
+    var patchedXml = patchDocumentXml(utf8Decode(xmlU8), spec, live);
     var newRaw = utf8Encode(patchedXml);
     var deflated = await deflateRaw(newRaw);
 
@@ -7485,6 +7554,14 @@ write_center = np.arctan2(sy, cx)</code></pre>
           continue;
         }
         if (cls.indexOf('telemetry-live-status') !== -1) {
+          continue;
+        }
+        if (child.tagName === 'DETAILS' && cls.indexOf('resume-section') !== -1) {
+          visitChildren(child); // collapsible section, open or closed
+          continue;
+        }
+        if (child.tagName === 'SUMMARY' && cls.indexOf('resume-summary') !== -1) {
+          blocks.push({ type: 'heading', text: cleanCloneText(child) });
           continue;
         }
         if (cls.indexOf('role-align-inline') !== -1) {
@@ -7806,6 +7883,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
     }
 
     // ---- Page 1 Header (matches Menlo Word/LibreOffice Header Table) ----
+    if (!spec.sectionOnly) {
     var topY = y;
     var leftW = 412;
     var rightX = ML + 422;
@@ -7865,6 +7943,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
     ry -= 5.5;
 
     y = Math.min(ly, ry) - 4;
+    }
 
     // ---- Use already-tailored live blocks if .role-align-inline is present; else splice cleanly ----
     var alreadyAligned = blocks.some(function (b) { return b.type === 'align_table'; });
@@ -7954,7 +8033,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
     if (ops.length) pages.push({ ops: ops.join('\n'), annots: annots });
 
     // Add crisp subtle page numbers on multi-page PDFs
-    if (pages.length > 1) {
+    if (pages.length > 1 && !spec.sectionOnly) {
       for (var pi = 0; pi < pages.length; pi++) {
         var foot = 'Alexander Sorrell · Page ' + (pi + 1) + ' of ' + pages.length;
         var fw = foot.length * charWidth(6.2);
@@ -8057,7 +8136,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
   }
 
   var _docxCache = {};
-  async function downloadDynamicDocx(baseDocxUrl, spec, filename) {
+  async function downloadDynamicDocx(baseDocxUrl, spec, filename, live) {
     var baseU8 = _docxCache[baseDocxUrl];
     if (!baseU8) {
       var resp = await fetch(baseDocxUrl);
@@ -8065,7 +8144,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
       baseU8 = new Uint8Array(await resp.arrayBuffer());
       _docxCache[baseDocxUrl] = baseU8;
     }
-    var outBytes = await buildDocxBytes(baseU8, spec);
+    var outBytes = await buildDocxBytes(baseU8, spec, live);
     triggerDownload(outBytes, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', filename);
   }
 
@@ -8076,7 +8155,34 @@ write_center = np.arctan2(sy, cx)</code></pre>
     triggerDownload(outBytes, 'application/pdf', filename);
   }
 
+  function loadScript(url) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = url;
+      s.onload = resolve;
+      s.onerror = function () { reject(new Error('Failed to load ' + url)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  // Pre-built PDF with live download numbers: its typeset pages are kept as they are. Only the
+  // last page, which holds the whole downloads section, is redrawn from the live page.
+  async function downloadLivePdf(pdfUrl, sheetEl, pdfLibUrl, filename) {
+    if (!global.PDFLib) await loadScript(pdfLibUrl);
+    var resp = await fetch(pdfUrl);
+    if (!resp.ok) throw new Error('Failed to fetch PDF (' + resp.status + '): ' + pdfUrl);
+    var blocks = extractSheetData(sheetEl);
+    var start = blocks.findIndex(function (b) { return b.type === 'heading' && b.text.indexOf('SHIPPED TOOLING') === 0; });
+    if (start === -1) throw new Error('No downloads section on the page');
+    var pdf = await global.PDFLib.PDFDocument.load(await resp.arrayBuffer());
+    var tail = await global.PDFLib.PDFDocument.load(await buildPdfBytes(blocks.slice(start), { sectionOnly: true }, null));
+    pdf.removePage(pdf.getPageCount() - 1);
+    (await pdf.copyPages(tail, tail.getPageIndices())).forEach(function (page) { pdf.addPage(page); });
+    triggerDownload(await pdf.save(), 'application/pdf', filename);
+  }
+
   global.ResumeExport = {
+    downloadLivePdf: downloadLivePdf,
     buildDocxBytes: buildDocxBytes,
     buildPdfBytes: buildPdfBytes,
     extractSheetData: extractSheetData,
@@ -8170,9 +8276,15 @@ write_center = np.arctan2(sy, cx)</code></pre>
     b.addEventListener('click', function () { setLength(b.getAttribute('data-length-btn'), true); });
   });
 
+  function hasTelemetry(plan) {
+    return !plan.compressed && !!plan.sheetEl && !!plan.sheetEl.querySelector('.telemetry-section-block');
+  }
+
   function onDownloadClick(e, btn, kind) {
     var plan = currentPlan;
-    if (!plan || plan.mode !== 'dynamic' || IS_IOS || !window.ResumeExport) return; // plain link: static file
+    if (!plan || IS_IOS || !window.ResumeExport) return; // plain link: static file
+    // Pre-built files are rebuilt with live download numbers when the page has a complete live pull
+    if (plan.mode !== 'dynamic' && !(window.ResumeTelemetry && hasTelemetry(plan))) return;
     e.preventDefault();
     runDynamicExport(btn, kind, plan);
   }
@@ -8184,7 +8296,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
 
     var content = sheet.querySelector('.resume-sheet-content');
     if (content) {
-      var headings = content.querySelectorAll(':scope > h3.resume-heading');
+      var headings = content.querySelectorAll(':scope > details.resume-section > summary.resume-summary');
       if (headings.length >= 2) {
         var sumP = headings[0].nextElementSibling;
         if (sumP && sumP.tagName === 'P') {
@@ -8374,14 +8486,14 @@ write_center = np.arctan2(sy, cx)</code></pre>
     };
   }
 
-  function renderProjectsInnerHtml(spec) {
+  function renderProjectsInnerHtml(spec, open) {
     if (!spec || !data.projects) return '';
-    var parts = [
-      '<h3 class="resume-heading">' + esc(spec.heading) + '</h3>',
-      '<p class="resume-p">' + linkifyText(spec.intro) + '</p>'
-    ];
+    var section = function (title) {
+      return '<details class="resume-section"' + (open ? ' open' : '') + '><summary class="resume-summary">' + esc(title) + '</summary>';
+    };
+    var parts = [section(spec.heading), '<p class="resume-p">' + linkifyText(spec.intro) + '</p>', '</details>'];
     (spec.groups || []).forEach(function (g) {
-      parts.push('<h3 class="resume-heading">' + esc(g[0]) + '</h3>');
+      parts.push(section(g[0]));
       (g[1] || []).forEach(function (pid) {
         var p = data.projects[pid];
         if (!p) return;
@@ -8393,6 +8505,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
           '</div>'
         );
       });
+      parts.push('</details>');
     });
     if (spec.footer) parts.push('<p class="resume-p">' + linkifyText(spec.footer) + '</p>');
     return parts.join('\n');
@@ -8464,7 +8577,9 @@ write_center = np.arctan2(sy, cx)</code></pre>
       wrap.querySelectorAll('[data-open-redteam]').forEach(function (a) {
         a.addEventListener('click', function (e) { e.preventDefault(); openRedTeamTab(true); });
       });
-      targetSheet._powHeading.parentNode.insertBefore(wrap, targetSheet._powHeading);
+      var powSection = targetSheet._powHeading.parentNode;
+      powSection.parentNode.insertBefore(wrap, powSection);
+      powSection.open = true;
     }
 
     // 3. Reorder PROOF OF WORK / SELECTED WORLDS bullets to match PDF/DOCX order (no duplicates)
@@ -8539,7 +8654,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
     var baseKey = sheetBaseProjectKey(targetSheet);
     if (projBlock && baseKey && state.lens !== 'creative') {
       var projSpec = computeRoleProjectSpec(activeObjs, baseKey);
-      if (projSpec) projBlock.innerHTML = renderProjectsInnerHtml(projSpec);
+      if (projSpec) projBlock.innerHTML = renderProjectsInnerHtml(projSpec, true);
     }
 
     // 5. Tag matched project entries (and optionally filter to matched projects only on screen)
@@ -8670,16 +8785,20 @@ write_center = np.arctan2(sy, cx)</code></pre>
 
   async function runDynamicExport(btnEl, kind, plan) {
     var staticUrl = kind === 'pdf' ? plan.pdfUrl : plan.docxUrl;
-    var staticName = kind === 'pdf' ? plan.staticPdfFilename : plan.staticDocxFilename;
+    var staticName = (kind === 'pdf' ? plan.staticPdfFilename : plan.staticDocxFilename) ||
+      (kind === 'pdf' ? plan.pdfFilename : plan.docxFilename);
+    var live = hasTelemetry(plan) ? window.ResumeTelemetry : null;
     if (!window.ResumeExport) { triggerStatic(staticUrl, staticName); return; }
     var origHtml = btnEl.innerHTML;
     btnEl.setAttribute('aria-busy', 'true');
     btnEl.textContent = kind === 'pdf' ? 'Building PDF…' : 'Building DOCX…';
     try {
-      if (kind === 'pdf') {
+      if (plan.mode !== 'dynamic' && kind === 'pdf') {
+        await window.ResumeExport.downloadLivePdf(plan.pdfUrl, plan.sheetEl, (dlPrefix.charAt(0) === '/' ? '/assets/' : 'assets/') + 'pdf-lib.min.js', plan.pdfFilename);
+      } else if (kind === 'pdf') {
         await window.ResumeExport.downloadDynamicPdf(plan.sheetEl, plan.spec, plan.pdfFilename);
       } else {
-        await window.ResumeExport.downloadDynamicDocx(plan.baseDocxUrl, plan.spec, plan.docxFilename);
+        await window.ResumeExport.downloadDynamicDocx(plan.baseDocxUrl || plan.docxUrl, plan.spec || {}, plan.docxFilename, live);
       }
     } catch (err) {
       console.error('Dynamic resume export failed, using the closest same-lens pre-built file:', err);
@@ -9090,6 +9209,8 @@ write_center = np.arctan2(sy, cx)</code></pre>
 </script><script>/* Live per-visit PyPI & npm telemetry updater for all three resume hosts.
  * Queries https://alexander-sorrell-resume.pages.dev/api/telemetry (CORS enabled,
  * live PyPI + pypistats + npm fetch) on every page visit and updates the unified
+ * npm often rate limits Cloudflare's shared servers (HTTP 429); when it does, the
+ * visitor's browser asks npm directly. Updates the unified
  * bottom SHIPPED TOOLING & VERIFIED DOWNLOADS section in place — showing BOTH
  * total downloads with mirrors and direct downloads excluding PyPI mirrors.
  */
@@ -9321,6 +9442,42 @@ write_center = np.arctan2(sy, cx)</code></pre>
     }
   }
 
+  // Fill in npm counts the server could not get, straight from npm (one bulk request, CORS open).
+  function completeNpm(data) {
+    var npm = data.npm || [];
+    if (!npm.some(function (p) { return p.error; })) return Promise.resolve(data);
+    var since = npm.map(function (p) { return p.first_date; }).sort()[0];
+    if (!/^\d{4}-\d\d-\d\d$/.test(since)) return Promise.resolve(data);
+    // npm allows 365 days per bulk request
+    var DAY = 86400000, end = Date.parse(data.date), names = npm.map(function (p) { return p.package; }), calls = [];
+    for (var from = Date.parse(since); from <= end; from += 365 * DAY) {
+      calls.push(fetch('https://api.npmjs.org/downloads/range/' + new Date(from).toISOString().slice(0, 10) + ':' +
+        new Date(Math.min(from + 364 * DAY, end)).toISOString().slice(0, 10) + '/' + names.join(','))
+        .then(function (r) { if (!r.ok) throw new Error('npm HTTP ' + r.status); return r.json(); }));
+    }
+    return Promise.all(calls).then(function (parts) {
+      npm.forEach(function (p) {
+        var days = [];
+        parts.forEach(function (part) { days = days.concat(part[p.package].downloads); });
+        days = days.filter(function (d) { return d.day >= p.first_date; });
+        var past = days.filter(function (d) { return d.day < data.date; });
+        var today = days.filter(function (d) { return d.day === data.date; });
+        var n = function (d) { return d.downloads; };
+        p.downloads_lifetime = sum(days, n);
+        p.downloads_per_month = sum(past.slice(-30), n);
+        p.downloads_last_day = past.length ? past[past.length - 1].downloads : 0;
+        p.downloads_current_day = sum(today, n);
+        p.error = null;
+      });
+      data.partial = data.pypi.concat(npm).some(function (p) { return p.error || !p.downloads_lifetime; });
+      data.ok = !data.partial;
+      return data;
+    }).catch(function (err) {
+      console.warn('Direct npm refresh failed, keeping the snapshot for npm:', err);
+      return data;
+    });
+  }
+
   function init() {
     var blocks = Array.prototype.slice.call(document.querySelectorAll('.telemetry-section-block[data-telemetry-scope]'));
     if (!blocks.length || typeof fetch !== 'function') return;
@@ -9332,7 +9489,11 @@ write_center = np.arctan2(sy, cx)</code></pre>
       })
       .then(function (data) {
         if (!data || (!data.pypi && !data.npm)) throw new Error('Invalid telemetry payload');
+        return completeNpm(data);
+      })
+      .then(function (data) {
         applyLiveTelemetry(data, blocks);
+        if (!data.partial) window.ResumeTelemetry = data; // downloads use these numbers (lens.js)
       })
       .catch(function () {
         setStatus(blocks, 'Verified registry snapshot shown — live refresh unavailable in this environment', 'is-warn');

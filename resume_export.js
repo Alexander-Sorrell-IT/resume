@@ -337,7 +337,7 @@
     return tbl;
   }
 
-  function patchDocumentXml(xmlText, spec) {
+  function patchDocumentXml(xmlText, spec, live) {
     var parser = new DOMParser();
     var xmlDoc = parser.parseFromString(xmlText, 'application/xml');
     var parseErr = xmlDoc.getElementsByTagName('parsererror');
@@ -507,6 +507,8 @@
       }
     }
 
+    if (live) patchTelemetry(xmlDoc, live);
+
     var outXml = new XMLSerializer().serializeToString(xmlDoc);
     if (outXml.indexOf('<?xml') !== 0) {
       outXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + outXml;
@@ -514,7 +516,82 @@
     return outXml;
   }
 
-  async function buildDocxBytes(baseDocxU8, spec) {
+  // Write live download numbers into the telemetry lines of a resume .docx. Lines keep the
+  // column widths generate_lens_resumes.py gave them.
+  function patchTelemetry(xmlDoc, live) {
+    var int = function (n) { return Math.round(n).toLocaleString('en-US'); };
+    var dec = function (n) { return n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); };
+    var sum = function (list, key) { return list.reduce(function (t, p) { return t + p[key]; }, 0); };
+    var byName = {};
+    live.pypi.concat(live.npm).forEach(function (p) { byName[p.package] = p; });
+    var paras = Array.prototype.slice.call(xmlDoc.getElementsByTagNameNS(W_NS, 'p'));
+    var lines = paras.map(function (p) { return p.textContent; });
+
+    // The document's own metrics table says which packages are in scope
+    var isMetric = function (cells) { return cells.length === 11 && byName[cells[1].trim()]; };
+    var scope = lines.map(function (t) { return t.split('│'); }).filter(isMetric).map(function (c) { return byName[c[1].trim()]; });
+    if (!scope.length) throw new Error('DOCX has no package metrics table');
+    var pypi = scope.filter(function (p) { return live.pypi.indexOf(p) !== -1; });
+    var npm = scope.filter(function (p) { return live.npm.indexOf(p) !== -1; });
+    var L = 'downloads_lifetime';
+    var pTot = sum(pypi, L), pDirect = sum(pypi, 'downloads_direct'), nTot = sum(npm, L);
+
+    function setCells(p, cells, values) { // values: {column index: text}
+      var out = cells.map(function (c, i) {
+        if (values[i] === undefined) return c;
+        var right = i > 5 || cells.length === 8; // number columns are right-aligned
+        var pad = i === cells.length - 1 ? 0 : 1;
+        var w = c.length - 1 - pad;
+        return ' ' + (right ? values[i].padStart(w) : values[i].padEnd(w)) + (pad ? ' ' : '');
+      });
+      setRuns(p, [out.join('│')]);
+    }
+    function setRuns(p, texts) {
+      var ts = p.getElementsByTagNameNS(W_NS, 't');
+      if (ts.length !== texts.length) throw new Error('Unexpected runs in telemetry line: ' + p.textContent.slice(0, 60));
+      for (var i = 0; i < texts.length; i++) {
+        ts[i].textContent = texts[i];
+        ts[i].setAttributeNS('http://www.w3.org/XML/1998/namespace', 'xml:space', 'preserve');
+      }
+    }
+    var categories = {
+      'PyPI (with mirrors)': [pypi, pTot, true], 'PyPI (direct, no mirr)': [pypi, pDirect, false],
+      'NPM (npx)': [npm, nTot, true], 'ALL (with mirrors)': [scope, pTot + nTot, true],
+      'ALL (direct, no mirr)': [scope, pDirect + nTot, false], 'ALL ECOSYSTEM': [scope, nTot, true]
+    };
+
+    paras.forEach(function (p, i) {
+      var t = lines[i], cells = t.split('│');
+      if (isMetric(cells)) {
+        var m = byName[cells[1].trim()];
+        setCells(p, cells, {
+          2: m.first_version, 3: m.first_date, 4: m.current_version, 5: m.current_date, 6: m.days_live + 'd',
+          7: int(m.downloads_last_day), 8: int(m.downloads_current_day), 9: int(m.downloads_per_month), 10: int(m[L])
+        });
+      } else if (cells.length === 8 && categories[cells[0].trim()]) {
+        var c = categories[cells[0].trim()], list = c[0], n = list.length;
+        var values = { 1: n + ' pkgs', 2: dec(sum(list, 'days_live') / n) + 'd', 6: dec(c[1] / n) + ' / pkg', 7: int(c[1]) };
+        if (c[2]) {
+          values[3] = dec(sum(list, 'downloads_last_day') / n) + ' / day';
+          values[4] = dec(sum(list, 'downloads_current_day') / n) + ' / day';
+          values[5] = dec(sum(list, 'downloads_per_month') / n) + ' / mo';
+        }
+        setCells(p, cells, values);
+      } else if (/^• [\d,]+ lifetime downloads/.test(t)) {
+        var across = ' across ' + scope.length + ' published packages and ' + sum(scope, 'total_releases') + ' releases on ';
+        setRuns(p, pypi.length ? [
+          '• ', int(pTot + nTot) + ' lifetime downloads with mirrors (' + int(pDirect + nTot) + ' direct excluding PyPI mirrors)',
+          across + 'PyPI and npm (live registry pull, ' + live.date + ') — PyPI: ' + int(pTot) + ' with mirrors / ' + int(pDirect) + ' direct · npm: ' + int(nTot) + '.'
+        ] : ['• ', int(nTot) + ' lifetime downloads', across + 'npm (live registry pull, ' + live.date + ').']);
+      } else if (t.indexOf('reproduces PyPI with mirrors (') !== -1) {
+        setRuns(p, [t.replace(/mirrors \([\d,]+ across/, 'mirrors (' + int(pTot) + ' across')]);
+      } else if (t.indexOf('the four PyPI packages total ') !== -1) {
+        setRuns(p, [t.replace(/total [\d,]+:/, 'total ' + int(pDirect) + ':')]);
+      }
+    });
+  }
+
+  async function buildDocxBytes(baseDocxU8, spec, live) {
     var entries = readZip(baseDocxU8);
     var docEntry = null;
     for (var i = 0; i < entries.length; i++) {
@@ -523,7 +600,7 @@
     if (!docEntry) throw new Error('Base DOCX missing word/document.xml');
 
     var xmlU8 = docEntry.method === 0 ? docEntry.compData : await inflateRaw(docEntry.compData);
-    var patchedXml = patchDocumentXml(utf8Decode(xmlU8), spec);
+    var patchedXml = patchDocumentXml(utf8Decode(xmlU8), spec, live);
     var newRaw = utf8Encode(patchedXml);
     var deflated = await deflateRaw(newRaw);
 
@@ -664,6 +741,14 @@
           continue;
         }
         if (cls.indexOf('telemetry-live-status') !== -1) {
+          continue;
+        }
+        if (child.tagName === 'DETAILS' && cls.indexOf('resume-section') !== -1) {
+          visitChildren(child); // collapsible section, open or closed
+          continue;
+        }
+        if (child.tagName === 'SUMMARY' && cls.indexOf('resume-summary') !== -1) {
+          blocks.push({ type: 'heading', text: cleanCloneText(child) });
           continue;
         }
         if (cls.indexOf('role-align-inline') !== -1) {
@@ -985,6 +1070,7 @@
     }
 
     // ---- Page 1 Header (matches Menlo Word/LibreOffice Header Table) ----
+    if (!spec.sectionOnly) {
     var topY = y;
     var leftW = 412;
     var rightX = ML + 422;
@@ -1044,6 +1130,7 @@
     ry -= 5.5;
 
     y = Math.min(ly, ry) - 4;
+    }
 
     // ---- Use already-tailored live blocks if .role-align-inline is present; else splice cleanly ----
     var alreadyAligned = blocks.some(function (b) { return b.type === 'align_table'; });
@@ -1133,7 +1220,7 @@
     if (ops.length) pages.push({ ops: ops.join('\n'), annots: annots });
 
     // Add crisp subtle page numbers on multi-page PDFs
-    if (pages.length > 1) {
+    if (pages.length > 1 && !spec.sectionOnly) {
       for (var pi = 0; pi < pages.length; pi++) {
         var foot = 'Alexander Sorrell · Page ' + (pi + 1) + ' of ' + pages.length;
         var fw = foot.length * charWidth(6.2);
@@ -1236,7 +1323,7 @@
   }
 
   var _docxCache = {};
-  async function downloadDynamicDocx(baseDocxUrl, spec, filename) {
+  async function downloadDynamicDocx(baseDocxUrl, spec, filename, live) {
     var baseU8 = _docxCache[baseDocxUrl];
     if (!baseU8) {
       var resp = await fetch(baseDocxUrl);
@@ -1244,7 +1331,7 @@
       baseU8 = new Uint8Array(await resp.arrayBuffer());
       _docxCache[baseDocxUrl] = baseU8;
     }
-    var outBytes = await buildDocxBytes(baseU8, spec);
+    var outBytes = await buildDocxBytes(baseU8, spec, live);
     triggerDownload(outBytes, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', filename);
   }
 
@@ -1255,7 +1342,34 @@
     triggerDownload(outBytes, 'application/pdf', filename);
   }
 
+  function loadScript(url) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = url;
+      s.onload = resolve;
+      s.onerror = function () { reject(new Error('Failed to load ' + url)); };
+      document.head.appendChild(s);
+    });
+  }
+
+  // Pre-built PDF with live download numbers: its typeset pages are kept as they are. Only the
+  // last page, which holds the whole downloads section, is redrawn from the live page.
+  async function downloadLivePdf(pdfUrl, sheetEl, pdfLibUrl, filename) {
+    if (!global.PDFLib) await loadScript(pdfLibUrl);
+    var resp = await fetch(pdfUrl);
+    if (!resp.ok) throw new Error('Failed to fetch PDF (' + resp.status + '): ' + pdfUrl);
+    var blocks = extractSheetData(sheetEl);
+    var start = blocks.findIndex(function (b) { return b.type === 'heading' && b.text.indexOf('SHIPPED TOOLING') === 0; });
+    if (start === -1) throw new Error('No downloads section on the page');
+    var pdf = await global.PDFLib.PDFDocument.load(await resp.arrayBuffer());
+    var tail = await global.PDFLib.PDFDocument.load(await buildPdfBytes(blocks.slice(start), { sectionOnly: true }, null));
+    pdf.removePage(pdf.getPageCount() - 1);
+    (await pdf.copyPages(tail, tail.getPageIndices())).forEach(function (page) { pdf.addPage(page); });
+    triggerDownload(await pdf.save(), 'application/pdf', filename);
+  }
+
   global.ResumeExport = {
+    downloadLivePdf: downloadLivePdf,
     buildDocxBytes: buildDocxBytes,
     buildPdfBytes: buildPdfBytes,
     extractSheetData: extractSheetData,

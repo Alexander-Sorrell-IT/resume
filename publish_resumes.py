@@ -247,6 +247,8 @@ def sync_bastion():
         shutil.copytree(roles_src, roles_dst)
     shutil.copy2(os.path.join(ROOT, "assets", "starreckon-qr.png"),  # the header QR the nested page shows
                  os.path.join(BASTION, "src", "assets", "starreckon-qr.png"))
+    for name in ("pdf-lib.min.js", "pdf-lib.LICENSE.md"):
+        shutil.copy2(os.path.join(ROOT, "assets", name), os.path.join(BASTION, "src", "assets", name))
     print("[sync ] Bastion Fold downloads (incl. per-role PDFs/DOCXs) and header QR")
     return True
 

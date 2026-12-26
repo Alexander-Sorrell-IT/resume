@@ -1,6 +1,8 @@
 /* Live per-visit PyPI & npm telemetry updater for all three resume hosts.
  * Queries https://alexander-sorrell-resume.pages.dev/api/telemetry (CORS enabled,
  * live PyPI + pypistats + npm fetch) on every page visit and updates the unified
+ * npm often rate limits Cloudflare's shared servers (HTTP 429); when it does, the
+ * visitor's browser asks npm directly. Updates the unified
  * bottom SHIPPED TOOLING & VERIFIED DOWNLOADS section in place — showing BOTH
  * total downloads with mirrors and direct downloads excluding PyPI mirrors.
  */
@@ -232,6 +234,42 @@
     }
   }
 
+  // Fill in npm counts the server could not get, straight from npm (one bulk request, CORS open).
+  function completeNpm(data) {
+    var npm = data.npm || [];
+    if (!npm.some(function (p) { return p.error; })) return Promise.resolve(data);
+    var since = npm.map(function (p) { return p.first_date; }).sort()[0];
+    if (!/^\d{4}-\d\d-\d\d$/.test(since)) return Promise.resolve(data);
+    // npm allows 365 days per bulk request
+    var DAY = 86400000, end = Date.parse(data.date), names = npm.map(function (p) { return p.package; }), calls = [];
+    for (var from = Date.parse(since); from <= end; from += 365 * DAY) {
+      calls.push(fetch('https://api.npmjs.org/downloads/range/' + new Date(from).toISOString().slice(0, 10) + ':' +
+        new Date(Math.min(from + 364 * DAY, end)).toISOString().slice(0, 10) + '/' + names.join(','))
+        .then(function (r) { if (!r.ok) throw new Error('npm HTTP ' + r.status); return r.json(); }));
+    }
+    return Promise.all(calls).then(function (parts) {
+      npm.forEach(function (p) {
+        var days = [];
+        parts.forEach(function (part) { days = days.concat(part[p.package].downloads); });
+        days = days.filter(function (d) { return d.day >= p.first_date; });
+        var past = days.filter(function (d) { return d.day < data.date; });
+        var today = days.filter(function (d) { return d.day === data.date; });
+        var n = function (d) { return d.downloads; };
+        p.downloads_lifetime = sum(days, n);
+        p.downloads_per_month = sum(past.slice(-30), n);
+        p.downloads_last_day = past.length ? past[past.length - 1].downloads : 0;
+        p.downloads_current_day = sum(today, n);
+        p.error = null;
+      });
+      data.partial = data.pypi.concat(npm).some(function (p) { return p.error || !p.downloads_lifetime; });
+      data.ok = !data.partial;
+      return data;
+    }).catch(function (err) {
+      console.warn('Direct npm refresh failed, keeping the snapshot for npm:', err);
+      return data;
+    });
+  }
+
   function init() {
     var blocks = Array.prototype.slice.call(document.querySelectorAll('.telemetry-section-block[data-telemetry-scope]'));
     if (!blocks.length || typeof fetch !== 'function') return;
@@ -243,7 +281,11 @@
       })
       .then(function (data) {
         if (!data || (!data.pypi && !data.npm)) throw new Error('Invalid telemetry payload');
+        return completeNpm(data);
+      })
+      .then(function (data) {
         applyLiveTelemetry(data, blocks);
+        if (!data.partial) window.ResumeTelemetry = data; // downloads use these numbers (lens.js)
       })
       .catch(function () {
         setStatus(blocks, 'Verified registry snapshot shown — live refresh unavailable in this environment', 'is-warn');

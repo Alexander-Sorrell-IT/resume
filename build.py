@@ -209,13 +209,15 @@ def render_pipe_table(pipe_lines, title=""):
 
 def render_projects_block_html(project_spec):
     """Render a curated SELECTED PROJECTS block matching render_resume_body() 1:1."""
+    section = "<details class='resume-section' open><summary class='resume-summary'>{}</summary>"
     out = [
         "<div class='projects-section-block'>",
-        f"<h3 class='resume-heading'>{html.escape(project_spec['heading'])}</h3>",
+        section.format(html.escape(project_spec["heading"])),
         f"<p class='resume-p'>{linkify(project_spec['intro'])}</p>",
+        "</details>",
     ]
     for group_title, proj_ids in project_spec["groups"]:
-        out.append(f"<h3 class='resume-heading'>{html.escape(group_title)}</h3>")
+        out.append(section.format(html.escape(group_title)))
         for pid in proj_ids:
             proj = PROJECTS[pid]
             out.append("<div class='project-entry'>")
@@ -225,6 +227,7 @@ def render_projects_block_html(project_spec):
             )
             out.append(f"<p class='proj-metrics-line'>{linkify(proj['meta'])}</p>")
             out.append("</div>")
+        out.append("</details>")
     if project_spec.get("footer"):
         out.append(f"<p class='resume-p'>{linkify(project_spec['footer'])}</p>")
     out.append("</div>")
@@ -1062,13 +1065,15 @@ def ssr_variant_page(h, view, roles):
         sheet = sheet.replace('<div class="download-bar no-print">', '<div class="download-bar no-print" data-base-title="%s">' % html.escape(base_title, quote=True), 1)
     if role and lens != "creative":
         proj_html = render_projects_block_html(role_project_spec(view[5:], role))
-        sheet = re.sub(
-            r"<div class='projects-section-block'>.*?</div>(?=\s*<h3 class='resume-heading'>(?:SHIPPED TOOLING|EDUCATION))",
+        sheet, swapped = re.subn(
+            r"<div class='projects-section-block'>.*?</div>(?=\s*<details class='resume-section'[^>]*>\s*<summary class='resume-summary'>(?:SHIPPED TOOLING|EDUCATION))",
             lambda _m: proj_html,
             sheet,
             count=1,
             flags=re.S,
         )
+        if swapped != 1:
+            raise RuntimeError(f"{view}: SELECTED PROJECTS block not found, role projects not inserted")
     return h[:start] + sheet + h[end:]
 
 
@@ -1131,6 +1136,8 @@ def build_all():
             print(f"[warning] skipping og-card.jpg generation: {exc}")
         
     shutil.copy2(os.path.join(ROOT, "assets", "starreckon-qr.png"), os.path.join(ASSETS_DIR, "starreckon-qr.png"))
+    for name in ("pdf-lib.min.js", "pdf-lib.LICENSE.md"):  # loaded on click, for PDFs with live numbers
+        shutil.copy2(os.path.join(ROOT, "assets", name), os.path.join(ASSETS_DIR, name))
         
     fav = os.path.join(ROOT, "assets/favicon.svg")
     if os.path.exists(fav):
