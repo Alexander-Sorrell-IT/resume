@@ -88,6 +88,29 @@ METHOD = [
     ("06_Idea_to_Artifact_Throughput.md", "stream", "", "{lines} lines across {repos} public repos since May 2026. AI is the copy editor, never the idea or the voice."),
 ]
 
+# the two paths off the Connect It fork: id, name, description, color
+PATHS = [
+    ("engineer", "Engineer", "Follow an idea into working code", "#4fb8f0"),
+    ("creative", "Creative", "Follow the same ideas into stories", "#b58cff"),
+]
+# address, title, drawing, line, what it became, (button, what it opens), (button for its twin on the other path) or None
+STEPS = {
+    "engineer": [
+        ("code-what-survives", "What survives", "ledger", "Destroy half of every write, then measure what is left.", "absence-ledger makes an AI tell real records from forged ones using only the traces left behind.", ("See the project", "absence-ledger"), ("See it as a story", "the-god-story")),
+        ("code-second-mind", "A second mind", "voice", "One part plays the character. A separate part keeps it from drifting.", "doomcaller phoned a live healthcare voice agent as an improvised patient: 10 calls, 8 real findings, 0 false positives.", ("See the project", "doomcaller"), ("See it as speeches", "speeches")),
+        ("code-build-with-the-break", "Build with the break", "weld", "Every exploit became part of the next version.", "Live models cracked absence-ledger, and each version was hardened by what broke the one before.", ("See how", "emergent-retro-synthesis"), ("See it as a story", "balance-due")),
+        ("code-both-sides", "Both sides of the test", "hex", "It writes the exam, then attacks whoever takes it.", "In hexbreaker a live attacker tries to poison the judge. The damaged runs abstained instead of accusing the wrong thing.", ("See the project", "hexbreaker"), None),
+        ("code-check-the-label", "Check the label", "boards", "Prove the claim. Don't trust the sticker.", "touchstone matched the factory result on 10 of 10 real boards, and caught two that had shipped as passes with 8 remapped memory rows.", ("See the project", "touchstone"), None),
+    ],
+    "creative": [
+        ("story-what-survives", "What survives", "nebula", "A world disappears, and one man still notices the shape of what is gone.", "The God Story runs on the same law of forgetting as absence-ledger.", ("Read it", "the-god-story"), ("See it as code", "absence-ledger")),
+        ("story-second-mind", "A second mind", "minds", "There is always a second presence.", "A crowd, a crewmate, the other half of a mind. Pushing against someone is what gives each character a voice.", ("See how", "real-time-metacognition"), ("See it as code", "doomcaller")),
+        ("story-work-out-the-mind", "Work out the mind", "masks", "Start from the pressure, not from my own memories.", "Four speeches, four different pressures, so none of them sound alike.", ("Read the speeches", "speeches"), None),
+        ("story-pieces-that-fit", "Pieces that fit", "city", "Four stories, written separately, turned out to share one world.", "Balance Due is the outline where all four main characters meet.", ("Read the outline", "balance-due"), ("See it in the code", "emergent-retro-synthesis")),
+        ("story-my-own-voice", "My own voice", "stream", "The AI is a copy editor. It never supplies the idea or the voice.", "The cadence and the swearing survive the trip to the page.", ("See how", "high-velocity-idea-to-artifact"), None),
+    ],
+}
+
 
 def method(path):
     """Address, name, tagline and text of one synthesis write-up."""
@@ -129,13 +152,13 @@ def link(name, cls):
     return f'<a class="{cls}" href="{url}" target="_blank" rel="noopener">GitHub</a>' if url else '<span class="lock">Private repo</span>'
 
 
-def card(hall, i, total, name, art, line, number, what, button, extra, slug=None):
+def card(hall, i, total, name, art, line, number, what, button, extra, slug=None, opens=None, page=""):
     slug = slug or slugify(name)
-    return f'''<article class="card" id="p-{slug}" data-slug="{slug}" data-in="{hall}" aria-label="{E(name)}">
+    return f'''<article class="card" id="p-{slug}" data-slug="{slug}" data-in="{hall}"{page} aria-label="{E(name)}">
   <canvas data-art="{art}" aria-hidden="true"></canvas>
   <div class="txt"><p class="k">{i + 1:02d} / {total:02d}</p><h2>{E(name)}</h2><p class="line">{E(line)}</p>
   {f'<p class="num">{number}<span>{E(what)}</span></p>' if number else f'<p class="about">{E(what)}</p>'}
-  <p class="act"><button type="button" class="btn" data-open="{slug}">{button}</button>{extra}</p></div>
+  <p class="act"><button type="button" class="btn" data-open="{opens or slug}">{button}</button>{extra}</p></div>
 </article>'''
 
 
@@ -200,8 +223,18 @@ for i, (path, art, line, about) in enumerate(METHOD):
         sys.exit(f"{path}: line not found in the write-up")
     about = about.format(lines=f'{REPOS["scopes"]["public"]["lines"]:,}', repos=REPOS["scopes"]["public"]["repos"])
     METHODS.append((short, name, line or tag, about, art, markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])))
-    cards.append(card("connect-it", i, len(METHOD), name, art, line or tag, "", about, "Read it", "", short))
+    if i:
+        cards.append(card("connect-it", i - 1, len(METHOD) - 1, name, art, line or tag, "", about, "Read it", "", short))
+    else:  # the first stop is the fork: how it works in the middle, a path on each side
+        left, right = (f'<a class="way" href="#{p}" data-hall="{p}" data-name="{n}" data-color="{c}" style="--c:{c}"><b>{n}</b><span>{d}</span></a>' for p, n, d, c in PATHS)
+        cards.append(f'<article class="card fork" id="p-{short}" data-slug="{short}" data-in="connect-it" data-page="../flat/connect-it/" aria-label="How I do it">{left}'
+                     f'<div class="how"><canvas data-art="{art}" aria-hidden="true"></canvas><div class="txt"><h2>How I do it</h2><p class="line">{E(line)}</p><p class="about">{E(about)}</p>'
+                     f'<p class="act"><button type="button" class="btn" data-open="{short}">Read it</button></p><p class="hint">Pick a side, or keep scrolling for the six habits behind it.</p></div></div>{right}</article>')
     templates.append(reader(short, name, about, METHODS[-1][5]))
+for path, *_ in PATHS:
+    for i, (short, name, art, line, about, (button, opens), twin) in enumerate(STEPS[path]):
+        other = f'<button type="button" class="btn ghost" data-open="{twin[1]}">{twin[0]}</button>' if twin else ""
+        cards.append(card(path, i, len(STEPS[path]), name, art, line, "", about, button, other, short, opens, f' data-page="../flat/{path}/"'))
 SHOWN = {"imagine-it": ["Balance Due"], "connect-it": ["absence-ledger", "hexbreaker", "doomcaller"]}  # end of these hallways
 
 
@@ -215,10 +248,10 @@ def end_card(k):
         head = {"imagine-it": "Also in this universe", "connect-it": "The work behind it"}.get(hall, "Also behind this door")
         names = SHOWN.get(hall) or MORE[hall]
         body = '<ul class="more">' + "".join(f'<li><button type="button" data-open="{slugify(n)}">{n}</button></li>' for n in names) + "</ul>"
-    if k + 1 < len(DOORS):
+    if hall == "connect-it":
+        go = "".join(f'<a class="btn" href="#{p}" data-hall="{p}">{n} path</a>' for p, n, *_ in PATHS)
+    elif k + 1 < len(DOORS):
         go = f'<a class="btn" href="#{DOORS[k + 1][0]}" data-hall="{DOORS[k + 1][0]}">Next door: {DOORS[k + 1][1]}</a>'
-    else:
-        go = '<a class="btn" href="../flat/resume/">See the resume</a>'
     return (f'<article class="card end" id="end-{hall}" data-slug="end-{hall}" data-in="{hall}" aria-label="End of {name}"><div class="txt"><p class="k">End of {name}</p>'
             f'<h2>{head}</h2>{body}<p class="act">{go}<button type="button" class="btn ghost" data-lobby>Back to the lobby</button></p></div></article>')
 
@@ -228,6 +261,9 @@ with open(os.path.join(RESUME, "packages.json"), encoding="utf-8") as f:
 if set(DOWNLOADS) != {p["name"] for p in _listed["pypi"] + _listed["npm"]}:
     sys.exit("packages.json and telemetry_snapshot.json disagree: run publish_resumes.py --telemetry")
 cards += [end_card(k) for k in range(len(DOORS))]
+for (path, name, *_), (other, other_name, *_) in zip(PATHS, PATHS[::-1]):
+    cards.append(f'<article class="card end" id="end-{path}" data-slug="end-{path}" data-in="{path}" data-page="../flat/{path}/" aria-label="End of {name}"><div class="txt"><p class="k">End of {name}</p>'
+                 f'<h2>Now walk it from the other side</h2><p class="act"><a class="btn" href="#{other}" data-hall="{other}">{other_name} path</a><a class="btn ghost" href="#connect-it" data-hall="connect-it">Back to the fork</a></p></div></article>')
 
 
 def side(key, label, work):
@@ -238,7 +274,7 @@ def side(key, label, work):
             f'<small data-n="note">Counted {counted:%b %-d, %Y}</small></div>')
 
 
-for hall_id, *_ in DOORS:  # the last stop in every hallway
+for hall_id, *_ in DOORS + PATHS:  # the last stop in every hallway
     cards.append(f'<article class="card finale still-building" id="contact-{hall_id}" data-slug="contact-{hall_id}" data-in="{hall_id}" data-repo-scope="public" aria-label="Contact">'
                  + side("public", "Public", REPOS["scopes"]["public"])
                  + '<div class="mid"><h2>Your ideas, built at the speed of thought.</h2><p>Speed you can audit.</p><a class="btn" href="../contact.html">Contact me</a></div>'

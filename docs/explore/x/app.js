@@ -11,7 +11,7 @@ const remember = v => { try { localStorage.setItem(root.dataset.viewKey || 'resu
 // Flat opens at the same project
 $$('[data-flat]').forEach(a => { const base = a.getAttribute('href'); a.addEventListener('click', () => { remember('flat');
   const c = place === 'hall' ? here.cards[active] : null;
-  const page = place === 'hall' && (c && c.el.dataset.page || here.el.dataset.page); // the company site names its own pages
+  const page = place === 'hall' && (c && c.el.dataset.page || !here.up && here.el.dataset.page); // the company site names its own pages
   a.href = page || base + (place !== 'hall' ? '' : !c || c.stop ? here.id + '/' : c.end ? '#contact' : c.slug + '/'); }); });
 
 let hall;
@@ -43,7 +43,9 @@ doors.forEach(d => { const on = () => { if (place === 'lobby') hall.accent(d.col
 
 /* ---------- hallways ---------- */
 const HOLD_Y = 2.7, STEP = 15, START = 4, HOLDAT = .8;
-const halls = doors.map((d, i) => ({ ...d, i, name: d.el.dataset.name, cards: $$(`.card[data-in="${d.id}"]`).map((el, k) => ({ el, i: k, slug: el.dataset.slug, side: k % 2 ? 1 : -1, art: $('canvas', el), end: el.classList.contains('finale'), stop: el.classList.contains('end') })) }));
+// a hallway can fork: each .way on its first card opens another hallway
+const ways = $$('.way').map(el => ({ el, id: el.dataset.hall, color: el.dataset.color, up: el.closest('.card').dataset.in, veer: el.nextElementSibling ? -1 : 1 }));
+const halls = [...doors, ...ways].map((d, i) => ({ ...d, i, name: d.el.dataset.name, fork: ways.some(w => w.up === d.id), cards: $$(`.card[data-in="${d.id}"]`).map((el, k) => ({ el, i: k, slug: el.dataset.slug, side: k % 2 ? 1 : -1, art: $('canvas', el), end: el.classList.contains('finale'), stop: el.classList.contains('end') })) }));
 const allCards = halls.flatMap(h => h.cards);
 allCards.forEach(c => { c.el.inert = true; });
 let here = halls[0];
@@ -115,16 +117,17 @@ if (!still && window.Lenis) { lenis = new Lenis({ duration: .9 }); lenis.stop();
 function layout() { track.style.height = place === 'hall' ? (here.cards.length * 110 + 100) + 'vh' : '100vh'; if (lenis) lenis.resize(); }
 function show(p) { place = p; root.dataset.place = p; layout(); const inHall = p === 'hall';
   doors.forEach(d => { d.el.inert = inHall; }); map.inert = !inHall; $('#lobbyText').inert = inHall;
-  $$('.nav [data-hall]').forEach(a => { const on = inHall && a.dataset.hall === here.id; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }); if (!inHall) { setActive(-1); root.style.removeProperty('--c'); } hall.accent(inHall ? here.color : GOLD); }
+  $$('.nav [data-hall]').forEach(a => { const on = inHall && a.dataset.hall === (here.up || here.id); a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }); if (!inHall) { setActive(-1); root.style.removeProperty('--c'); } hall.accent(inHall ? here.color : GOLD); }
 function visit(id, card = -1, push = true) {
   const h = halls.find(x => x.id === id); setMenu(false); if (!h) { lobby(false); return; }
-  if (push) history.pushState(null, '', '#' + (card >= 0 ? h.cards[card].slug : id));
+  const picked = card < 0; if (picked && h.fork) card = 0;
+  if (push) history.pushState(null, '', '#' + (!picked ? h.cards[card].slug : id));
   if (place === 'hall' && here === h) { if (trip && !trip.done) endTrip(); goCard(card); return; }
   const from = place, atEnd = place === 'hall' && active === here.cards.length - 1, arrive = () => { enterHall(h); show('hall'); goCard(card, true); };
-  if (still || (from === 'lobby' && (card >= 0 || !root.classList.contains('ready')))) { trip = null; arrive(); lenis && lenis.start(); return; }
+  if (still || (from === 'lobby' && (!picked || !root.classList.contains('ready')))) { trip = null; arrive(); lenis && lenis.start(); return; }
   lenis && lenis.stop();
-  if (from === 'lobby') { arrive(); trip = { kind: 'in', t0: performance.now(), ms: 2300, door: h, done: true, card }; }
-  else pass(1, atEnd ? 13 : 9, card, arrive, () => ({ z: START }));
+  if (from === 'lobby') { arrive(); trip = { kind: 'in', t0: performance.now(), ms: 2300, door: halls.find(x => x.id === h.up) || h, done: true, card }; }
+  else { const veer = h.up === here.id && active === 0 ? h.veer : 0; if (veer) here.cards[0].side = -veer; pass(1, atEnd ? 13 : 9, card, arrive, () => ({ z: START })); trip.veer = veer * 4; }
 }
 /* leave one room and arrive in another without losing speed: the second half starts exactly as fast as the first half ends */
 function pass(dir, run, card, arrive, to) { trip = { kind: 'pass', t0: performance.now(), ms: run > 9 ? 2300 : 1900, dir, run, card, arrive, to, at: { ...pose }, leaving: hop ? null : want, done: false }; hop = null; }
@@ -143,10 +146,10 @@ function stand(ms, dt) {
     if (k >= .5 && t.kind === 'pass' && !t.done) { t.done = true; t.arrive(); lenis && lenis.stop(); }
     if (k >= 1) endTrip();
     else if (t.kind === 'pass') { dip.style.opacity = ease((.11 - Math.abs(k - .5)) / .1);
-      if (!t.done) { const e = ease(k * 2); return { ...inside(t.at.z - t.dir * t.run * 4 * k * k), x: mix(t.at.x, 0, e), y: mix(t.at.y, HOLD_Y, e), sway: mix(t.at.sway, .32, e) }; }
+      if (!t.done) { const e = ease(k * 2); return { ...inside(t.at.z - t.dir * t.run * 4 * k * k), x: mix(t.at.x, t.veer || 0, e), y: mix(t.at.y, HOLD_Y, e), sway: mix(t.at.sway, .32, e) }; }
       const p = { ...inside(START), ...t.to() }, q = 2 - 2 * k; if (t.card >= 0) p.z = camZ(sNow); return { ...p, z: p.z + t.dir * t.run * q * q }; }
     else if (t.kind === 'in') { const a = lobbyPose(), d = doorAt(t.door.i), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, one = ease(e / .62), two = ease((e - .5) / .3);
-      return { x: mix(mix(a.x, d.x, one), 0, two), y: mix(mix(a.y, Math.max(1.3, d.y), one), HOLD_Y, two), z: mix(a.z, START, e), sway: 1 - e * .68, smoke: mix(a.smoke, .35, e), level: k > .8 }; } }
+      return { x: mix(mix(a.x, d.x, one), 0, two), y: mix(mix(a.y, Math.max(1.3, d.y), one), HOLD_Y, two), z: mix(a.z, t.card >= 0 ? camZ(sNow) : START, e), sway: 1 - e * .68, smoke: mix(a.smoke, .35, e), level: k > .8 }; } }
   if (place === 'lobby') return lobbyPose();
   if (hop) { const k = (ms - hop.t0) / hop.ms; if (k < 1) return inside(mix(hop.z0, hop.z1, k * k * k * (k * (k * 6 - 15) + 10))); sNow = spot(hop.to); vNow = 0; hop = null; }
   if (!box.open) walk(ms, dt); return inside(camZ(sNow, rush()));
@@ -192,7 +195,7 @@ const menu = $('#menu'), mbtn = $('#menuBtn');
 function setMenu(o) { root.classList.toggle('menu-open', o); menu.inert = !o; mbtn.setAttribute('aria-expanded', o); mbtn.textContent = o ? 'Close' : 'Menu'; if (o) $('a', menu).focus(); }
 mbtn.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
 addEventListener('keydown', e => { if (box.open || e.target.closest?.('input') || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.key === 'Escape') { if (root.classList.contains('menu-open')) { setMenu(false); mbtn.focus(); } else if (place === 'hall') lobby(); return; }
+  if (e.key === 'Escape') { if (root.classList.contains('menu-open')) { setMenu(false); mbtn.focus(); } else if (place === 'hall') here.up ? visit(here.up) : lobby(); return; }
   if (place !== 'hall' || trip) return; const next = ['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key), prev = ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key); if (!next && !prev) return;
   e.preventDefault(); goCard(want + (next ? 1 : -1)); });
 /* swipe and wheel are plain page scrolling, nothing is trapped */

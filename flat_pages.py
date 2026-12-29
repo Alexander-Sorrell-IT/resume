@@ -136,13 +136,22 @@ def write(site, x):
     # synthesis: how I work
     hall, name, desc, color = doors[4]
     ways = x["METHODS"]
-    page(hall, f"{name} · Alexander Sorrell", ways[0][2], f'<h1>{name}</h1><p class="lead">{desc}. {E(ways[0][3])}</p><div class="work">' + "".join(
+    page(hall, f"{name} · Alexander Sorrell", ways[0][2], f'<h1>{name}</h1><p class="lead">{desc}. {E(ways[0][3])}</p><div class="doors two">' + "".join(
+        f'<a href="@UP@{p}/" style="--c:{c}"><b>{n}</b><span>{d}</span></a>' for p, n, d, c in x["PATHS"]) + '</div><h2>How I do it</h2><div class="work">' + "".join(
         f'<a href="@UP@{p}/"><canvas data-art="{art}" aria-hidden="true"></canvas><div><h2>{E(n)}</h2><p>{E(line)}</p></div><p class="about">{E(about)}</p></a>'
         for p, n, line, about, art, _ in ways) + "</div>" + step(None, doors[0]), color, hall, "#" + hall)
     for i, (path, n, line, about, art, text) in enumerate(ways):
         page(path, f"{n} · Alexander Sorrell", about, f'<div class="top"><div><a class="up" href="@UP@{hall}/">{name}</a><h1 class="long">{E(n)}</h1><p class="lead">{E(about)}</p></div>'
              f'<div class="shot"><canvas data-art="{art}" aria-hidden="true"></canvas></div></div><article class="read">{text}</article>'
              + step(ways[i - 1] if i else (hall, name), ways[i + 1] if i + 1 < len(ways) else doors[0]), color, hall, "#" + path)
+
+    for (path, n, d, c), other in zip(x["PATHS"], x["PATHS"][::-1]):
+        body = "".join(
+            f'<div class="stop"><canvas data-art="{art}" aria-hidden="true"></canvas><div><h2>{E(title)}</h2><p>{E(line)}</p><p class="about">{E(about)}</p><div class="act">'
+            + "".join(f'<a class="btn{" ghost" if i else ""}" href="@UP@{"imagine-it" if b[1] == "speeches" else b[1]}/">{E(b[0])}</a>' for i, b in enumerate((go, twin)) if b) + "</div></div></div>"
+            for _, title, art, line, about, go, twin in x["STEPS"][path])
+        page(path, f"{n} · {name} · Alexander Sorrell", d, f'<a class="up" href="@UP@{hall}/">{name}</a><h1>{n}</h1><p class="lead">{d}.</p><div class="work">{body}</div>'
+             + step((hall, name), other), c, hall, "#" + path)
 
     # reports
     body, written = '<h1>Reports</h1><p class="lead">The long version, for people who want to check the work.</p>', []

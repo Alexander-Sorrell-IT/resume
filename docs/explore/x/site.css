@@ -62,13 +62,21 @@ a{color:inherit}
 .btn:hover{filter:brightness(1.14)}.btn.ghost{background:transparent;color:#fff;border-color:#ffffff4d}.btn.ghost:hover{background:#ffffff1a}
 .lock{color:var(--soft);font-size:15px}
 .card.end{grid-template-columns:1fr;width:min(720px,84vw);height:auto;padding:10px 0;text-align:center}.end .act{justify-content:center}
+/* the fork: how it works in the middle, a path on each side */
+.card.fork{width:min(1280px,87vw);grid-template-columns:1fr 1.75fr 1fr;gap:26px;background:none;border:0;box-shadow:none}
+.how{display:grid;grid-template-columns:38% 1fr;align-items:center;min-width:0;background:#0b0d13;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:14px;box-shadow:0 0 70px color-mix(in srgb,var(--c) 26%,transparent)}
+.how canvas{background:none;height:auto;aspect-ratio:1;padding:8px 0 8px 16px}.how .txt{padding:24px 28px 24px 22px}.fork h2{font-size:clamp(28px,2.9vw,42px)}.fork .line{font-size:clamp(16px,1.3vw,19px)}.fork .about{font-size:16px;margin:14px 0 20px}
+.hint{margin:16px 0 0;font-size:14px;line-height:1.45;color:var(--soft)}
+.way{display:flex;flex-direction:column;justify-content:flex-end;min-width:0;padding:26px;text-decoration:none;border:4px solid var(--c);border-bottom-width:0;transform:perspective(1300px) rotateY(16deg);background:linear-gradient(0deg,color-mix(in srgb,var(--c) 52%,#06070a),color-mix(in srgb,var(--c) 10%,#06070a) 62%);box-shadow:0 0 60px color-mix(in srgb,var(--c) 40%,transparent);transition:filter .25s,box-shadow .25s}
+.way:last-child{transform:perspective(1300px) rotateY(-16deg)}.way:hover,.way:focus-visible{filter:brightness(1.25);box-shadow:0 0 110px color-mix(in srgb,var(--c) 75%,transparent)}
+.way b{font-size:clamp(24px,2.7vw,40px);line-height:1.05;letter-spacing:-.03em}.way span{margin-top:10px;font-size:clamp(14px,1.2vw,17px);line-height:1.35;color:#f6f3ec}
 .more{list-style:none;margin:0 0 24px;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px}.more button{font:600 20px Poppins,sans-serif;color:var(--c);background:none;border:0;padding:8px;cursor:pointer;text-decoration:underline;text-underline-offset:5px}
 
 #map{position:fixed;z-index:20;right:calc(var(--pad) - 12px);top:50%;transform:translateY(-50%);display:grid;justify-items:end;transition:opacity .4s}
 [data-place=lobby] #map{opacity:0;visibility:hidden}
-#map button{display:flex;align-items:center;gap:12px;background:none;border:0;padding:8px 12px;color:#fff;font:400 14px Poppins,sans-serif;cursor:pointer}
+#map button{position:relative;display:flex;align-items:center;gap:12px;background:none;border:0;padding:8px 12px;color:#fff;font:400 14px Poppins,sans-serif;cursor:pointer}
 #map i{width:9px;height:9px;border-radius:50%;background:#ffffff66;transition:.25s}#map .on i{background:var(--c);transform:scale(1.6)}
-#map span{opacity:0;transform:translateX(8px);transition:.2s;background:#0b0d13;padding:4px 10px;border-radius:6px;pointer-events:none}#map button:hover span,#map button:focus-visible span{opacity:1;transform:none}
+#map span{position:absolute;right:100%;white-space:nowrap;opacity:0;transform:translateX(8px);transition:.2s;background:#0b0d13;padding:4px 10px;border-radius:6px;pointer-events:none}#map button:hover span,#map button:focus-visible span{opacity:1;transform:none}
 
 #auto{position:fixed;z-index:20;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:1px solid #ffffff33;border-radius:99px;color:#fff;font:500 14px Poppins,sans-serif;cursor:pointer;
  background:linear-gradient(90deg,color-mix(in srgb,var(--c,var(--gold)) 38%,#0b0d13) calc(var(--p,0)*100%),#0b0d13e6 0)}
@@ -95,6 +103,9 @@ a{color:inherit}
 @media (orientation:portrait){
  .door{width:372px;height:292px;padding:22px;border-bottom-width:5px}.door b{font-size:56px}.door span{font-size:31px;line-height:1.2}
  .card{width:84vw;height:min(68vh,600px);grid-template-columns:1fr;grid-template-rows:34% 1fr}.txt{padding:18px 20px;justify-content:flex-start}.num{margin:12px 0 16px}
+ .card.fork{width:88vw;height:auto;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:14px}.how{grid-column:1/-1;grid-row:1;grid-template-columns:1fr}.how canvas{height:min(17vh,150px);padding:10px 0 0}.how .txt{padding:10px 20px 18px}.fork .line,.fork .about{font-size:15px}.fork .about{margin:10px 0 14px}.hint{margin-top:12px;font-size:13px}
+ .card.end{grid-template-rows:auto}
+ .way,.way:last-child{transform:none;min-height:min(17vh,150px);padding:16px;border-bottom-width:4px}
  .pk{grid-template-columns:1fr;gap:0;margin-bottom:18px}.pk li{font-size:14px;padding:3px 0}
  .card.finale{grid-template-columns:1fr 1fr;grid-template-rows:auto;height:auto;gap:18px;padding:22px 20px}.mid{grid-column:1/-1;grid-row:1}.mid{margin-bottom:14px}.mid p{margin-bottom:16px}.side p{margin-bottom:8px;font-size:13px}.side b{font-size:36px}.side small{font-size:12px}
  #map{right:0}#map button{padding:7px 6px}#map span{display:none}
@@ -103,6 +114,9 @@ a{color:inherit}
 @media (orientation:portrait) and (max-height:700px){.card{grid-template-rows:25% 1fr}.txt{padding:12px 16px}.card h2{font-size:22px}.line{font-size:15px}.about{margin:8px 0 12px;font-size:14px}}
 @media (max-width:480px){.bar{gap:8px}.right{gap:6px}.view>*{padding:7px 9px;font-size:13px}.me{font-size:14px;white-space:normal;line-height:1.15}#menuBtn,.call{padding:9px 11px;font-size:13px}.about{margin:12px 0 16px;font-size:15px}}
 @media (max-height:520px) and (orientation:landscape){.card{height:76vh;width:80vw}.num{margin:8px 0 10px}.num b{font-size:40px}.line{font-size:15px}.txt{padding:14px 20px}.btn{padding:9px 16px;font-size:14px}#lobbyText h1{font-size:30px}#lobbyText{top:56px}#lobbyText p{margin:0;font-size:15px}}
+@media (max-height:520px) and (orientation:landscape){.card.fork{width:86vw;height:64vh;gap:14px}.fork .hint{display:none}.how canvas{display:none}.how{grid-template-columns:1fr}.how .txt{padding:10px 18px}.fork h2{font-size:22px;margin:0 0 6px}.fork .line,.fork .about{font-size:13px;line-height:1.4}.fork .about{margin:6px 0 10px}.hint{margin-top:8px;font-size:12px}.way{padding:14px}}
+@media (orientation:portrait) and (max-height:700px){.how canvas{display:none}.how .txt{padding:16px 20px}.way,.way:last-child{min-height:104px;padding:13px}}
+@media (orientation:portrait) and (max-height:600px){.fork .about,.way span{display:none}.fork .act{margin-top:12px}.way,.way:last-child{min-height:84px}.way b{font-size:20px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{body::before{content:"Print the flat resume instead.";color:#000}body>*{display:none!important}}
 @media(max-width:350px){:root{--pad:9px}.bar{gap:5px}.me{font-size:12px}.me img{display:none}.view>*{padding:7px 6px;font-size:12px}.call,.bar summary,#menuBtn{padding:8px 8px;font-size:12px}}

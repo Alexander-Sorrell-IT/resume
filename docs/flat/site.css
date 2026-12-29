@@ -30,6 +30,9 @@ h2{font-size:clamp(24px,2.8vw,36px);line-height:1.15;letter-spacing:-.02em;margi
 .doors{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin:clamp(36px,5vw,64px) 0 0}
 .doors a{display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(230px,30vw,400px);padding:24px;border:4px solid var(--c);border-bottom-width:0;text-decoration:none;background:linear-gradient(0deg,color-mix(in srgb,var(--c) 50%,#06070a),color-mix(in srgb,var(--c) 9%,#06070a) 68%);transition:filter .2s}
 .doors a:hover{filter:brightness(1.22)}.doors b{white-space:nowrap;font:var(--big);font-size:clamp(28px,2.95vw,42px);text-transform:uppercase}.doors span{margin-top:12px;font-size:16px;line-height:1.35}
+.doors.two{grid-template-columns:1fr 1fr}.doors.two a{min-height:clamp(170px,18vw,250px)}
+.work .act a{display:inline-block;padding:14px 22px;border:1px solid var(--c)}.work .act .ghost{border-color:#ffffff4d}
+.stop{display:grid;grid-template-columns:minmax(180px,300px) 1fr;gap:clamp(20px,4vw,56px);align-items:center;padding:34px 0;border-top:1px solid var(--line)}.stop .about{margin-top:10px}.stop .act{margin-top:22px}
 .links{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .links a{display:grid;grid-template-columns:minmax(200px,.8fr) 1.5fr auto;gap:8px 28px;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--line);text-decoration:none}
 .links b{font-size:clamp(19px,1.9vw,24px);font-weight:600;line-height:1.25}.links span,.links i{color:var(--soft);font-style:normal}.links a:hover b{color:var(--c)}
@@ -65,6 +68,7 @@ footer{display:flex;flex-wrap:wrap;gap:10px 28px;padding:30px var(--pad) 44px;bo
 @media(max-width:700px){
  .bar{gap:6px}.me{font-size:14px;white-space:normal;line-height:1.15}.view>*{padding:7px 9px}.call,.bar summary{padding:9px 11px;font-size:13px}
  .doors{gap:10px}.doors a{min-height:190px;padding:16px}.doors b{font-size:clamp(28px,9.4vw,46px)}.doors span{font-size:14px}
+ .stop{grid-template-columns:1fr}.stop canvas{max-width:220px}
  .closing{grid-template-columns:1fr 1fr;gap:30px 16px;margin-top:64px}.mid{grid-column:1/-1;grid-row:1}
  .work a{grid-template-columns:92px 1fr;gap:6px 16px;align-items:start}.work canvas{grid-row:1/3}.work .num{text-align:left;grid-column:2;margin-top:8px}.work .num b{font-size:38px}.work a:has(.about){grid-template-columns:92px 1fr}.work .about{grid-column:2;font-size:16px}
  .top{grid-template-columns:1fr}.links a{grid-template-columns:1fr}.pk{grid-template-columns:1fr}.files td{padding-right:8px}.files td a{margin-right:10px}
