@@ -22,8 +22,19 @@
       "since": "2026-05-20",
       "lines": 177801,
       "tests": 2767,
-      "commits": 1103,
+      "commits": 1098,
       "active_days": 122,
+      "languages": {
+        "Python": 94319,
+        "JavaScript": 56717,
+        "TypeScript": 13689,
+        "HTML": 4523,
+        "Shell": 2937,
+        "Solidity": 2720,
+        "CSS": 1798,
+        "Rust": 767,
+        "Lean": 331
+      },
       "counted": "2026-12-29"
     },
     "alexander-sorrell-it": {
@@ -31,8 +42,19 @@
       "since": "2026-05-20",
       "lines": 165594,
       "tests": 2616,
-      "commits": 1032,
+      "commits": 1027,
       "active_days": 113,
+      "languages": {
+        "Python": 87970,
+        "JavaScript": 53535,
+        "TypeScript": 11013,
+        "HTML": 4523,
+        "Shell": 2937,
+        "Solidity": 2720,
+        "CSS": 1798,
+        "Rust": 767,
+        "Lean": 331
+      },
       "counted": "2026-12-29"
     },
     "matrixbuilderops": {
@@ -42,6 +64,11 @@
       "tests": 151,
       "commits": 71,
       "active_days": 21,
+      "languages": {
+        "Python": 6349,
+        "JavaScript": 3182,
+        "TypeScript": 2676
+      },
       "counted": "2026-12-29"
     }
   },

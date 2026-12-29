@@ -33,7 +33,7 @@ CARDS = {
                         "href": "https://github.com/Alexander-Sorrell-IT/starreckon"},
     "payout-gate": {"title": "Refund agent that cannot be jailbroken", "line": "The payout function cannot receive an AI verdict: policy is re-derived deterministically server-side. 8 of 8 scripted adversarial attacks held, zero violations.",
                     "href": "https://github.com/Alexander-Sorrell-IT/acme-refund-agent"},
-    "measured-velocity": {"title": "Measured output", "line": "46 public repos since May 2026: 177,801 lines, 2,767 named tests, 1,103 commits on 122 active days, counted by my own auditor with vendored and others' code excluded."},
+    "measured-velocity": {"title": "Measured output", "line": "46 public repos since May 2026: 177,801 lines, 2,767 named tests, 1,098 commits on 122 active days, counted by my own auditor with vendored and others' code excluded."},
     "agent-tooling": {"title": "Agent tooling", "line": "CLI-Fleet (parallel enforced agent teams), models4me (every reachable model in one CLI), and MCP servers that give agents structured awareness of sites and files.",
                       "href": "https://github.com/Alexander-Sorrell-IT/CLI-Fleet"},
     "transcript-truth": {"title": "transcript-truth", "line": "Seven ASR witnesses vote across 14 languages, deduplicated by model family so a shared-lineage error cannot win; model-proposed flags carry zero weight. 20,796 lines of Python, 548 of 549 tests passing.",

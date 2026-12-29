@@ -12,11 +12,11 @@ These are not estimates, not "approximately," and not remembered. They are produ
 
 | Measure | Value |
 |---|---|
-| Public repositories | 38 since May 2026 |
-| Lines written | 170,650 |
-| Named tests | 3,342 |
-| Commits | 1,010 |
-| Active days | 96 |
+| Public repositories | 46 since May 2026 |
+| Lines written | 177,801 |
+| Named tests | 2,767 |
+| Commits | 1,098 |
+| Active days | 122 |
 | Tracked agent usage | 109.4 billion tokens · 14,264 sessions · 1,290 hours |
 
 Two independent token counters — one mine, one written by a different author in a different language with no shared code — agree exactly on sessions, active days, hours, input, and cache tokens across the same 20,217 transcripts from 5 computers in read-only containers, and differ by 0.07% on output. The designed failure mode is **INCONCLUSIVE, never PASS.**

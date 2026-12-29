@@ -42,6 +42,9 @@ NOT_OURS = re.compile(
     r"|\.min\.(js|css)$|\.bundle\.", re.I)
 OLD_COPY = re.compile(r"(^|/)(old|og|archived?|backups?|version_\d+)(/|$)|backup|broken|_old\b", re.I)  # earlier versions kept in private repos
 GENERATED = {"Alexander-Sorrell-IT/resume": re.compile(r"^docs/")}  # built by build.py
+LANGUAGE = {".py": "Python", ".js": "JavaScript", ".mjs": "JavaScript", ".cjs": "JavaScript", ".jsx": "JavaScript", ".ts": "TypeScript",
+            ".tsx": "TypeScript", ".sh": "Shell", ".html": "HTML", ".css": "CSS", ".sol": "Solidity", ".rs": "Rust", ".go": "Go", ".c": "C",
+            ".h": "C", ".cpp": "C++", ".lean": "Lean", ".sql": "SQL"}
 TESTS = re.compile(r"^\s*(?:async )?def test_|\b(?:it|test)(?:\.\w+)?\(\s*['\"`]|^\s*function test\w*\(", re.M)
 
 
@@ -58,14 +61,15 @@ def counted(repo):
 
 
 def commits(full_name):
-    """Commit days on the default branch, one entry per commit."""
-    out = run("gh", "api", "--paginate", f"repos/{full_name}/commits?per_page=100", "-q", ".[].commit.author.date[:10]")
+    """Commit days on the default branch, one entry per commit, leaving out the Pendo bot."""
+    out = run("gh", "api", "--paginate", f"repos/{full_name}/commits?per_page=100", "-q",
+              '.[]|select(.commit.author.name|test("novus";"i")|not)|.commit.author.date[:10]')
     return out.split()
 
 
 def measure(folder, repos):
     """Return total code lines and named tests, counting identical files once."""
-    seen, lines, tests, per_repo = set(), 0, 0, collections.Counter()
+    seen, lines, tests, per_repo, langs = set(), 0, 0, collections.Counter(), collections.Counter()
     for repo in repos:
         path = os.path.join(folder, repo.replace("/", "_"))
         for name in run("git", "-C", path, "ls-files", "-z").split("\0"):
@@ -85,8 +89,9 @@ def measure(folder, repos):
                 continue
             lines += count
             per_repo[repo] += count
+            langs[LANGUAGE[os.path.splitext(name)[1].lower()]] += count
             tests += len(TESTS.findall(text))
-    return lines, tests, per_repo
+    return lines, tests, per_repo, langs
 
 
 def private_repos():
@@ -196,6 +201,20 @@ def restamp(text, old, new):
     return re.sub(r"(active days, \d{4}-\d\d-\d\d → )\d{4}-\d\d-\d\d", rf"\g<1>{new['counted']}", text)
 
 
+def restamp_synthesis(work):
+    """Rewrite the totals table on the Synthesis tab."""
+    path = os.path.join(ROOT, "synthesis", "06_Idea_to_Artifact_Throughput.md")
+    with open(path, encoding="utf-8") as handle:
+        text = handle.read()
+    for label, value in (("Public repositories", f"{work['repos']} since May 2026"), ("Lines written", f"{work['lines']:,}"),
+                         ("Named tests", f"{work['tests']:,}"), ("Commits", f"{work['commits']:,}"), ("Active days", str(work["active_days"]))):
+        text, hits = re.subn(rf"(?m)^(\| *{label} *\| *)[^|]*?( *\|)", rf"\g<1>{value}\g<2>", text)
+        if hits != 1:
+            raise SystemExit(f"{path}: expected one '{label}' row, found {hits}")
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(text)
+
+
 def restamp_all(old, new):
     """Update the resume sources and the three base documents."""
     for name in ("build.py", "projects_catalog.py", "lens_content.py", "generate_lens_resumes.py", "lens.js",
@@ -217,6 +236,10 @@ def restamp_all(old, new):
             if changed != run_.text:
                 run_.text = changed
                 hits += 1
+        for p in document.paragraphs:
+            if len(p.runs) > 2 and p.runs[1].text == "By language:":
+                p.runs[2].text = " " + ", ".join(f"{k} {v:,}" for k, v in new[scope]["languages"].items()) + " lines."
+                hits += 1
         document.save(path)
         print("[stamp]", os.path.basename(path), hits, "runs")
 
@@ -226,6 +249,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dir")
     parser.add_argument("--private-dir")
+    parser.add_argument("--skip-private", action="store_true", help="keep the last private count; only recount public repos")
     args = parser.parse_args()
     private_folder = args.private_dir or tempfile.mkdtemp(prefix="repo_count_private_")
     folder = args.dir or tempfile.mkdtemp(prefix="repo_count_")
@@ -242,27 +266,36 @@ def main():
 
     with ThreadPoolExecutor(6) as pool:
         days = dict(zip(repos, pool.map(fetch, repos)))
-        private = private_repos()
+        private = {} if args.skip_private else private_repos()
         list(pool.map(lambda repo: fetch_private(private_folder, repo), private))
+    with open(SNAPSHOT, encoding="utf-8") as handle:
+        saved = json.load(handle)
     scopes, all_scopes = {}, {}
     for scope, owners in (("public", OWNERS), ("alexander-sorrell-it", OWNERS[:1]), ("matrixbuilderops", OWNERS[1:])):
         mine = sorted(r for r in repos if r.split("/")[0] in owners)
-        lines, tests, per_repo = measure(folder, mine)
+        lines, tests, per_repo, langs = measure(folder, mine)
         stamps = [d for r in mine for d in days[r]]
         scopes[scope] = {"repos": len(mine), "since": min(repos[r] for r in mine), "lines": lines, "tests": tests,
-                         "commits": len(stamps), "active_days": len(set(stamps))}
-        hidden = {r: d for r, d in private.items() if r.split("/")[0] in owners}
-        extra_lines, extra_repos, report = measure_private(private_folder, hidden, folder, mine)
-        all_scopes[scope] = {"repos": len(mine) + extra_repos, "since": min([scopes[scope]["since"], *hidden.values()]),
-                             "lines": lines + extra_lines}
+                         "commits": len(stamps), "active_days": len(set(stamps)), "languages": dict(langs.most_common())}
+        if args.skip_private:
+            before = saved["scopes"][scope]
+            all_scopes[scope] = {**saved["all_scopes"][scope]}
+            for key in ("repos", "lines"):
+                all_scopes[scope][key] += scopes[scope][key] - before[key]
+            report = []
+        else:
+            hidden = {r: d for r, d in private.items() if r.split("/")[0] in owners}
+            extra_lines, extra_repos, report = measure_private(private_folder, hidden, folder, mine)
+            all_scopes[scope] = {"repos": len(mine) + extra_repos, "since": min([scopes[scope]["since"], *hidden.values()]),
+                                 "lines": lines + extra_lines}
         print(scope, scopes[scope], per_repo.most_common(3), all_scopes[scope])
         if scope == "public":
             print("\n".join(f"{n:>7} {files:>6} files  {why:<15} {repo}" for n, repo, files, why in sorted(report, reverse=True)))
     today = datetime.date.today().isoformat()
     for scope in scopes.values():
         scope["counted"] = today
-    with open(SNAPSHOT, encoding="utf-8") as handle:
-        restamp_all(json.load(handle)["scopes"], scopes)
+    restamp_all(saved["scopes"], scopes)
+    restamp_synthesis(scopes["public"])
     data = {"counted": datetime.date.today().isoformat(), "owners": OWNERS, "exclude": EXCLUDE,
             "exclude_prefix": EXCLUDE_PREFIX, "keep": KEEP, "scopes": scopes, "all_scopes": all_scopes}
     with open(SNAPSHOT, "w", encoding="utf-8") as handle:
