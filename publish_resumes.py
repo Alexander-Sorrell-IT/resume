@@ -182,7 +182,7 @@ def regenerate_nested_resume():
     if page.count(BASTION_FOOTER_MARKER) != 1:
         raise SystemExit(f"expected one {BASTION_FOOTER_MARKER!r} marker in {BASTION_RESUME}")
     body = site[site.index(BODY_START):site.index(BODY_END) + len(BODY_END)] + "\n"
-    body = body.replace('href="downloads/', 'href="/assets/downloads/').replace('src="assets/', 'src="/assets/').replace("href='contact.html'", "href='https://alexander-sorrell-resume.pages.dev/contact'")
+    body = body.replace('href="downloads/', 'href="/assets/downloads/').replace('src="assets/', 'src="/assets/')
     scripts = site[site.index(SCRIPTS_START):site.index(SCRIPTS_END) + len(SCRIPTS_END)]
     # first run: the page predates the markers, so cut at the tabs nav instead
     cut = BODY_START if BODY_START in page else NAV_MARKER
@@ -191,6 +191,20 @@ def regenerate_nested_resume():
     footer = page[page.index(BASTION_FOOTER_MARKER):foot_end]
     with open(BASTION_RESUME, "w", encoding="utf-8") as handle:
         handle.write(prefix + body + "\n" + footer + scripts + "\n")
+    extra = os.path.join(BASTION, "resume-extra")  # copied to /get-to-know-us/resume/ by eleventy.config.js
+    shutil.rmtree(extra, ignore_errors=True)
+    os.makedirs(os.path.join(extra, "assets"))
+    shutil.copy2(os.path.join(SITE_DIR, "contact.html"), extra)
+    shutil.copy2(os.path.join(SITE_DIR, "assets", "favicon.svg"), os.path.join(extra, "assets"))
+    for folder in ("explore", "flat", os.path.join("assets", "fonts")):
+        if os.path.isdir(os.path.join(SITE_DIR, folder)):
+            shutil.copytree(os.path.join(SITE_DIR, folder), os.path.join(extra, folder))
+    downloads = os.path.join(extra, "flat", "resume", "index.html")
+    if os.path.exists(downloads):  # the company site keeps the files in its own asset folder
+        with open(downloads, encoding="utf-8") as handle:
+            text = handle.read()
+        with open(downloads, "w", encoding="utf-8") as handle:
+            handle.write(text.replace('href="../../downloads/', 'href="/assets/downloads/'))
     print("[sync ] Bastion Fold nested resume page regenerated")
 
 

@@ -309,6 +309,25 @@ def dedup_resume_paras(paras):
     return out
 
 
+with open(os.path.join(ROOT, "explore_page.py"), encoding="utf-8") as _handle:
+    DYNAMIC = os.environ.get("DYNAMIC") == "1" or "\nLIVE = True\n" in _handle.read()
+
+# The plain address opens the 3D site, or the Flat site for people who chose it, want less motion or have no 3D.
+# Any address with something after it (?role, #section, ?view=resume) stays on this full resume page.
+FIRST_VISIT = """<script>(function () {
+  if (location.search || location.hash) return;
+  var to = 'explore/';
+  try {
+    if (localStorage.getItem('resume-view') === 'flat' || matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        !document.createElement('canvas').getContext('webgl2')) to = 'flat/';
+  } catch (err) { to = 'flat/'; }
+  location.replace(to);
+})();</script>
+        """
+VIEW_BUTTONS = """<nav class="view-switch no-print" aria-label="Rest of the site"><a href="flat/">Flat site</a><a href="explore/">3D site</a></nav>
+        """
+
+
 def render_resume_body(skills, paras, telemetry_scope=None):
     """
     Renders paragraphs faithfully following the exact sequence of the document.
@@ -1433,6 +1452,7 @@ def build_all():
                f'<script>window.RESUME_REPO_RULES={open(os.path.join(ROOT, "repo_snapshot.json"), encoding="utf-8").read().strip()};</script>'
                f'<script>{open(os.path.join(ROOT, "telemetry_live.js"), encoding="utf-8").read()}</script>')
 
+    VIEW_SWITCH = (FIRST_VISIT + VIEW_BUTTONS) if DYNAMIC else ""
     index_html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1474,7 +1494,7 @@ def build_all():
 
     <main id="main-content" class="site-container main-wrapper">
         <!--RESUME-BODY-START-->
-        {LENS_BAR}
+        {VIEW_SWITCH}{LENS_BAR}
         <div data-lens="engineer">
         <!-- Section navigation: deep-dives with explanations -->
         <nav class="section-nav no-print" aria-label="Deep-dive sections">
@@ -1681,7 +1701,7 @@ def build_all():
         out = os.path.join(SITE_DIR, *path)
         os.makedirs(out, exist_ok=True)
         base = "../" * len(path)
-        h = ssr_variant_page(index_html, view, roles)
+        h = ssr_variant_page(index_html.replace(FIRST_VISIT, ""), view, roles)
         h = h.replace("<head>", f'<head>\n    <base href="{base}">', 1)
         h = h.replace("<body>", f'<body data-initial-view="{view}">', 1)
         h = re.sub(r"<title>.*?</title>", f"<title>{html.escape(title)}</title>", h, 1)
@@ -1705,6 +1725,10 @@ def build_all():
     with open(os.path.join(SITE_DIR, "_headers"), "w") as f:
         f.write("/for/*\n  X-Robots-Tag: noindex\n")
     contact_page.write(SITE_DIR)
+    for folder in ("explore", "flat"):
+        shutil.rmtree(os.path.join(SITE_DIR, folder), ignore_errors=True)
+    if DYNAMIC:
+        subprocess.run([sys.executable, os.path.join(ROOT, "explore_page.py"), SITE_DIR], check=True)
     with open(os.path.join(SITE_DIR, "robots.txt"), "w") as f:
         f.write("User-agent: *\nAllow: /\nDisallow: /for/\n")
     print(f"[build] Rendered authentic resumes into {SITE_DIR}")

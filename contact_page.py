@@ -56,7 +56,7 @@ def write(site_dir):
 <title>Contact Alexander Sorrell</title>
 <meta name="description" content="Text, email or message Alexander Sorrell.">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><style>{CSS}</style></head>
-<body><main><a class="back" href="./" onclick="if(history.length>1){{history.back();return false}}">Back</a>
+<body><main><a class="back" href="flat/" onclick="if(history.length>1){{history.back();return false}}">Back</a>
 <h1>Alexander Sorrell</h1>
 <p class="lead">{names} are my favorite ways to talk, and the fastest way to hear back from me.</p>
 <h2>Fastest</h2><ul>{"".join(fast)}</ul>

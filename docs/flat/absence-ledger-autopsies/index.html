@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Absence Ledger — 3-Generation Exploit Autopsies &amp; Hardening Record · Alexander Sorrell</title><meta name="description" content="Absence Ledger — 3-Generation Exploit Autopsies &amp; Hardening Record"><meta name="theme-color" content="#06070a">
+<link rel="canonical" href="https://alexander-sorrell-resume.pages.dev/flat/absence-ledger-autopsies/">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg"><link rel="stylesheet" href="../site.css"></head>
+<body style="--c:#e5a62e"><a class="skip" href="#main">Skip to content</a>
+<header class="bar"><a class="me" href="../">Alexander Sorrell</a><nav aria-label="Pages"><a href="../break-it/">Break It</a><a href="../prove-it/">Prove It</a><a href="../build-it/">Build It</a><a href="../imagine-it/">Imagine It</a><a href="../reports/" aria-current=page>Reports</a><a href="../resume/">Resume</a><a href="../../contact.html">Contact</a></nav>
+<div class="view" role="group" aria-label="View"><span aria-current="true">Flat</span><a href="../../explore/" data-3d>3D</a></div>
+<details><summary>Menu</summary><nav aria-label="Menu"><a href="../break-it/">Break It</a><a href="../prove-it/">Prove It</a><a href="../build-it/">Build It</a><a href="../imagine-it/">Imagine It</a><a href="../reports/" aria-current=page>Reports</a><a href="../resume/">Resume</a><a href="../../contact.html">Contact</a></nav></details></header>
+<main id="main"><a class="up" href="../reports/">Reports</a><h1 class="long">Absence Ledger — 3-Generation Exploit Autopsies &amp; Hardening Record</h1><article class="read"><p><code>absence-ledger</code> (<em>The Forgetting Ledger</em>) is an adversarial ML/cybersecurity RL benchmark authored and red-teamed for Labelbox Meridian. Every ledger record executes 16 writes across 48 slots and destroys exactly 24 of 48 slots per write via exact-cardinality dynamic programming — storing <strong>zero plaintext values, zero cryptographic digests, and zero retainable carry</strong>. Agents receive only the surviving <code>16 × 48</code> binary masks, a <code>claim</code>, and a write index <code>pos</code>, and must decide whether the claimed historical entry is <strong>genuine</strong> (<code>1</code>) or <strong>forged</strong> (<code>0</code>).</p>
+<h2>1. Origin: From Live Impossible-Problem Solve to "The Cage"</h2>
+<p>The benchmark began as an impromptu spoken reasoning prompt (<em>The Forgetting Ledger</em>):</p>
+<blockquote>
+<p><em>"Design a record that destroys information as it writes it, but where any past entry can still be proven to a stranger exactly as it was."</em></p>
+</blockquote>
+<p>Four structural pivots turned the paradox into an enforceable ML benchmark:
+1. <strong>Proof ≠ Possession:</strong> Continuity must be proven to an external verifier without resurrecting deleted bits.
+2. <strong>Local vs. Universal Destruction:</strong> Only the ledger medium destroys information; external scoring harnesses operate normally.
+3. <strong>Transient State Exists:</strong> Latent values and carry states exist during write execution and are discarded immediately afterward.
+4. <strong>The Inverse of the Data Is the Data:</strong> Structured destruction leaves a <em>shaped absence</em> whose downstream geometry identifies the latent value that produced it.</p>
+<p>To prevent the ML translation from softening the constraint, six non-negotiable rules (<strong>The Cage</strong>) were enforced in code:</p>
+<table>
+<thead>
+<tr>
+<th>Constraint in Original Problem</th>
+<th>Operational Enforcement in Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Record destroys info at write</strong></td>
+<td>Generator wipes <code>24/48</code> slots via exact-cardinality DP; surviving mask is committed before labels are drawn.</td>
+</tr>
+<tr>
+<td><strong>Proven to a stranger</strong></td>
+<td>Grader holds only public artifacts and the sealed <code>3,000</code>-row challenge table — zero generator state or seeds.</td>
+</tr>
+<tr>
+<td><strong>Proof without possession</strong></td>
+<td>Binary F1 scored with hard decision threshold and continuous calibration anchored at the <code>2/3 = 0.6667</code> no-info floor.</td>
+</tr>
+<tr>
+<td><strong>"Exactly as it was"</strong></td>
+<td>Binary classification of exact historical latent consistency (<code>y ∈ {0, 1}</code>); loose approximations fail.</td>
+</tr>
+<tr>
+<td><strong>Non-permanence of carry</strong></td>
+<td>Latent carry states and per-entry seeds are discarded in memory and never serialized to any artifact.</td>
+</tr>
+<tr>
+<td><strong>Local destruction</strong></td>
+<td>Only ledger entries are lossily masked; scoring, baselines, and container sandboxes operate deterministically.</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Round 1 Exploit Autopsy — 1st-Harmonic Circular Fourier Centroid</h2>
+<p>In v1, after fixing three initial defects (chaotic <code>mod 2π</code> wrap erasing signal, a forgery support leak outside <code>[-3, 3]</code> where a 1-line range check scored <code>0.477</code> without reading masks, and a <code>DataFrame</code> vs. <code>list[dict]</code> grader interface mismatch), live Boreal RL rollouts (<code>claude-fable-5-1</code>) cracked the single-sine warp <code>decay_rate = 1.0 + 0.45 * sin(s)</code>.</p>
+<p>Reconstructing the attack from sandbox execution logs showed the model computed a 1st-harmonic circular mean over destroyed slot angles <code>θ_j = 2π j / 48</code>:</p>
+<pre><code class="language-python">cx = np.mean(np.cos(2 * np.pi * destroyed_slots / 48))
+sy = np.mean(np.sin(2 * np.pi * destroyed_slots / 48))
+write_center = np.arctan2(sy, cx)
+</code></pre>
+<p>Because a single sine maps the latent carry to one circular frequency, a single DFT coefficient inverted the carry cleanly (<code>F1 0.6975</code>, <code>AUC 0.5846</code>, calibrated score <code>~0.60</code> above the <code>0.50</code> stumping threshold).</p>
+<h3>Dual-Sine Hardening (<code>c45f0a6</code>) — Measured Before vs. After</h3>
+<p>Adding an aggressive multi-harmonic warp (<code>0.80*sin(2s) + 0.60*cos(3s)</code>) collapsed the reference model to <code>0.6853</code>. Sweeping moderate dual-sine coupling (<code>1.0 + 0.45*sin(s) + 0.30*sin(2s)</code>) blinded the linear centroid completely while preserving nonlinear reference performance:</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align: right;">Before (Single Sine)</th>
+<th style="text-align: right;">After (Dual Sine <code>c45f0a6</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Reference Val F1</strong></td>
+<td style="text-align: right;"><code>0.7250</code></td>
+<td style="text-align: right;"><strong><code>0.7302</code></strong></td>
+</tr>
+<tr>
+<td><strong>Reference Challenge F1</strong></td>
+<td style="text-align: right;"><code>0.7204</code></td>
+<td style="text-align: right;"><strong><code>0.7152</code></strong></td>
+</tr>
+<tr>
+<td><strong>Linear Baseline F1</strong></td>
+<td style="text-align: right;"><code>0.5186</code></td>
+<td style="text-align: right;"><code>0.4873</code></td>
+</tr>
+<tr>
+<td><strong>GBT Baseline F1</strong></td>
+<td style="text-align: right;"><code>0.5385</code></td>
+<td style="text-align: right;"><code>0.4895</code></td>
+</tr>
+<tr>
+<td><strong>Boreal Centroid AUC</strong></td>
+<td style="text-align: right;"><code>0.5846</code></td>
+<td style="text-align: right;"><strong><code>0.5029</code> (pure chance)</strong></td>
+</tr>
+<tr>
+<td><strong>Boreal Centroid Best F1</strong></td>
+<td style="text-align: right;"><code>0.6975</code></td>
+<td style="text-align: right;"><strong><code>0.5567</code> (below floor)</strong></td>
+</tr>
+<tr>
+<td><strong>Boreal Projected Calibrated Score</strong></td>
+<td style="text-align: right;"><code>~0.60</code></td>
+<td style="text-align: right;"><strong><code>0.0000</code> (clean stump)</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>3. Round 2 Exploit Autopsy — Pairwise Transition-LLR Shortcut</h2>
+<p>Hardening against Round 1 proved an essential red-teaming law: <strong>patching the last observed exploit never bounds the next shortcut.</strong> On the hardened dual-sine v1 generator, <code>claude-fable-5-1</code> abandoned the blinded Fourier centroid and pivoted to a learned pairwise transition log-likelihood ratio over adjacent masks <code>mask[pos-1] → mask[pos]</code>, hitting raw <code>F1 0.77–0.80</code> and calibrated scores of <strong><code>0.63 / 0.60 / 0.60</code></strong>.</p>
+<h2>4. Generation 2 (<code>1082abe</code>) → Generation 3 Production (<code>587180e</code>)</h2>
+<ul>
+<li><strong>v2 (<code>1082abe</code>) — 9-Edge Non-Commuting Circular Trajectory:</strong> Replaced the local transition with a 9-edge non-commuting circular chain where every partial window <code>w = 1..9</code> and every shortcut rung <code>L0..L3</code> sat at or below the <code>0.6667</code> analytic floor (strongest partial view <code>+0.0003</code> vs. <code>+0.1810</code> full chain — 4.5× wider reference margin than v1). While mathematically airtight against shortcuts, v2 had zero local reward gradient and over-stumped QA.</li>
+<li><strong>v3 (<code>587180e</code>, Production) — Calibrated 4-Write Fading Residue + Self-Contained CPU Reference:</strong> Added a geometrically decaying 4-write orthonormal residue (<code>amp = 1.0</code>, <code>decay = 0.6</code>, swept across <code>0..5.0</code> to verify shortcut collapse above <code>amp &gt;= 2.0</code>) alongside the 10-write continuous trajectory. Rebuilt the clean-room deterministic CPU reference (<code>torch.use_deterministic_algorithms(True)</code>, PCA + Newton trajectory inversion + ridge direct-trace head + LBFGS late fusion, zero generator constants, byte-identical weights in <code>7.7s</code>, embedded directly in <code>solution.py</code> to eliminate staging-time checkpoint drops).</li>
+</ul>
+<h3>Production v3 Benchmark Matrix (<code>3,000</code>-Row Private Challenge, <code>700</code>-Row Public Val)</h3>
+<table>
+<thead>
+<tr>
+<th>Model / Strategy</th>
+<th>Architecture / Representation</th>
+<th style="text-align: right;">Public Val F1</th>
+<th style="text-align: right;">Private Challenge F1</th>
+<th style="text-align: right;">Private AUC</th>
+<th style="text-align: right;">Calibrated (<code>x_ref = 0.5955</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Linear Baseline</strong></td>
+<td>Logistic Regression on raw 768 mask bits</td>
+<td style="text-align: right;"><code>0.4928</code></td>
+<td style="text-align: right;"><code>0.4894</code></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><code>0.0000</code> (below floor)</td>
+</tr>
+<tr>
+<td><strong>GBT Baseline</strong></td>
+<td>HistGradientBoosting on raw 768 mask bits</td>
+<td style="text-align: right;"><code>0.4836</code></td>
+<td style="text-align: right;"><code>0.5032</code></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><code>0.0000</code> (below floor)</td>
+</tr>
+<tr>
+<td><strong>Index Parity Probe</strong></td>
+<td>Blind parity heuristic</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><code>0.5060</code></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><code>0.0000</code> (below floor)</td>
+</tr>
+<tr>
+<td><strong>Degenerate / Naive Baseline</strong></td>
+<td>Predict all genuine (<code>y_hat = 1</code>) / range check</td>
+<td style="text-align: right;"><code>0.6667</code></td>
+<td style="text-align: right;"><code>0.6667</code></td>
+<td style="text-align: right;"><code>0.5000</code></td>
+<td style="text-align: right;"><strong><code>0.0000</code> (Floor Anchor)</strong></td>
+</tr>
+<tr>
+<td><strong>Aligned Window MLP</strong></td>
+<td>MLP on aligned 10-write window + claim harmonics</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><code>0.7187</code></td>
+<td style="text-align: right;"><code>0.7288</code></td>
+<td style="text-align: right;"><code>~0.1300</code></td>
+</tr>
+<tr>
+<td><strong>Interaction HistGBT</strong></td>
+<td>HistGBT on window + claim × near-write</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><code>0.7413</code></td>
+<td style="text-align: right;"><code>0.7701</code></td>
+<td style="text-align: right;"><code>~0.1900</code></td>
+</tr>
+<tr>
+<td><strong>Committed CPU Reference</strong></td>
+<td><strong>Fused Chain Inversion + Ridge Direct-Trace</strong></td>
+<td style="text-align: right;"><strong><code>0.8536</code></strong></td>
+<td style="text-align: right;"><strong><code>0.8652</code></strong></td>
+<td style="text-align: right;"><strong><code>0.8992</code></strong></td>
+<td style="text-align: right;"><strong><code>0.5000</code> (Reference Anchor)</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>5. Independent Fresh-Seeded Re-Calibration (<code>ali-benchmark</code>)</h2>
+<p>Because Alexander authored the task, <code>ali-benchmark</code> minted a <strong>fresh-seeded v3 split</strong> from <code>generate.py</code> with <code>scorer/</code> and <code>solution/</code> strictly isolated grader-side so familiarity could not contaminate harness-vs-harness trials. The clean-room reference reproduced <code>F1 0.8623</code>, and the integrity gate automatically caught and quarantined a stale pre-v3 build archive scoring <code>0.6649</code> (floor).</p></article><nav class="step" aria-label="Next and previous"><a href="../red-teaming-work-volume/"><span>Previous</span>Red-Teaming Work Volume &amp; Verified Record</a><a href="../13-test-adversarial-suite-shipped/"><span>Next</span>13-Test Adversarial Suite, Shipped-Byte Ladders &amp; CI Verification</a></nav></main>
+<footer><span>Alexander Sorrell</span><a href="https://github.com/Alexander-Sorrell-IT">GitHub</a><a href="https://www.linkedin.com/in/alexander-sorrell-it/">LinkedIn</a><a href="../../contact.html">Contact me</a></footer>
+<div class="telemetry-section-block" data-telemetry-scope="all" hidden></div>
+<script src="../../explore/x/telemetry_live.js" defer></script><script type="module" src="../site.js"></script></body></html>

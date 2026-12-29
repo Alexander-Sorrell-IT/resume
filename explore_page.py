@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+"""Build the Dynamic (3D) resume into <site>/explore/ from the resume's own project catalog.
+
+LIVE is the on/off switch: while it is False a normal build leaves the 3D pages and the
+Flat / Dynamic button out. DYNAMIC=1 in the environment turns it on for a local preview.
+
+    python3 explore_page.py <site folder>
+"""
+import datetime
+import html
+import json
+import os
+import re
+import shutil
+import sys
+
+import markdown
+
+LIVE = True
+RESUME = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(sys.argv[1], "explore")
+sys.dont_write_bytecode = True
+from projects_catalog import PROJECTS  # noqa: E402
+from publish_resumes import NO_TALK_RX  # noqa: E402
+import flat_pages  # noqa: E402
+
+with open(os.path.join(RESUME, "telemetry_snapshot.json"), encoding="utf-8") as f:
+    _snap = json.load(f)
+DOWNLOADS = {p["package"]: p["downloads_lifetime"] for p in _snap["pypi"] + _snap["npm"]}
+E = html.escape
+
+# id, name, plain description, color
+DOORS = [
+    ("break-it", "Break It", "Evals and red-teaming", "#ff7a45"),
+    ("prove-it", "Prove It", "Verification and security", "#e5a62e"),
+    ("build-it", "Build It", "Agent tools and packages", "#4fb8f0"),
+    ("imagine-it", "Imagine It", "Stories, worlds and voice", "#b58cff"),
+]
+# project, drawing, one sentence, number, what the number is.
+# The number must appear in the catalog text, or be "dl:<package>" for the live download count.
+HALLS = {
+    "break-it": [
+        ("absence-ledger", "ledger", "Can an AI tell real records from forged ones after half of every write is destroyed?", "86", "rollouts across frontier models"),
+        ("hexbreaker", "hex", "It writes the forensics exam, then takes it while someone tries to poison the judge.", "175", "tests passing"),
+        ("verdict-bench", "bars", "The model proposes. Code that actually runs decides who passed.", "87/87", "criteria met with gates on"),
+        ("doomcaller", "voice", "It phones a live healthcare voice agent and plays an improvised patient.", "8", "real findings in 10 calls"),
+        ("sentinel", "flip", "It grades the AI judge: every scenario runs twice, guardrail off, then on.", "47", "tests passing"),
+        ("invisible-seam", "seam", "It finds where code quietly stops doing what its documentation says.", "64", "tests passing"),
+    ],
+    "prove-it": [
+        ("starreckon", "wall", "It audits your AI coding sessions, and the operating system itself blocks it from the internet.", "109.4B", "tokens counted"),
+        ("starforge", "twin", "Two people wrote two token counters with no shared code. They got the same answer.", "0.07%", "apart, on output tokens only"),
+        ("acme-refund-agent", "shield", "An AI refund agent that cannot be talked into paying. The payout code never sees the AI's verdict.", "8 of 8", "scripted attacks held"),
+        ("transcript-truth", "seven", "Seven independent listeners grade a transcript, and plain arithmetic gives the final mark.", "14", "languages"),
+        ("on-the-record", "chain", "Every agent files what it is about to do, and why, before it does it.", "Winner", "T3 ADK Bounty Challenge"),
+        ("robotruth", "diff", "It checks what an AI says it changed against what the code really changed.", "96", "tests passing"),
+    ],
+    "build-it": [
+        ("CLI-Collective", "layers", "One install gives a coding agent its reference library, its rules and its team.", "dl:cli-collective", "downloads"),
+        ("CLI-Fleet", "lanes", "It runs whole teams of coding agents side by side without them breaking each other's work.", "dl:cli-fleet", "downloads"),
+        ("CLI-Wikia", "index", "An offline reference for the major AI coding tools, searchable from the terminal.", "dl:cli-wikia", "downloads"),
+        ("groundwork", "hub", "Five published tools that let agents read websites, files and rules without wasting tokens.", "146", "tests passing"),
+        ("models4me", "route", "It finds every AI model you can reach and lets you query them all the same way.", "One", "consistent interface"),
+        ("agent-colosseum", "arena", "An arena where agents run by different models compete under identical rules.", "6,217", "lines of Python"),
+    ],
+}
+MORE = {
+    "break-it": ["argus"],
+    "prove-it": ["touchstone", "ai-architect-proof-of-work", "terminal3-agent-mesh", "glass-box-alpha", "me-html"],
+}
+# file, title, drawing, opening line. The line must appear in the story.
+STORIES = [
+    ("00_Origin_The_God_Story_Synthesis.md", "The God Story", "nebula", "The god stood ninety feet tall in the gray cold between dimensions."),
+    ("01_The_Gift_of_Death.md", "The Gift of Death", "threshold", "Did you ever think that you would wake up dead?"),
+    ("02_Ink.md", "Ink", "ink", "I wake up. My hands are covered in ink"),
+    ("03_Another_Path_to_the_City.md", "Another Path to the City", "book", "You find a book in the back of an abandoned train station."),
+    ("04_You_Heard_of_the_City.md", "You've Heard of the City", "city", "It's the city that you wish was asleep."),
+]
+SPEECHES = ["The_Lost_Colony.md", "Fish_Speech.md", "We_Were_Wrong.md", "The_2004_Tsunami.md"]
+
+
+def slugify(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower().replace("'", "")).strip("-")
+
+
+def repo(name):
+    m = re.search(r"github\.com/[\w./-]+", PROJECTS[name]["meta"])
+    return "https://" + m.group(0) if m else None
+
+
+def link(name, cls):
+    url = repo(name)
+    return f'<a class="{cls}" href="{url}" target="_blank" rel="noopener">GitHub</a>' if url else '<span class="lock">Private repo</span>'
+
+
+def card(hall, i, total, name, art, line, number, what, button, extra):
+    return f'''<article class="card" id="p-{slugify(name)}" data-slug="{slugify(name)}" data-in="{hall}" aria-label="{E(name)}">
+  <canvas data-art="{art}" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">{i + 1:02d} / {total:02d}</p><h2>{E(name)}</h2><p class="line">{E(line)}</p>
+  <p class="num">{number}<span>{E(what)}</span></p>
+  <p class="act"><button type="button" class="btn" data-open="{slugify(name)}">{button}</button>{extra}</p></div>
+</article>'''
+
+
+def project_card(hall, i, row):
+    name, art, line, num, what = row
+    if num.startswith("dl:"):
+        number = f'<b data-dl="{num[3:]}">{DOWNLOADS[num[3:]]:,}</b>'
+    else:
+        if num.lower() not in (PROJECTS[name]["desc"] + PROJECTS[name]["meta"]).lower():
+            sys.exit(f"{name}: {num!r} is not in the resume catalog")
+        number = f"<b>{num}</b>"
+    return card(hall, i, len(HALLS[hall]), name, art, line, number, what, "Step inside", link(name, "btn ghost"))
+
+
+def details(name):
+    p = PROJECTS[name]
+    # catalog text is one long paragraph; give each sentence its own line
+    parts = re.split(r"(?<=[a-z0-9)%])\.\s+(?=[A-Z])", p["desc"].rstrip("."))
+    meta = [m for m in p["meta"].split(" · ") if "github.com" not in m]
+    return (f'<template id="t-{slugify(name)}"><h2 id="dT">{E(name)}</h2>' + "".join(f"<p>{E(x)}.</p>" for x in parts)
+            + '<ul class="meta">' + "".join(f"<li>{E(m)}</li>" for m in meta) + "</ul>"
+            + f'<p class="act">{link(name, "btn")}</p></template>')
+
+
+def story(path):
+    """Title, word count and HTML of one story."""
+    with open(os.path.join(RESUME, "stories", path), encoding="utf-8") as f:
+        text = f.read()
+    title, body = re.match(r"# (.+?)\n(.*)", text, re.S).groups()
+    return title, len(text.split()), markdown.markdown(body, extensions=["sane_lists"])
+
+
+def reader(slug, title, words, body):
+    return f'<template id="t-{slug}"><h2 id="dT">{E(title)}</h2><p class="k">{words:,} words</p><div class="story">{body}</div></template>'
+
+
+cards, templates = [], []
+for hall, rows in HALLS.items():
+    cards += [project_card(hall, i, r) for i, r in enumerate(rows)]
+    templates += [details(r[0]) for r in rows] + [details(n) for n in MORE.get(hall, [])]
+for i, (path, name, art, line) in enumerate(STORIES):
+    title, words, body = story(path)
+    if line.replace("'", "’") not in re.sub(r"[*_]", "", re.sub(r"<[^>]+>", "", html.unescape(body))).replace("'", "’"):
+        sys.exit(f"{path}: opening line not found in the story")
+    cards.append(card("imagine-it", i, len(STORIES) + 1, name, art, line + ("" if line[-1] in ".?" else "."), f"<b>{words:,}</b>", "words", "Read it", ""))
+    templates.append(reader(slugify(name), name, words, body))
+talks = [story(f) for f in SPEECHES]
+cards.append(card("imagine-it", len(STORIES), len(STORIES) + 1, "Speeches", "speech", "Four dramatic speeches: a lost signal, an undersea welcome, a failed colony, a drowned coast.",
+                  f"<b>{sum(t[1] for t in talks):,}</b>", "words", "Read them", ""))
+templates.append('<template id="t-speeches"><h2 id="dT">Speeches</h2>' + "".join(
+    f'<details><summary>{E(t)} <span>{w:,} words</span></summary><div class="story">{b}</div></details>' for t, w, b in talks) + "</template>")
+_, words, body = story("SYNTHESIS.md")
+templates.append(reader("balance-due", "Balance Due", words, body))
+
+
+def end_card(k):
+    hall, name = DOORS[k][:2]
+    if hall == "build-it":
+        head = f"All {len(DOWNLOADS)} published packages"
+        rows = sorted(DOWNLOADS.items(), key=lambda x: -x[1])
+        body = '<ul class="pk">' + "".join(f'<li><span>{n}</span><b data-dl="{n}">{v:,}</b></li>' for n, v in rows) + "</ul>"
+    else:
+        head = "Also in this universe" if hall == "imagine-it" else "Also behind this door"
+        names = ["Balance Due"] if hall == "imagine-it" else MORE[hall]
+        body = '<ul class="more">' + "".join(f'<li><button type="button" data-open="{slugify(n)}">{n}</button></li>' for n in names) + "</ul>"
+    if k + 1 < len(DOORS):
+        go = f'<a class="btn" href="#{DOORS[k + 1][0]}" data-hall="{DOORS[k + 1][0]}">Next door: {DOORS[k + 1][1]}</a>'
+    else:
+        go = '<a class="btn" href="../flat/resume/">See the resume</a>'
+    return (f'<article class="card end" id="end-{hall}" data-slug="end-{hall}" data-in="{hall}" aria-label="End of {name}"><div class="txt"><p class="k">End of {name}</p>'
+            f'<h2>{head}</h2>{body}<p class="act">{go}<button type="button" class="btn ghost" data-lobby>Back to the lobby</button></p></div></article>')
+
+
+with open(os.path.join(RESUME, "packages.json"), encoding="utf-8") as f:
+    _listed = json.load(f)
+if set(DOWNLOADS) != {p["name"] for p in _listed["pypi"] + _listed["npm"]}:
+    sys.exit("packages.json and telemetry_snapshot.json disagree: run publish_resumes.py --telemetry")
+cards += [end_card(k) for k in range(len(DOORS))]
+with open(os.path.join(RESUME, "repo_snapshot.json"), encoding="utf-8") as f:
+    REPOS = json.load(f)
+
+
+def side(key, label, work):
+    """One side of the closing card; telemetry_live.js keeps the counts current."""
+    since, counted = (datetime.date.fromisoformat(d) for d in (work["since"], REPOS["counted"]))
+    return (f'<div class="side" data-repo-side="{key}"><h3>{label}</h3><p><b data-n="repos">{work["repos"]}</b>repositories</p>'
+            f'<p><b>{work["lines"]:,}</b>lines of code</p><p><b data-n="days">{(datetime.date.today() - since).days}</b>days since {since:%b %-d, %Y}</p>'
+            f'<small data-n="note">Counted {counted:%b %-d, %Y}</small></div>')
+
+
+for hall_id, *_ in DOORS:  # the last stop in every hallway
+    cards.append(f'<article class="card finale still-building" id="contact-{hall_id}" data-slug="contact-{hall_id}" data-in="{hall_id}" data-repo-scope="public" aria-label="Contact">'
+                 + side("public", "Public", REPOS["scopes"]["public"])
+                 + '<div class="mid"><h2>Your ideas, built at the speed of thought.</h2><p>Speed you can audit.</p><a class="btn" href="../contact.html">Contact me</a></div>'
+                 + side("all", "Public + private", REPOS["all_scopes"]["public"]) + "</article>")
+door_html = "\n".join(
+    f'<a class="door" href="#{i}" data-hall="{i}" data-name="{n}" data-color="{c}" style="--c:{c}"><b>{n}</b><span>{d}</span></a>'
+    for i, n, d, c in DOORS)
+nav = "".join(f'<a href="#{i}" data-hall="{i}">{n}</a>' for i, n, _, _ in DOORS)
+shutil.rmtree(ROOT, ignore_errors=True)
+shutil.copytree(os.path.join(RESUME, "explore"), os.path.join(ROOT, "x"))
+shutil.copyfile(os.path.join(RESUME, "telemetry_live.js"), os.path.join(ROOT, "x", "telemetry_live.js"))
+
+page = f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alexander Sorrell</title>
+<meta name="description" content="Models propose. Code decides. Walk through the work of Alexander Sorrell.">
+<meta name="theme-color" content="#06070a"><link rel="canonical" href="https://alexander-sorrell-resume.pages.dev/explore/">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="x/fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="x/site.css">
+</head>
+<body>
+<canvas id="hall" aria-hidden="true"></canvas>
+<header class="bar"><a class="me" href="./" data-lobby>Alexander Sorrell</a>
+<nav class="nav" aria-label="Hallways">{nav}</nav>
+<div class="right"><div class="view" role="group" aria-label="View"><a href="../flat/" data-flat>Flat</a><span aria-current="true">3D</span></div>
+<button type="button" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button></div></header>
+<div id="menu" inert><nav aria-label="Menu">{nav}<a class="s" href="./" data-lobby>Lobby</a><a class="s" href="../flat/" data-flat>Flat site</a><a class="s" href="../contact.html">Contact me</a></nav></div>
+<main>
+<div id="lobbyText"><h1>Alexander Sorrell</h1><p>AI models propose. My code decides. <span>Pick a door.</span></p></div>
+<div id="hallTitle" aria-hidden="true"><b>Break It</b><span>Scroll to walk</span></div>
+<div id="world"><div id="space">
+{door_html}
+{"".join(cards)}
+</div></div>
+<nav id="map" aria-label="Projects in this hallway"></nav>
+<button type="button" id="auto" aria-pressed="false"><i aria-hidden="true"></i><span>Auto walk</span></button>
+<div id="track" aria-hidden="true"></div>
+</main>
+<p id="say" class="sr" aria-live="polite"></p><div id="dip" aria-hidden="true"></div>
+<dialog id="details" aria-labelledby="dT"><div class="in"><button type="button" class="x" data-close>Close</button><div id="detailsBody"></div></div></dialog>
+{"".join(templates)}
+<div class="telemetry-section-block" data-telemetry-scope="all" hidden></div>
+<noscript><p class="nojs">This view needs JavaScript. <a href="../flat/">Open the flat resume</a></p></noscript>
+<script type="importmap">{{"imports":{{"three":"./x/vendor/three.module.min.js"}}}}</script>
+<script>window.RESUME_REPO_RULES={json.dumps(REPOS)}</script><script src="x/telemetry_live.js" defer></script><script src="x/vendor/lenis.min.js"></script><script type="module" src="x/app.js"></script>
+</body></html>'''
+bad = sorted({m.group(0) for m in NO_TALK_RX.finditer(page)})
+if bad:
+    sys.exit(f"blocked name on the page: {bad}")
+with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as f:
+    f.write(page)
+flat_pages.write(sys.argv[1], globals())

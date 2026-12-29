@@ -45,7 +45,6 @@ def fetch(url):
 
 
 def core(html):
-    html = html.replace("https://alexander-sorrell-resume.pages.dev/contact'", "contact.html'")
     out = ""
     for a, b in MARKS:
         if html.count(a) != 1 or html.count(b) != 1:
@@ -73,6 +72,21 @@ def check_css(sheets):
     if len(set(hashes.values())) > 1:
         print("[FAIL] résumé styles differ"); return False
     return True
+
+
+# contact page, and every file of the 3D and Flat sites when they are switched on
+EXTRA = ["contact.html"] + sorted(
+    os.path.relpath(os.path.join(d, f), os.path.join(ROOT, "_site"))
+    for part in ("explore", "flat") for d, _, files in os.walk(os.path.join(ROOT, "_site", part)) for f in files)
+
+
+def same_extra(rel, got):
+    """The same bytes on all three sites?"""
+    bad = {k: str(v) for k, v in got.items() if isinstance(v, Exception)}
+    same = not bad and len({sha(v.replace(b'href="/assets/downloads/', b'href="../../downloads/')) for v in got.values()}) == 1
+    if not same:
+        print(f"[FAIL] {rel} {bad or 'differs'}")
+    return same
 
 
 def main():
@@ -131,6 +145,9 @@ def main():
             tasks[f"dl:pages.dev:{rel}"] = PAGES + "downloads/" + enc
             tasks[f"dl:github.io:{rel}"] = GITHUB + "downloads/" + enc
             tasks[f"dl:bastion:{rel}"] = BASTION_ASSETS + enc
+        for rel in EXTRA:
+            for site, base in (("pages.dev", PAGES), ("github.io", GITHUB), ("bastion", BASTION)):
+                tasks[f"extra:{site}:{rel}"] = base + rel.replace("index.html", "")
         for long, short in ALIASES.items():
             tasks[f"alias:{short}"] = BASTION_ASSETS + urllib.parse.quote(short + ".docx")
 
@@ -150,6 +167,10 @@ def main():
             print(f"[page ] {name:10} {hashes[name][:16]}")
         if len(set(hashes.values())) > 1:
             print("[FAIL] résumé page content differs"); ok = False
+
+        for rel in EXTRA:
+            got = {site: fetched[f"extra:{site}:{rel}"] for site in ("pages.dev", "github.io", "bastion")}
+            ok &= same_extra(rel, got)
 
         dl_ok = 0
         for rel in rel_downloads:
@@ -190,6 +211,13 @@ def main():
             print(f"[page ] {name:10} {hashes[name][:16]}")
         if len(set(hashes.values())) > 1:
             print("[FAIL] résumé page content differs"); ok = False
+
+        for rel in EXTRA:
+            got = {}
+            for site, base in (("pages.dev", "_site"), ("github.io", "docs"), ("bastion", os.path.join("..", "bastion-fold", "resume-extra"))):
+                path = os.path.join(ROOT, base, rel)
+                got[site] = open(path, "rb").read() if os.path.exists(path) else FileNotFoundError(path)
+            ok &= same_extra(rel, got)
 
         dl_ok = 0
         for rel in rel_downloads:

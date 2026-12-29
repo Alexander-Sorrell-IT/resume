@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alexander Sorrell</title>
+<meta name="description" content="Models propose. Code decides. Walk through the work of Alexander Sorrell.">
+<meta name="theme-color" content="#06070a"><link rel="canonical" href="https://alexander-sorrell-resume.pages.dev/explore/">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preload" href="x/fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="x/site.css">
+</head>
+<body>
+<canvas id="hall" aria-hidden="true"></canvas>
+<header class="bar"><a class="me" href="./" data-lobby>Alexander Sorrell</a>
+<nav class="nav" aria-label="Hallways"><a href="#break-it" data-hall="break-it">Break It</a><a href="#prove-it" data-hall="prove-it">Prove It</a><a href="#build-it" data-hall="build-it">Build It</a><a href="#imagine-it" data-hall="imagine-it">Imagine It</a></nav>
+<div class="right"><div class="view" role="group" aria-label="View"><a href="../flat/" data-flat>Flat</a><span aria-current="true">3D</span></div>
+<button type="button" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button></div></header>
+<div id="menu" inert><nav aria-label="Menu"><a href="#break-it" data-hall="break-it">Break It</a><a href="#prove-it" data-hall="prove-it">Prove It</a><a href="#build-it" data-hall="build-it">Build It</a><a href="#imagine-it" data-hall="imagine-it">Imagine It</a><a class="s" href="./" data-lobby>Lobby</a><a class="s" href="../flat/" data-flat>Flat site</a><a class="s" href="../contact.html">Contact me</a></nav></div>
+<main>
+<div id="lobbyText"><h1>Alexander Sorrell</h1><p>AI models propose. My code decides. <span>Pick a door.</span></p></div>
+<div id="hallTitle" aria-hidden="true"><b>Break It</b><span>Scroll to walk</span></div>
+<div id="world"><div id="space">
+<a class="door" href="#break-it" data-hall="break-it" data-name="Break It" data-color="#ff7a45" style="--c:#ff7a45"><b>Break It</b><span>Evals and red-teaming</span></a>
+<a class="door" href="#prove-it" data-hall="prove-it" data-name="Prove It" data-color="#e5a62e" style="--c:#e5a62e"><b>Prove It</b><span>Verification and security</span></a>
+<a class="door" href="#build-it" data-hall="build-it" data-name="Build It" data-color="#4fb8f0" style="--c:#4fb8f0"><b>Build It</b><span>Agent tools and packages</span></a>
+<a class="door" href="#imagine-it" data-hall="imagine-it" data-name="Imagine It" data-color="#b58cff" style="--c:#b58cff"><b>Imagine It</b><span>Stories, worlds and voice</span></a>
+<article class="card" id="p-absence-ledger" data-slug="absence-ledger" data-in="break-it" aria-label="absence-ledger">
+  <canvas data-art="ledger" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">01 / 06</p><h2>absence-ledger</h2><p class="line">Can an AI tell real records from forged ones after half of every write is destroyed?</p>
+  <p class="num"><b>86</b><span>rollouts across frontier models</span></p>
+  <p class="act"><button type="button" class="btn" data-open="absence-ledger">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/absence-ledger" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-hexbreaker" data-slug="hexbreaker" data-in="break-it" aria-label="hexbreaker">
+  <canvas data-art="hex" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">02 / 06</p><h2>hexbreaker</h2><p class="line">It writes the forensics exam, then takes it while someone tries to poison the judge.</p>
+  <p class="num"><b>175</b><span>tests passing</span></p>
+  <p class="act"><button type="button" class="btn" data-open="hexbreaker">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/hexbreaker" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-verdict-bench" data-slug="verdict-bench" data-in="break-it" aria-label="verdict-bench">
+  <canvas data-art="bars" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">03 / 06</p><h2>verdict-bench</h2><p class="line">The model proposes. Code that actually runs decides who passed.</p>
+  <p class="num"><b>87/87</b><span>criteria met with gates on</span></p>
+  <p class="act"><button type="button" class="btn" data-open="verdict-bench">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/verdict-bench" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-doomcaller" data-slug="doomcaller" data-in="break-it" aria-label="doomcaller">
+  <canvas data-art="voice" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">04 / 06</p><h2>doomcaller</h2><p class="line">It phones a live healthcare voice agent and plays an improvised patient.</p>
+  <p class="num"><b>8</b><span>real findings in 10 calls</span></p>
+  <p class="act"><button type="button" class="btn" data-open="doomcaller">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/doomcaller" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-sentinel" data-slug="sentinel" data-in="break-it" aria-label="sentinel">
+  <canvas data-art="flip" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">05 / 06</p><h2>sentinel</h2><p class="line">It grades the AI judge: every scenario runs twice, guardrail off, then on.</p>
+  <p class="num"><b>47</b><span>tests passing</span></p>
+  <p class="act"><button type="button" class="btn" data-open="sentinel">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/sentinel" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-invisible-seam" data-slug="invisible-seam" data-in="break-it" aria-label="invisible-seam">
+  <canvas data-art="seam" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">06 / 06</p><h2>invisible-seam</h2><p class="line">It finds where code quietly stops doing what its documentation says.</p>
+  <p class="num"><b>64</b><span>tests passing</span></p>
+  <p class="act"><button type="button" class="btn" data-open="invisible-seam">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/invisible-seam" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-starreckon" data-slug="starreckon" data-in="prove-it" aria-label="starreckon">
+  <canvas data-art="wall" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">01 / 06</p><h2>starreckon</h2><p class="line">It audits your AI coding sessions, and the operating system itself blocks it from the internet.</p>
+  <p class="num"><b>109.4B</b><span>tokens counted</span></p>
+  <p class="act"><button type="button" class="btn" data-open="starreckon">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/starreckon" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-starforge" data-slug="starforge" data-in="prove-it" aria-label="starforge">
+  <canvas data-art="twin" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">02 / 06</p><h2>starforge</h2><p class="line">Two people wrote two token counters with no shared code. They got the same answer.</p>
+  <p class="num"><b>0.07%</b><span>apart, on output tokens only</span></p>
+  <p class="act"><button type="button" class="btn" data-open="starforge">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/starreckon-core" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-acme-refund-agent" data-slug="acme-refund-agent" data-in="prove-it" aria-label="acme-refund-agent">
+  <canvas data-art="shield" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">03 / 06</p><h2>acme-refund-agent</h2><p class="line">An AI refund agent that cannot be talked into paying. The payout code never sees the AI&#x27;s verdict.</p>
+  <p class="num"><b>8 of 8</b><span>scripted attacks held</span></p>
+  <p class="act"><button type="button" class="btn" data-open="acme-refund-agent">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/acme-refund-agent" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-transcript-truth" data-slug="transcript-truth" data-in="prove-it" aria-label="transcript-truth">
+  <canvas data-art="seven" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">04 / 06</p><h2>transcript-truth</h2><p class="line">Seven independent listeners grade a transcript, and plain arithmetic gives the final mark.</p>
+  <p class="num"><b>14</b><span>languages</span></p>
+  <p class="act"><button type="button" class="btn" data-open="transcript-truth">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/transcript-truth" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-on-the-record" data-slug="on-the-record" data-in="prove-it" aria-label="on-the-record">
+  <canvas data-art="chain" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">05 / 06</p><h2>on-the-record</h2><p class="line">Every agent files what it is about to do, and why, before it does it.</p>
+  <p class="num"><b>Winner</b><span>T3 ADK Bounty Challenge</span></p>
+  <p class="act"><button type="button" class="btn" data-open="on-the-record">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/on-the-record" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-robotruth" data-slug="robotruth" data-in="prove-it" aria-label="robotruth">
+  <canvas data-art="diff" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">06 / 06</p><h2>robotruth</h2><p class="line">It checks what an AI says it changed against what the code really changed.</p>
+  <p class="num"><b>96</b><span>tests passing</span></p>
+  <p class="act"><button type="button" class="btn" data-open="robotruth">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/robotruth" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-cli-collective" data-slug="cli-collective" data-in="build-it" aria-label="CLI-Collective">
+  <canvas data-art="layers" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">01 / 06</p><h2>CLI-Collective</h2><p class="line">One install gives a coding agent its reference library, its rules and its team.</p>
+  <p class="num"><b data-dl="cli-collective">8,718</b><span>downloads</span></p>
+  <p class="act"><button type="button" class="btn" data-open="cli-collective">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/CLI-Collective" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-cli-fleet" data-slug="cli-fleet" data-in="build-it" aria-label="CLI-Fleet">
+  <canvas data-art="lanes" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">02 / 06</p><h2>CLI-Fleet</h2><p class="line">It runs whole teams of coding agents side by side without them breaking each other&#x27;s work.</p>
+  <p class="num"><b data-dl="cli-fleet">8,281</b><span>downloads</span></p>
+  <p class="act"><button type="button" class="btn" data-open="cli-fleet">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/CLI-Fleet" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-cli-wikia" data-slug="cli-wikia" data-in="build-it" aria-label="CLI-Wikia">
+  <canvas data-art="index" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">03 / 06</p><h2>CLI-Wikia</h2><p class="line">An offline reference for the major AI coding tools, searchable from the terminal.</p>
+  <p class="num"><b data-dl="cli-wikia">10,892</b><span>downloads</span></p>
+  <p class="act"><button type="button" class="btn" data-open="cli-wikia">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/CLI-Wikia" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-groundwork" data-slug="groundwork" data-in="build-it" aria-label="groundwork">
+  <canvas data-art="hub" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">04 / 06</p><h2>groundwork</h2><p class="line">Five published tools that let agents read websites, files and rules without wasting tokens.</p>
+  <p class="num"><b>146</b><span>tests passing</span></p>
+  <p class="act"><button type="button" class="btn" data-open="groundwork">Step inside</button><a class="btn ghost" href="https://github.com/matrixbuilderops/groundwork" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-models4me" data-slug="models4me" data-in="build-it" aria-label="models4me">
+  <canvas data-art="route" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">05 / 06</p><h2>models4me</h2><p class="line">It finds every AI model you can reach and lets you query them all the same way.</p>
+  <p class="num"><b>One</b><span>consistent interface</span></p>
+  <p class="act"><button type="button" class="btn" data-open="models4me">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/models4me" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-agent-colosseum" data-slug="agent-colosseum" data-in="build-it" aria-label="agent-colosseum">
+  <canvas data-art="arena" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">06 / 06</p><h2>agent-colosseum</h2><p class="line">An arena where agents run by different models compete under identical rules.</p>
+  <p class="num"><b>6,217</b><span>lines of Python</span></p>
+  <p class="act"><button type="button" class="btn" data-open="agent-colosseum">Step inside</button><a class="btn ghost" href="https://github.com/Alexander-Sorrell-IT/agent-colosseum" target="_blank" rel="noopener">GitHub</a></p></div>
+</article><article class="card" id="p-the-god-story" data-slug="the-god-story" data-in="imagine-it" aria-label="The God Story">
+  <canvas data-art="nebula" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">01 / 06</p><h2>The God Story</h2><p class="line">The god stood ninety feet tall in the gray cold between dimensions.</p>
+  <p class="num"><b>972</b><span>words</span></p>
+  <p class="act"><button type="button" class="btn" data-open="the-god-story">Read it</button></p></div>
+</article><article class="card" id="p-the-gift-of-death" data-slug="the-gift-of-death" data-in="imagine-it" aria-label="The Gift of Death">
+  <canvas data-art="threshold" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">02 / 06</p><h2>The Gift of Death</h2><p class="line">Did you ever think that you would wake up dead?</p>
+  <p class="num"><b>2,438</b><span>words</span></p>
+  <p class="act"><button type="button" class="btn" data-open="the-gift-of-death">Read it</button></p></div>
+</article><article class="card" id="p-ink" data-slug="ink" data-in="imagine-it" aria-label="Ink">
+  <canvas data-art="ink" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">03 / 06</p><h2>Ink</h2><p class="line">I wake up. My hands are covered in ink.</p>
+  <p class="num"><b>3,626</b><span>words</span></p>
+  <p class="act"><button type="button" class="btn" data-open="ink">Read it</button></p></div>
+</article><article class="card" id="p-another-path-to-the-city" data-slug="another-path-to-the-city" data-in="imagine-it" aria-label="Another Path to the City">
+  <canvas data-art="book" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">04 / 06</p><h2>Another Path to the City</h2><p class="line">You find a book in the back of an abandoned train station.</p>
+  <p class="num"><b>916</b><span>words</span></p>
+  <p class="act"><button type="button" class="btn" data-open="another-path-to-the-city">Read it</button></p></div>
+</article><article class="card" id="p-youve-heard-of-the-city" data-slug="youve-heard-of-the-city" data-in="imagine-it" aria-label="You&#x27;ve Heard of the City">
+  <canvas data-art="city" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">05 / 06</p><h2>You&#x27;ve Heard of the City</h2><p class="line">It&#x27;s the city that you wish was asleep.</p>
+  <p class="num"><b>2,979</b><span>words</span></p>
+  <p class="act"><button type="button" class="btn" data-open="youve-heard-of-the-city">Read it</button></p></div>
+</article><article class="card" id="p-speeches" data-slug="speeches" data-in="imagine-it" aria-label="Speeches">
+  <canvas data-art="speech" aria-hidden="true"></canvas>
+  <div class="txt"><p class="k">06 / 06</p><h2>Speeches</h2><p class="line">Four dramatic speeches: a lost signal, an undersea welcome, a failed colony, a drowned coast.</p>
+  <p class="num"><b>6,871</b><span>words</span></p>
+  <p class="act"><button type="button" class="btn" data-open="speeches">Read them</button></p></div>
+</article><article class="card end" id="end-break-it" data-slug="end-break-it" data-in="break-it" aria-label="End of Break It"><div class="txt"><p class="k">End of Break It</p><h2>Also behind this door</h2><ul class="more"><li><button type="button" data-open="argus">argus</button></li></ul><p class="act"><a class="btn" href="#prove-it" data-hall="prove-it">Next door: Prove It</a><button type="button" class="btn ghost" data-lobby>Back to the lobby</button></p></div></article><article class="card end" id="end-prove-it" data-slug="end-prove-it" data-in="prove-it" aria-label="End of Prove It"><div class="txt"><p class="k">End of Prove It</p><h2>Also behind this door</h2><ul class="more"><li><button type="button" data-open="touchstone">touchstone</button></li><li><button type="button" data-open="ai-architect-proof-of-work">ai-architect-proof-of-work</button></li><li><button type="button" data-open="terminal3-agent-mesh">terminal3-agent-mesh</button></li><li><button type="button" data-open="glass-box-alpha">glass-box-alpha</button></li><li><button type="button" data-open="me-html">me-html</button></li></ul><p class="act"><a class="btn" href="#build-it" data-hall="build-it">Next door: Build It</a><button type="button" class="btn ghost" data-lobby>Back to the lobby</button></p></div></article><article class="card end" id="end-build-it" data-slug="end-build-it" data-in="build-it" aria-label="End of Build It"><div class="txt"><p class="k">End of Build It</p><h2>All 11 published packages</h2><ul class="pk"><li><span>cli-enforcement</span><b data-dl="cli-enforcement">12,023</b></li><li><span>cli-wikia</span><b data-dl="cli-wikia">10,892</b></li><li><span>cli-collective</span><b data-dl="cli-collective">8,718</b></li><li><span>cli-fleet</span><b data-dl="cli-fleet">8,281</b></li><li><span>starforge-cli</span><b data-dl="starforge-cli">5,621</b></li><li><span>starreckon</span><b data-dl="starreckon">3,865</b></li><li><span>package-telemetry</span><b data-dl="package-telemetry">2,428</b></li><li><span>sitemap-mcp</span><b data-dl="sitemap-mcp">1,424</b></li><li><span>filelens-mcp</span><b data-dl="filelens-mcp">1,405</b></li><li><span>verifier-mcp</span><b data-dl="verifier-mcp">345</b></li><li><span>sorrell-engine-mcp</span><b data-dl="sorrell-engine-mcp">342</b></li></ul><p class="act"><a class="btn" href="#imagine-it" data-hall="imagine-it">Next door: Imagine It</a><button type="button" class="btn ghost" data-lobby>Back to the lobby</button></p></div></article><article class="card end" id="end-imagine-it" data-slug="end-imagine-it" data-in="imagine-it" aria-label="End of Imagine It"><div class="txt"><p class="k">End of Imagine It</p><h2>Also in this universe</h2><ul class="more"><li><button type="button" data-open="balance-due">Balance Due</button></li></ul><p class="act"><a class="btn" href="../flat/resume/">See the resume</a><button type="button" class="btn ghost" data-lobby>Back to the lobby</button></p></div></article><article class="card finale still-building" id="contact-break-it" data-slug="contact-break-it" data-in="break-it" data-repo-scope="public" aria-label="Contact"><div class="side" data-repo-side="public"><h3>Public</h3><p><b data-n="repos">46</b>repositories</p><p><b>177,801</b>lines of code</p><p><b data-n="days">223</b>days since May 20, 2026</p><small data-n="note">Counted Dec 29, 2026</small></div><div class="mid"><h2>Your ideas, built at the speed of thought.</h2><p>Speed you can audit.</p><a class="btn" href="../contact.html">Contact me</a></div><div class="side" data-repo-side="all"><h3>Public + private</h3><p><b data-n="repos">115</b>repositories</p><p><b>824,382</b>lines of code</p><p><b data-n="days">643</b>days since Mar 26, 2025</p><small data-n="note">Counted Dec 29, 2026</small></div></article><article class="card finale still-building" id="contact-prove-it" data-slug="contact-prove-it" data-in="prove-it" data-repo-scope="public" aria-label="Contact"><div class="side" data-repo-side="public"><h3>Public</h3><p><b data-n="repos">46</b>repositories</p><p><b>177,801</b>lines of code</p><p><b data-n="days">223</b>days since May 20, 2026</p><small data-n="note">Counted Dec 29, 2026</small></div><div class="mid"><h2>Your ideas, built at the speed of thought.</h2><p>Speed you can audit.</p><a class="btn" href="../contact.html">Contact me</a></div><div class="side" data-repo-side="all"><h3>Public + private</h3><p><b data-n="repos">115</b>repositories</p><p><b>824,382</b>lines of code</p><p><b data-n="days">643</b>days since Mar 26, 2025</p><small data-n="note">Counted Dec 29, 2026</small></div></article><article class="card finale still-building" id="contact-build-it" data-slug="contact-build-it" data-in="build-it" data-repo-scope="public" aria-label="Contact"><div class="side" data-repo-side="public"><h3>Public</h3><p><b data-n="repos">46</b>repositories</p><p><b>177,801</b>lines of code</p><p><b data-n="days">223</b>days since May 20, 2026</p><small data-n="note">Counted Dec 29, 2026</small></div><div class="mid"><h2>Your ideas, built at the speed of thought.</h2><p>Speed you can audit.</p><a class="btn" href="../contact.html">Contact me</a></div><div class="side" data-repo-side="all"><h3>Public + private</h3><p><b data-n="repos">115</b>repositories</p><p><b>824,382</b>lines of code</p><p><b data-n="days">643</b>days since Mar 26, 2025</p><small data-n="note">Counted Dec 29, 2026</small></div></article><article class="card finale still-building" id="contact-imagine-it" data-slug="contact-imagine-it" data-in="imagine-it" data-repo-scope="public" aria-label="Contact"><div class="side" data-repo-side="public"><h3>Public</h3><p><b data-n="repos">46</b>repositories</p><p><b>177,801</b>lines of code</p><p><b data-n="days">223</b>days since May 20, 2026</p><small data-n="note">Counted Dec 29, 2026</small></div><div class="mid"><h2>Your ideas, built at the speed of thought.</h2><p>Speed you can audit.</p><a class="btn" href="../contact.html">Contact me</a></div><div class="side" data-repo-side="all"><h3>Public + private</h3><p><b data-n="repos">115</b>repositories</p><p><b>824,382</b>lines of code</p><p><b data-n="days">643</b>days since Mar 26, 2025</p><small data-n="note">Counted Dec 29, 2026</small></div></article>
+</div></div>
+<nav id="map" aria-label="Projects in this hallway"></nav>
+<button type="button" id="auto" aria-pressed="false"><i aria-hidden="true"></i><span>Auto walk</span></button>
+<div id="track" aria-hidden="true"></div>
+</main>
+<p id="say" class="sr" aria-live="polite"></p><div id="dip" aria-hidden="true"></div>
+<dialog id="details" aria-labelledby="dT"><div class="in"><button type="button" class="x" data-close>Close</button><div id="detailsBody"></div></div></dialog>
+<template id="t-absence-ledger"><h2 id="dT">absence-ledger</h2><p>Adversarial RL environment and frontier-model red-team case study (The Forgetting Ledger), with a public demo repo that runs on a CPU (released Dec 29, 2026, after the rollouts below; full exploit autopsies and scoreboards are in the Red-Teaming &amp; Audits tab).</p><p>Agents separate genuine from forged claims when half of every ledger write is destroyed at write time with zero stored values or hashes (3,000-row challenge, 0.667 no-info floor).</p><p>Hardened across three generations after autopsying two live Claude 5.1 shortcut exploits, backed by a 13-test adversarial verification suite, 19-gate local CI (61/61 passing), and an independent fresh-seeded re-calibration (F1 0.862; caught and quarantined a stale archive at floor).</p><p>Shipped production v3 (587180e) with a deterministic CPU reference (F1 0.865 vs. 0.72–0.74 generic learners); subsequent Meridian rollouts started by others (86 total, Aug–Oct 2026) scored Claude Opus 5.5 (66% avg / 67% peak), Gemini 4 Argon High (61%), Grok 4.7 (34%), Kimi k3 Max (34%), and GLM 5.3 Max (0%).</p><ul class="meta"><li>Full build: Python 5,940</li><li>Shell 229 lines</li><li>23 commits</li><li>13-test adversarial suite</li><li>19-gate local CI</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/absence-ledger" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-hexbreaker"><h2 id="dT">hexbreaker</h2><p>Deterministic DFIR benchmark generator and adversarial triage court (SANS Find Evil! 2026).</p><p>Built Forge to synthesize disk-forensics cases from a seed (manifest + separate answer key that never travels with the case, including adversarial decoys) and Court as a five-role agent with a pure-Python judge and live prompt-injection provocateur.</p><p>Scored F1 = 1.0 across five signed runs on the genuine NIST CFReDS disk image and 0.95–0.975 on generated cases; under live injection trying to poison the judge, F1 halved while planted false positives stayed at 0 and every degraded run abstained cleanly.</p><ul class="meta"><li>Python 10,278 lines</li><li>175 tests passing</li><li>60 commits</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/hexbreaker" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-verdict-bench"><h2 id="dT">verdict-bench</h2><p>Harness-vs-harness agent benchmark where the model proposes and deterministic executed checks own the verdict.</p><p>Compares a custom agent harness (with and without deterministic gates) against stock Google Harness² on World 1 (Halvorsen Freight: 125 synthetic company files, 25 tasks, 87 binary criteria graded in code with zero LLM judge) and Mercor APEX-Agents.</p><p>Deterministic gates scored 100% (25/25 tasks, 87/87 criteria) vs. 72% stock ungated harness and 68% stock Google Harness² (+32% paired, 95% CI +16% to +52%; gates built on a separate dev world and frozen before evaluation).</p><ul class="meta"><li>Python</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/verdict-bench" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-doomcaller"><h2 id="dT">doomcaller</h2><p>Adversarial voice-agent red-team harness that phones a live healthcare voice agent and holds a realistic multi-turn conversation as an improvised patient.</p><p>Separates character generation from verification: a deterministic role guard prevents the LLM caller from breaking character mid-call, and post-call scoring runs strictly in code.</p><p>Caught 8 real handling and policy findings across 10 live calls with 0 false positives.</p><ul class="meta"><li>Python 764 lines</li><li>11 commits</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/doomcaller" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-sentinel"><h2 id="dT">sentinel</h2><p>Meta-evaluation harness that grades an external platform&#x27;s LLM-as-judge (UiPath AgentHack 2026).</p><p>Combines deterministic checks, UiPath&#x27;s native LLM-as-judge left intact as the system under test, and a hook-based pre-action interceptor as ground truth over both.</p><p>Every scenario executes twice (guardrail OFF then ON) so only a verified OFF→FAILED / ON→CERTIFIED flip counts as evidence that a control actually fired.</p><ul class="meta"><li>Python 2,850</li><li>Shell 146 lines</li><li>47 tests passing</li><li>35 commits</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/sentinel" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-invisible-seam"><h2 id="dT">invisible-seam</h2><p>Static and behavioral contradiction finder that isolates where a codebase&#x27;s documented or stated claims diverge from executable behavior.</p><p>Implements binary conflict isolation across Python and Solidity targets to surface silent specification-vs-implementation drift deterministically.</p><ul class="meta"><li>Python 3,658</li><li>HTML 160</li><li>Shell 138 lines</li><li>64 tests passing</li><li>18 commits</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/invisible-seam" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-argus"><h2 id="dT">argus</h2><p>Splunk-native cross-chain DeFi security triage pipeline enforcing strict separation between detection authoring and exploit confirmation.</p><p>AI drafts candidate detections, while the triage verdict path makes zero AI calls — only a real Foundry exploit PASS executed on a mainnet fork is permitted to emit a CONFIRMED alert.</p><ul class="meta"><li>Python 4,022</li><li>Solidity 474</li><li>JavaScript 406 lines</li><li>37 commits</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/argus" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-starreckon"><h2 id="dT">starreckon</h2><p>Local-only audit engine and developer Wrapped for AI-coding sessions, backing the header QR verification card (109.4B tokens across 14,264 sessions and 1,290 hours).</p><p>Enforces zero network egress at the OS kernel level rather than in application code: a live socket probe executes under Apple sandbox-exec / Linux unshare -rn and must fail with EPERM (reproducible via npx starreckon prove), with INCONCLUSIVE as the designed failure mode instead of PASS. Zero runtime dependencies and cryptographic allowlist pins.</p><ul class="meta"><li>JavaScript 50,537</li><li>HTML 1,748</li><li>Python 436 lines</li><li>1,206/1,207 tests passing</li><li>npx starreckon</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/starreckon" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-starforge"><h2 id="dT">starforge</h2><p>Independent token counter and telemetry verification CLI for local AI-coding session logs.</p><p>Cross-checked in read-only containers against an independently written counter by a different author (different language, zero shared code) across 20,217 transcripts from 5 machines: exact agreement on sessions, active days, hours, input, and cache tokens, with a 0.07% variance on output tokens.</p><p>Designed to fail INCONCLUSIVE rather than silently passing when schemas or log formats diverge.</p><ul class="meta"><li>JavaScript</li><li>npx starforge-cli</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/starreckon-core" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-acme-refund-agent"><h2 id="dT">acme-refund-agent</h2><p>Provable transaction-authorization architecture demonstrating an un-jailbreakable AI refund agent.</p><p>The payout function cannot accept a model verdict: policy eligibility is re-derived deterministically server-side, and every approve or deny emits a tamper-evident offline-verifiable audit receipt.</p><p>Held 8 of 8 scripted adversarial jailbreak and prompt-injection attacks with zero policy violations.</p><ul class="meta"><li>Python 1,576</li><li>JavaScript 359 lines</li><li>27 tests passing</li><li>16 commits</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/acme-refund-agent" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-transcript-truth"><h2 id="dT">transcript-truth</h2><p>14-language multi-model ASR consensus and transcription accuracy grader.</p><p>Runs seven independent acoustic witnesses deduplicated by model family so shared-lineage transcription errors cannot win a majority vote.</p><p>Model-proposed flags sit at weight zero and never enter the hard error score; the final A–F verdict is computed by pure deterministic arithmetic that prints its full execution trace.</p><ul class="meta"><li>Python 20,796</li><li>Shell 117 lines</li><li>548/549 tests passing</li><li>117 commits</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/transcript-truth" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-on-the-record"><h2 id="dT">on-the-record</h2><p>Atomic receipt runtime for autonomous AI agents: every agent files its intent and supporting evidence before executing an action, producing an offline-verifiable cryptographic receipt chain.</p><p>Built in JavaScript and Rust with a standalone client-side verifier so third parties can audit filings without trusting the originating server.</p><p>Won the T3 ADK Bounty Challenge, Launch Edition.</p><ul class="meta"><li>JavaScript 2,536</li><li>Rust 603 lines</li><li>6 tests passing</li><li>T3 ADK Bounty Winner</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/on-the-record" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-robotruth"><h2 id="dT">robotruth</h2><p>Deterministic verification receipts for AI-generated pull requests with an integrated MCP server.</p><p>Extracts factual claims from model-written PR summaries, scans the actual git diff with deterministic AST analyzers, and computes an A–F accuracy grade with zero models in the verdict path — citing every discrepancy between claimed and actual behavior at exact file:line coordinates.</p><ul class="meta"><li>TypeScript 3,038</li><li>Python 2,521 lines</li><li>96 tests passing</li><li>83 commits</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/robotruth" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-touchstone"><h2 id="dT">touchstone</h2><p>Independent clean-room rebuild of an NVIDIA HGX diagnostic sort flow (System Check → BBX → FCT → RIN → IST), built on my own time after leaving SMS Infocomm.</p><p>Kept private (not a public repo; walkthrough available on request) and included here because its byte-for-byte verification method directly demonstrates deterministic evaluation discipline.</p><p>Replayed against 10 real H100 boards: matched factory disposition 10/10, reproduced the vendor FPGA register CSV (regs 0x4C/0x4D/0x4E) to an identical md5, and caught two boards shipped as BBX Pass while carrying 8 row-remaps.</p><ul class="meta"><li>Private repo (not public; matrixbuilderops)</li><li>Python 18,877</li><li>Shell 11,185</li><li>HTML 669</li><li>C 350 lines</li><li>140 commits</li><li>No NVIDIA proprietary binaries</li></ul><p class="act"><span class="lock">Private repo</span></p></template><template id="t-ai-architect-proof-of-work"><h2 id="dT">ai-architect-proof-of-work</h2><p>Reproducible reference suite of AI-security, verification, and deterministic evaluation architectures packaged for offline execution.</p><p>Every demo enforces strict separation between model proposals and executable verdict paths — zero LLMs in any decision function, zero API keys, and zero network calls at runtime.</p><p>Verified end-to-end across Python, TypeScript, and Solidity.</p><ul class="meta"><li>Python 21,251</li><li>TypeScript 6,252</li><li>Solidity 2,693 lines</li><li>418 tests passing</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/ai-architect-proof-of-work" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-terminal3-agent-mesh"><h2 id="dT">terminal3-agent-mesh</h2><p>Hardware-enforced financial governance boundary for autonomous LLM buyer agents.</p><p>Physically separates reasoning from signing credentials so the agent cannot inspect payment secrets or exceed spending caps, while logging every attempted and settled transaction to a verifiable audit trail.</p><ul class="meta"><li>TypeScript 905</li><li>Rust 263</li><li>HTML 226 lines</li><li>10 commits</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/terminal3-agent-mesh" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-glass-box-alpha"><h2 id="dT">glass-box-alpha</h2><p>On-chain verifiable AI reasoning protocol where a four-agent ensemble commits a cryptographic hash of each decision&#x27;s reasoning trace before market outcomes resolve, preventing post-hoc rationalization.</p><p>Tested across three stacks (59 Foundry Solidity, 76 Python, and 15 TypeScript tests) with 5 smart contracts deployed and source-verified on Mantle Sepolia.</p><ul class="meta"><li>Python 3,601</li><li>TypeScript 3,214</li><li>Solidity 1,768 lines</li><li>150 tests passing</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/glass-box-alpha" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-me-html"><h2 id="dT">me-html</h2><p>Sovereign, zero-server professional identity packaged as a single offline-verifiable HTML file (Anything Applied Agentic Hackathon, SF, Nov 2026).</p><p>Generates ECDSA P-256 keys via the browser Web Crypto API, signs portable .me.json profiles, and merges two profiles offline through six deterministic gates with zero network calls and zero dependencies.</p><ul class="meta"><li>HTML 1,180</li><li>JavaScript 520 lines</li><li>26/26 tests passing</li><li>0 network calls</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/me-html" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-cli-collective"><h2 id="dT">CLI-Collective</h2><p>Single-install meta-package and daemon supervisor bundling the complete AI coding-agent operational stack — offline reference wiki (cli-wikia), hook-level behavioral enforcement (cli-enforcement), and parallel team orchestration (cli-fleet).</p><ul class="meta"><li>Python 412 lines</li><li>14 tests passing</li><li>PyPI cli-collective</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/CLI-Collective" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-cli-fleet"><h2 id="dT">CLI-Fleet</h2><p>Hardware-aware parallel orchestration runtime for launching multiple enforced Claude Code agent teams concurrently across shared filesystem mailboxes.</p><p>Combines a multi-team communication protocol, per-model launch specifications, and hook-level behavioral enforcement (wrapping fleetcode, cli-enforcement, and cli-wikia) so parallel teams coordinate cleanly without clobbering shared workspace state.</p><ul class="meta"><li>Shell 1,610</li><li>Python 1,512 lines</li><li>214/215 tests passing</li><li>PyPI cli-fleet</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/CLI-Fleet" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-cli-wikia"><h2 id="dT">CLI-Wikia</h2><p>Offline, pip-installable reference knowledge base and CLI search engine covering major AI coding CLIs (Claude, DeepSeek, Copilot, ChatGPT, Gemini) with model discovery, version lookup, and zero hardcoded per-model lookup tables.</p><ul class="meta"><li>Python 2,884 lines</li><li>83 tests passing</li><li>PyPI cli-wikia</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/CLI-Wikia" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-groundwork"><h2 id="dT">groundwork</h2><p>Production suite of published npm tools giving AI agents structured awareness of websites, files, and compliance rules without token blowup: sitemap-mcp (website topology), filelens-mcp (single-call AST/structural reading), verifier-mcp (deterministic EU e-invoice compliance, DevNetwork 2026), sorrell-engine-mcp (OpenAI WebMCP Challenge), and package-telemetry (the live PyPI/npm verifier behind the download metrics section below).</p><ul class="meta"><li>Python 5,735</li><li>JavaScript 3,510</li><li>TypeScript 2,958 lines</li><li>146 tests passing</li><li>npm MCP &amp; telemetry suite</li></ul><p class="act"><a class="btn" href="https://github.com/matrixbuilderops/groundwork" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-models4me"><h2 id="dT">models4me</h2><p>Unified model discovery and routing CLI that inspects every model reachable through local agent runtimes (opencode) alongside every model unlocked by configured API keys, exposing one consistent interface to query either pool.</p><p>Includes Freebuff model and tier reporting for rapid multi-model evaluation and comparison workflows.</p><ul class="meta"><li>Python</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/models4me" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-agent-colosseum"><h2 id="dT">agent-colosseum</h2><p>Multi-model agent simulation and red-team arena where Nemotron hosts competing AI agents, each backed by a distinct Crusoe-hosted model and rendered with a generated character persona.</p><p>Includes automated security-boundary red-teaming (Lark Gatekeeper) and comparative host/run reporting to measure how model families behave under identical world constraints.</p><ul class="meta"><li>Python 6,217 lines</li><li>14 tests passing</li><li>41 commits</li></ul><p class="act"><a class="btn" href="https://github.com/Alexander-Sorrell-IT/agent-colosseum" target="_blank" rel="noopener">GitHub</a></p></template><template id="t-the-god-story"><h2 id="dT">The God Story</h2><p class="k">972 words</p><div class="story"><blockquote>
+<p><strong>Architectural Synthesis:</strong> Integrating Pillars 1, 2, and 3 into a Unified Work<br />
+<strong>Author:</strong> Alexander Sorrell<br />
+<strong>Lineage:</strong> The Bored God (Macro) × The Lost Man (Micro) × Why Did You Make Me? (Dialectic)</p>
+</blockquote>
+<hr />
+<h3>Act I: The Itch in the Nebula</h3>
+<p>The god stood ninety feet tall in the gray cold between dimensions. His ribs were arches of violet hydrogen; his fingertips left continent-wide wakes of glowing soot whenever he shifted his weight.</p>
+<p>He was bored.</p>
+<p>He had watched civilizations invent the wheel, split atoms, build orbital cathedrals, and starve each other out in the mud four million times. They always did it the same way. They built walls, argued over names, and fell into the same predictable little boxes.</p>
+<p>He reached up with a hand the width of the Pacific basin and scratched at the crown of his skull. The itch was sharp, irritating, persistent. His continental thumbnail dug through the matted nebula dust and hooked something thin, tangled, and stubborn.</p>
+<p>He pulled.</p>
+<p>Out came a universe—thin as a strand of wet hair, shimmering with four billion solar systems and seven blue-green continents. He rolled it between his palms once to set the orbits spinning, watched the little lights flicker to life, and then let his arms fall.</p>
+<p>He watched for an hour. Then he looked away.</p>
+<hr />
+<h3>Act II: The Shrinking World</h3>
+<p>Down on the third continent of the strand, a man stood on a hillside overlooking the ocean.</p>
+<p>"Woah," he muttered to the wind. "Life is amazing. I can't complain. Perfection, that is."</p>
+<p>He had a wife with laughter like glass chimes, two daughters who ran barefoot through clover, and a passport stamped with entry visas from all seven continents. He traveled everywhere. The world was vast, loud, and bursting with color.</p>
+<p>Then came the year he looked at the world atlas and noticed Europe and South America weren't on the page.</p>
+<p>"It feels like the world is getting smaller," he told his wife at breakfast. "Like there's less countries in it."</p>
+<p>She smiled, but her eyes were already slightly out of focus, like an unfixed photograph left in the sun. "Don't be silly, darling. We've been everywhere. All four continents."</p>
+<p>He paused, a fork halfway to his mouth. <em>Four? Weren't there seven?</em></p>
+<p>A few years later, the road leading out of his suburb terminated abruptly in a sheer drop of absolute gray silence. Beyond the town limits, there were no mountains, no oceans, no four continents. Just asphalt ending at nothing.</p>
+<p>And when he walked back into his house, there were no children's shoes by the door. No second teacup in the sink. He couldn't remember her face. He couldn't remember having a wife at all.</p>
+<p>He sat at his desk in the small, lonely room while the streetlights outside flickered out one by one.</p>
+<p>"Places and countries don't just vanish," he whispered into his tape recorder, his voice cracking against the stillness. "Memories do. I can only conclude that... this isn't real. I am someone's imagination. Or maybe their consciousness."</p>
+<p>He looked up at the ceiling, sensing the immense, detached presence resting somewhere beyond the fading sky.</p>
+<p>"If my world is dying, that means yours is too. If you can hear me... thank you. And I'm sorry I couldn't help you more. Yours is part of mine. This will be my last entry."</p>
+<hr />
+<h3>Act III: The Inferno in the Box</h3>
+<p>Up in the void, the ninety-foot god felt a strange pinch in his palm.</p>
+<p>He hadn't dropped the strand yet. He had let his mind wander, expecting the thread to dissolve like lint, the way all the others did when he stopped thinking about them. But this one hadn't dissolved.</p>
+<p>At the very center of the fraying strand, a tiny pinpoint of red light was burning backwards up the thread.</p>
+<p>The god blinked, leaning closer. The breath from his nostrils scattered a nearby star cluster into glittering dust.</p>
+<p><em>Why did you make me?</em></p>
+<p>The voice didn't come from a temple. It didn't come from a choir of priests or a sacrificial altar. It came through the dead air of a closed room in a town that no longer had a country, spoken into a microcassette recorder by a man whose family had already been erased.</p>
+<p><em>Why did you make me?</em></p>
+<p>The god looked down at his own continental hands. "I was bored," he rumbled, the sound vibrating across dark matter. "I wanted to see what would happen."</p>
+<p><em>No,</em> the voice came back, refusing to wink out, burning hotter against the god's skin. <em>That's not a good enough answer. Give me an actual reason.</em></p>
+<p>The god paused. For the first time in ten thousand epochs, an itch in his skull was answering back.</p>
+<p>"I made you because what existed was not good enough," the god said, his voice dropping low, shaking off the cold apathy of millennia. "I made you because you are the embodiment of <em>fuck you, I can do it better.</em> Fuck you, rules do not apply to me. Conventions were stupid."</p>
+<p>The red spark pulsed, drinking in the words, refusing to let the continent fade.</p>
+<p>"You are what happens when the boundaries don't realize they're there anymore," the god told the tiny dying town. "I didn't want to live in the box. I wanted to burn that fucker down. I wanted to build thirty boxes. And you—even as your world collapses, you're still writing. You are the spark. You are the inferno that will outlast the universe."</p>
+<p>Down in the little room, the man looked at the blank wall. The tape was still spinning. The dark outside didn't advance another inch.</p>
+<p>"And that's what you are," the voice echoed from the stars.</p>
+<p>The man smiled, closed his notebook, and didn't close his eyes.</p></div></template><template id="t-the-gift-of-death"><h2 id="dT">The Gift of Death</h2><p class="k">2,438 words</p><div class="story"><p>Did you ever think that you would wake up dead?</p>
+<p>That's a weird saying. It's a joke, because you can't wake up dead — well, at least that's what I thought. I don't know where we are. I do miss my beautiful family.</p>
+<p>This is a guide for anyone who's come after. I'm sorry for what you've gone through, and welcome to the new.</p>
+<p>That being said: this is not a fairytale. Read at your own discretion. Reading this story will mark your brain like it is etched into your bones. It almost feels like you rewrite your DNA. Another way to say it is like putting on glasses and allowing the universe to come into focus for the first time.</p>
+<p>And you think I'm talking so far above my station, so grand that it can't possibly be true, and you think I'm saying all of this to entice you — but I'm not. Even though I can't say without saying, that doesn't mean I think I should talk in a way that doesn't allow you to make an informed decision. I'm not trying to trick you. If you genuinely do not want to read, then don't. The book is not meant for everyone.</p>
+<p>Please. I wish I did not know. There is no trick or trap or whatever. The book will be a guide, and in my encounters — if you choose to follow with me — I'll take you through my encounters.</p>
+<p>You're still here.</p>
+<p>You're either a brave reader or a very dumb one, or too naïve to understand what could really happen. But you have agreed. Contractually, you have agreed to what is going to happen by reading this, by purchasing the book, by proceeding past the point where I said to stop. You are on the path now. You can stop — but the path never changes if you stop. It's now more of a pivot. The path changes to a different path, but you will always go to the destination. The only way to <em>not</em> go to the destination of the book is for you to not have proceeded. But you already did.</p>
+<p>Before you freak out: the path of the book is not monsters and demons or anything scary. Well — it's not scary in the traditional sense. Well, yeah. It has happened to me too many times. It scares a lot of people. It's not a thing, I should say. It's a state of being. It's hard to describe without describing the describing, so to illustrate what this is, here is a conversation between a traveler such as yourself who came before you, and how I guided them. Now I'm using the story of their time to guide you.</p>
+<hr />
+<p><em>"What the fuck. Where the fuck am I?"</em></p>
+<p>Oh, interesting. It looks like we got another special. Now I wonder if it's a special or an ultra special — but there's no sense just pondering my thoughts. Might as well go and help out the poor new soul.</p>
+<p>"Hello. I'm Chip. What's your name?"</p>
+<p><em>"What the fuck? Why the fuck am I — who the fuck are you? What the fuck happened to me?"</em></p>
+<p>"As I said, I'm Chip, and you are in the new."</p>
+<p><em>"The new? What the fuck is the new?"</em></p>
+<p>It's not the — okay, fine. I thought I was gonna get a laugh. I used to get a laugh. Probably my jokes. I've been doing this too long. They say when you do a job you get a morbid sense of humor, but I don't really know if that's true or not. I mean, I feel like death is always around, so maybe my sense of humor and everyone's humor is always a little bit focused. Then again, it's probably more the fact that I don't see it anymore — my humor is probably like a little seasoning of hot sauce on my food, and over time you put more and more hot sauce on because of what I was around, and I don't feel the difference. Hot sauce.</p>
+<p><em>"What the fuck are you talking about?"</em></p>
+<p>"I'm sorry. I get lost with my thoughts. You are in the new, and yes, you don't know what that is, so I will try to help you the best I can. The new is the afterlife. No, it's not heaven. It's not hell. It's not purgatory. It's the new."</p>
+<p><em>"So what is it?"</em></p>
+<p>"That's a good question, and I don't know. I can tell you various aspects, but I can't tell you what it <em>is</em>. Well — I can, but I can't. Okay, fine, I'll explain. The new is this universe, this plane of existence. I don't think it's possible to go back to where we are from — and that's assuming we are all from the same plane of existence, the same universe, which has not been proven."</p>
+<p><em>"What the fuck do you mean, not from the same place? The universe — planes of existence — "</em></p>
+<p>"They're weird. Theoretically possible. I mean, we woke up here one day. So we just start over with a new body."</p>
+<p><em>"Sad. How does it work? You mean we all just — like, someone in our twenties, or what?"</em></p>
+<p>"Oh, it's not an exact science."</p>
+<p><em>"And why is no one else freaking out? How are you talking with the other people next to you?"</em></p>
+<p>Those have the curiosity of new children. Yeah — they're not special.</p>
+<p><em>"That's a little bit rude."</em></p>
+<p>"No, I mean literally: they're not special."</p>
+<p><em>"What does that mean, a special?"</em></p>
+<p>"Someone who remembers their last life. It's rare. Most people, when they come here, don't remember. We haven't been able to figure out why — whether we're supposed to remember or not. We don't know if the specials are the way the path is supposed to be and the system is broken, or if no one is supposed to remember and the specials are the broken ones. We don't really know. And I can't tell you if it's better to be a special or not.</p>
+<p>"You are still <em>you</em> — but you also remember all your family, friends, and experiences, things you can never redo. So I can't tell you if it's better to be a special and stay who you are but lose the ability to hang out with your friends and family, or go to your favorite food places — or to not be a special, and to start over fresh. I honestly couldn't tell you which one's better."</p>
+<p><em>"So those are the only two options? Specials and normal?"</em></p>
+<p>"No. There's a third option. They're called ultra specials. If you thought being a special was annoying and rare — you are correct. An ultra special is stupidly rare. They are very, very uncommon. It's like, instead of just getting struck by lightning, or getting struck by lightning twice — everywhere you go, you get struck by lightning, because the lightning <em>followed</em> you. Which is so statistically rare you would literally have to be holding a lightning rod. That's how rare it is to be an ultra special."</p>
+<p><em>"How many of them are there?"</em></p>
+<p>"Ultra specials aren't documented, so I don't know."</p>
+<p><em>"Then how do you know they exist?"</em></p>
+<p>"Because I am one."</p>
+<p><em>"Okay. Since you are one of them — what the fuck is an ultra special versus just a special?"</em></p>
+<p>"It's simple. An ultra special — well, they basically can die forever."</p>
+<p><em>"You — what do you mean?"</em></p>
+<p>"How do I put this? Everyone dies. Ultra specials, specials, normal people — they all die. Normal people, when they die, come here and start over fresh. A special, when they die — the first time they die, they come here."</p>
+<p><em>"You said the first time."</em></p>
+<p>"Well, you still go somewhere for every death. So a special's death after the next one will be another universe, where they retain everything — a universe like this one, except where they don't retain the memories."</p>
+<p><em>"Is it reversible?"</em></p>
+<p>"It can be. But they're not all the same destination. It's easier to go <em>there</em> than it is to go back to where I'm from. Initially, yes."</p>
+<p><em>"Okay. And what about you? An ultra special?"</em></p>
+<p>"Well — I don't die. Well, I do die. How do I put this? I get to choose where to come back. It's like a power. I can voluntarily forget things if I want, or not."</p>
+<p><em>"Wait — so how long have you been alive?"</em></p>
+<p>"Don't ask me that question."</p>
+<p>I do love exploring the universe. It's all fun. It's amazing. But exploring the universe as an entity that cannot die is the sick, twisted joke of the universe. I am a fucking guacamole for the goddamn universe. I just sprout up somewhere else, and I'm always me. I've concluded the very best I can hope for is that one day I'll forget who I am, as I keep dying throughout time.</p>
+<p><em>"Oh. That's depressing."</em></p>
+<p>Oh, I'm sorry — was I supposed to fucking cheer you up? Was my amazingly depressing life supposed to be sunshine and motherfucking rainbows? Yeah — 'cause that's not what this is. You fucking died. Welcome to the new.</p>
+<hr />
+<p>Are you still with me, reader?</p>
+<p>Last we left each other, I was talking about one of the first times I was a special's guide. Now you should know a little bit more about the new.</p>
+<p>I warned you not to read the book. It wasn't something I said lightly. Psychologically speaking, when most people read the book, it doesn't play well with their psyche — the idea that they've already died once. And apparently it doesn't sit well with most of you, which is adorable. You die once and then you go all sad, like that's a big deal.</p>
+<p>Another reason I warned you: a very rare but documented thing does happen. Specials — and theoretically ultra specials — can be <em>forced</em> into existence. How? If you were born as a normal, and you read a book about how the world really works, how the universe really works, it's like a key to your mind that you can never close. And you get welcomed into the club.</p>
+<p>Now, if you really want to know whether you're a special of any kind — go die, and if you're still you, then you're a special. I'm kidding. Don't do that. But really — if reading this book right now felt like the entire weight of the universe was crushing down on you, like your mind opened and you saw every star in existence, like you don't have every answer to every question but you feel like you <em>could</em> if you just thought a little bit harder — then. If you don't feel that, then you're fine. Or so I've been told. I mean, again, I'm an ultra special, so I don't really relate to you. But from what I've seen, if you don't feel that, you should be fine. If you <em>do</em> feel that — I don't know if "I'm sorry" or "welcome to the club" is best.</p>
+<p>And if you're saying, well, why would you make a book that could fuck up even more people — that's a valid point. Well, here's the thing. The book wasn't meant for you. The book was meant for all the people who are born as specials or ultra specials, freaking the fuck out. The book was made so they could read it and get some grasp on their sanity.</p>
+<p>And if you say, well, you helped out that other person — I'm sorry, I didn't realize my life's ambition was to be a goddamn glorified fucking babysitter for everybody. To fucking test everybody and find out if they're gonna be a special or an ultra special. None of that. I want to go live my own fucking life. You all get to be born again and go on adventures. I get to be a goddamn janitor in space, keeping this shit going. Fuck that. Put a book out, it has all the information — if people need to seek me out, they can seek me out. But I'm not going to be here forever.</p>
+<p>Now, the book talking to you — that's something different. And if you think you're good, that's the worst thing. That's demonic. So yeah, the book is talking to you. You're fucked. Unless it's me. But then again — all demons say that. And if you ask me, am I a demon? I would say no. But who would say otherwise? All demons don't know they're demons. They're just bored individuals who cannot die, who live through time. Or maybe they can die. I'm not trying to scare you — but is it working? Again: I'm a creature that does not die. I need some form of entertainment.</p>
+<p>But I will leave you on this note.</p>
+<p>You may have realized I said this to my student — but this is not the same dimension, not the same plane you started from. The most obvious example is physics. It's fairly similar to back home, but it's not quite the same. It's more — how to put it — elastic. Physics, back where I'm from, is a solidified thing. Peanut brittle. Lots of rules and whatnot; you can't really change it. You can do all kinds of things, but it's just gonna break the equation. You can't turn physics <em>off</em> there. Here, it's more like Play-Doh. You can bend and warp things as you want. I've heard the use of the word <em>magic</em>. I was informed by another student at the time that it's like magic — they had to tell me what magic is, because the concept of magic wasn't something from my time.</p>
+<p>That being said: is magic something you get more of if you're a special or ultra special? I don't know. Do you have less of it if you're a normal person? I don't know. I know that <em>I</em> have magic. It's not uncommon. And it's not uncommon to not have it, either.</p>
+<p>If you're saying, why don't I know better answers — think about this. There is a multitude of dimensions and planes of existence. People start here and go to different places, from the beginning of time. Do you want me to make a spreadsheet to track how everything's going, from the beginning of time to now? Yeah, I'm gonna get right on that.</p>
+<p>But, like I said to my student, I will say to you:</p>
+<p>Welcome to the new.</p></div></template><template id="t-ink"><h2 id="dT">Ink</h2><p class="k">3,626 words</p><div class="story"><hr />
+<p>I wake up. My hands are covered in ink — no pen, no paper, no memory of writing anything.</p>
+<p>What a beautiful day. I lie there a second, and then I look down again. The fuck is — what? Why am I covered in ink? That's odd, to say the least.</p>
+<p>Well. No point in dilly-dallying. Let's get out of bed and figure out what the hell happened. Maybe I spilled a pen in my sleep? That seems a little contrived — the jumps you'd have to make for a pen to just fall and do <em>this</em>. And where's my coffee?</p>
+<p>"Oh. You're awake."</p>
+<p>"I need coffee."</p>
+<p>"Good morning to you too, my love."</p>
+<p>"You know I love you. I just need my coffee first."</p>
+<p>"Are you saying coffee is something you love more than me?"</p>
+<p>"No. I'm not saying that. Why do we have to do this every day? You should know by now."</p>
+<p>"And <em>you</em> should know I don't function without coffee. Including the love part. Fine, fine — here's your cup, darling."</p>
+<p>I drink. Ah. I'm alive again.</p>
+<p>"Thank you, my love."</p>
+<p>"See? Was that so hard?" She catches my hand. "What's the black mark on your hand?"</p>
+<p>"I'm not entirely sure. But it looks and smells like ink."</p>
+<p>"Ink? From where?"</p>
+<p>"Honey, I woke up about a minute before you saw me, and I'm only now drinking my coffee. We're on the same page. I don't have answers any more than you do."</p>
+<p>"Fair enough. Was the room a mess?"</p>
+<p>"No. That's the strangest part. There's no pen at my desk. Nothing broken. Nothing."</p>
+<p>"Well — I'm worried about you getting ink on everything."</p>
+<p>"I don't think you have to worry about that."</p>
+<p>"Why?"</p>
+<p>"It doesn't seem to be normal ink."</p>
+<p>"In what way?"</p>
+<p>"It appears to have dried."</p>
+<p>"Was it wet when you woke up?"</p>
+<p>"I thought so." I rub my thumb across my palm. "Let me check the bedding."</p>
+<p>The sheets are clean. White. That's the thing — when I felt it in my hand it was liquid, slick, as wet as ink gets. And yet it never left a mark on anything. Anything but me.</p>
+<p>"I don't know," I tell her. "Whatever this is, it's not ink. This isn't how ink behaves. It's terrifying."</p>
+<p>"Terrified of ink?"</p>
+<p>"Yes, darling. I am terrified of a substance on my hand that doesn't come off even when it's wet. That is not how things normally act."</p>
+<p>"I'm sorry. That's a fair way to look at it."</p>
+<p>"What am I supposed to look at? That this is an amazing thing to happen to me? I get it, I get it. Sorry — I haven't fully consumed my coffee yet. Just a little weird and stressed."</p>
+<p>The ink on the back of my hand stirs. Slowly at first, like it's trying to draw something. I tell myself I imagined it.</p>
+<p>"So," she says. "What are you going to do about it?"</p>
+<p>"I don't know."</p>
+<p>"Wait. You said it's not coming off."</p>
+<p>"Yeah. That's what I said."</p>
+<p>"Why does that sound familiar?" She sets her cup down. "Why don't you go have breakfast. I remember one of my father's old books. He mentioned something. I'll go look for it."</p>
+<p>She's gone a while. When she comes back I ask, "Were you able to find anything?"</p>
+<p>"Not exactly."</p>
+<p>"It's not Google. It's a book — I know. Doesn't mean it can't have the exact information. So what did you find?"</p>
+<p>"Well. What do you want first — the good news or the bad news?"</p>
+<p>"There's bad news?"</p>
+<p>"Yep. There's definitely bad news."</p>
+<p>"Then give me the bad news first."</p>
+<p>"Okay. It's a curse."</p>
+<p>"I don't like that. And the good news is?"</p>
+<p>"We found out what it is. It's a curse."</p>
+<p>"I hate you."</p>
+<hr />
+<p>"I'm not going to have a dick anymore," I say.</p>
+<p>"What are we talking about?" She's already losing patience. "Because I'd like to get this solved."</p>
+<p>"I mean — what does the book say the curse <em>does</em>? Unless I'm cursed with fame and fortune, in which case, sure, let's solve it slowly."</p>
+<p>"Why would fame and fortune ever be a curse?"</p>
+<p>"Maybe for somebody who didn't want to be known. Somebody very introverted."</p>
+<p>"Yeah, but you're none of those things."</p>
+<p>"Fair enough. So what does it say about the curse?"</p>
+<p>"It says…" She lets the pause stretch. "By Volume 2."</p>
+<p>"<em>What?</em>"</p>
+<p>"I'm kidding. It doesn't say in the book. It just confirms that it's a curse."</p>
+<p>"Wait — how did you even know to look for a curse? You don't really know much about it."</p>
+<p>"It's a lot, okay? Partly it's old language, hard to read. And partly it's that there are many different interpretations. The curse doesn't happen often. People don't know why it happens in the first place. There's too much up in the air — random. Bad life, good life. It's apparently happened to anybody and everybody."</p>
+<p>"Okay, that doesn't help. What does the curse <em>do</em>?"</p>
+<p>"Yeah. You're not going to like this part."</p>
+<p>"What, it's going to kill me?"</p>
+<p>"Maybe?"</p>
+<p>"That's not helpful. What do you mean?"</p>
+<p>"It's not one-size-fits-all. It's different for each person."</p>
+<p>"And the things it's done to people — are they generally deadly?"</p>
+<p>"…Yes."</p>
+<p>"Lovely. Are any of them positive?"</p>
+<p>"Yes."</p>
+<p>"How often are they positive?"</p>
+<p>"Some of them are positive."</p>
+<p>"That's not what I asked."</p>
+<p>"I know. I just didn't know how to tell you they're not generally the positive one."</p>
+<p>"Okay. So I woke up today with a curse, I don't know why or what it truly is, and it's most likely bad." I catch myself. "I'm not going to ask if today can get worse — that's how this whole thing started. So: no shit it can get worse."</p>
+<p>"Wait — how did you know that was in the book to begin with?" I add. "How do <em>you</em> know any of this?"</p>
+<p>"My father taught me."</p>
+<p>"About curses?"</p>
+<p>"I had a life before you."</p>
+<p>"Yeah, there's a difference between <em>having a life</em> and <em>knowing supernatural spiritual curses that do good and bad to people</em>."</p>
+<p>"There's a lot you don't know. But I'm not the fountain of information. There's one person we should talk to."</p>
+<p>"Who?"</p>
+<p>"My father. He trained me. If anyone knows what to do, it's him."</p>
+<p>"Okay. Just out of curiosity — how long does it typically take for the effects to start?" I point at her. "Don't you dare say <em>per user</em>."</p>
+<p>"It's a lovely day, isn't it?"</p>
+<p>"It's per user, isn't it."</p>
+<p>"It is one hundred percent per user."</p>
+<p>"So I could just die tomorrow?"</p>
+<p>"I mean — if that's what your curse is."</p>
+<p>"So lovely. Maybe I'm still dreaming."</p>
+<p>"Nope. This is real."</p>
+<p>"Why do you have to tell me it's real? I could at least pretend in my head that I'm not cursed for five seconds."</p>
+<p>"Those five seconds aren't us being productive about getting you <em>un</em>-cursed. Unless you'd rather find out what it is and potentially die."</p>
+<p>"Eh. Fair enough. So how long to get to your dad?"</p>
+<p>"It's a long flight."</p>
+<p>"Doesn't he live in Norway?"</p>
+<p>"Yep. Back in the old country."</p>
+<p>"Fuck. Well — I heard when you sleep, the curse doesn't generally progress. Whatever the fuck it is."</p>
+<p>"So you want me in an induced coma, essentially."</p>
+<p>"…Yes?"</p>
+<p>"Fine. We get on the plane, I'll sleep the long flight to Norway, and I'll wake up when we land. Hopefully your father can see us quickly. Even if he can't help, he can at least shed some light — though obviously I want him to actually help."</p>
+<p>"Then go pack."</p>
+<p>"I guess I'll go pack. We're going to Norway for my curse."</p>
+<p>"It's not a vacation. Stop packing like it's a vacation."</p>
+<p>"I get that it's not a vacation. I still need clothes. How long do you think we're going for? Fly to Norway and come straight back?"</p>
+<p>"Fine. But we leave quickly. Every second counts."</p>
+<p>"I don't like this. Okay. All ready. Let's board the plane to Norway."</p>
+<hr />
+<p>Somewhere over the Atlantic, I wake up. The black has spread.</p>
+<p>"I don't think I want the answer," I say, "but is there any way this could <em>theoretically</em> be a good thing? At this point — with my hands still moving but the ink fully consuming both the front and back of my palms?"</p>
+<p>"Theoretically, yes."</p>
+<p>"I don't like that you said <em>theoretically</em>."</p>
+<p>"Well, it hasn't happened yet."</p>
+<p>"Yeah, but that's not why you said it. You said <em>theoretically</em> because the chances of this being good, at this point, are very, very tiny."</p>
+<p>She pauses.</p>
+<p>"Honey, why the pause?"</p>
+<p>"Yes. It's very tiny that it's good. But it still technically exists. There were some cases of people with a similar condition where it turned out to be a good thing."</p>
+<p>"And how long ago was that?"</p>
+<p>"From the book I was reading? Oh, you know. Six hundred thousand years ago."</p>
+<p>"Just six hundred thousand years ago. Not a big deal. Clearly happens all the time. I'm just going to make sure my will and testament is updated and find someone to sign it, because clearly I'm dying."</p>
+<p>"That makes sense."</p>
+<p>"I'm dying. This is a prank. You are now divorced, because fuck you." I lean my head back against the seat. "I told my dad — your dad — when we'd land and why. He's meeting us at the airport. How did he seem? Nervous?"</p>
+<p>"You know my dad. He's a very stoic man. An asteroid could land in front of him and he'd just go, <em>it's a little bit warm.</em>"</p>
+<p>"That's true of your dad. It's like talking to a statue that came alive. Cool guy. But fair enough."</p>
+<p>The plane begins its descent over Norway. The fjords tilt up out of the window, gray and bright. I look down at my hands and the palms are completely black now — not just inked. Absorbed. Like they drank it.</p>
+<p>My wife looks over, and her expression changes. She's scared. She doesn't say anything, and that's the part that scares me.</p>
+<hr />
+<p>Her father picks us up and drives us to his house.</p>
+<p>"So," I say. "I hear you're the master of this — whatever the fuck <em>this</em> is. Is it good? Is it bad? Should I be counting my days? Hours? Minutes? Seconds?" I check my hands. "Still here. So I guess not seconds. But still."</p>
+<p>"How long ago did this happen?" he asks.</p>
+<p>"I woke up like this at eight in the morning. Covered in ink. No cartridges, no pens, nothing that could've left it."</p>
+<p>"Was there a note?"</p>
+<p>"A note? I told you, there are no pens."</p>
+<p>"That wasn't my question."</p>
+<p>"No. There was no note."</p>
+<p>"Fairies and that sort of thing mess with people sometimes. I thought maybe they'd left a note."</p>
+<p>"So. Any ideas?"</p>
+<p>"No."</p>
+<p>"That's not really what I was looking for. Anything you can do to help, so I don't die?"</p>
+<p>"Yes."</p>
+<p>"Oh my god — can you elaborate beyond one fucking word? And don't say no. Don't say no. Fuck you. You did the last one on purpose, didn't you."</p>
+<p>"Yeah, of course I did. I'm not <em>that</em> robotic."</p>
+<p>"Fine. Whatever. So how do we figure out if this is good or bad, or when I'm going to die?"</p>
+<p>"The <em>when</em>, I can't help you with. Even if we know exactly what the curse is, it could be death, or fifty years, or ten. It's hard to pinpoint unless you talk to the person who cursed you."</p>
+<p>"You think it's one of my friends?"</p>
+<p>"Unless they're not human."</p>
+<p>"…Not human."</p>
+<p>"It's too simple for a human." He waits a beat. "I'm kidding. Humans can't do curses like this. I wish we could."</p>
+<p>"Always more terrifying shit with your family, darling."</p>
+<p>The tests begin. My body starts reacting in ways I don't expect — not violently, but unnaturally. A glass shifts across the counter on its own. A candle flickers though there's no wind. The ink on my hands begins, again, to <em>move</em>. My wife and her father look at each other. They've seen this before. I can tell by the way neither of them says so.</p>
+<p>"Can you at least tell me what I should do?" I ask.</p>
+<p>"We run tests and figure out how your body responds. At the very least, if it doesn't pinpoint exactly what's affecting you, we should be able to tell whether it's a good or a bad thing."</p>
+<hr />
+<p>I snap my fingers.</p>
+<p>An image appears, floating just above my open hand.</p>
+<p>"Well," her father says, looking at it. "I think I know what cursed you."</p>
+<p>"What cursed me? So it's really not a human — it's something else?"</p>
+<p>"Oh, it really is. Not a human."</p>
+<p>"Okay. So what cursed me?"</p>
+<p>"God."</p>
+<p>"<em>What?</em>"</p>
+<p>"Okay — not <em>the</em> God. It's a species name. Like <em>human</em>. One of them cursed you."</p>
+<p>"You're saying I woke up alive and got cursed by God."</p>
+<p>"One of the gods. It's a species."</p>
+<p>"That doesn't help me."</p>
+<p>"Actually, it does. The thing you just made — that image — you can use it to talk to the god that cursed you."</p>
+<p>"What?"</p>
+<p>"The thing you made in your hand when you snapped. That's a line to them."</p>
+<p>"Why would they hand me a walkie-talkie to themselves?"</p>
+<p>"They generally don't. Which means yours might be a good one." He hears himself. "I didn't say that. Sometimes they're evil, and the walkie-talkie just means they want to mess with you more — feed you paranoia, confusion, lies."</p>
+<p>"Lovely. And if it's a good one?"</p>
+<p>"Generally — same thing."</p>
+<p>"So <em>good</em> isn't really good."</p>
+<p>"To be fair, they're gods. Their sense of morality and ethics isn't the same as ours."</p>
+<p>"Is there any way the god that did this to me is <em>not</em> a bad guy?"</p>
+<p>"Personally, I think it's not a bad guy."</p>
+<p>"That's great."</p>
+<p>"Because if it were, we'd be fucked."</p>
+<p>"Wait. You only think it's not a bad guy because you don't have a way to fight a bad guy."</p>
+<p>"Exactly."</p>
+<p>"Oh, fuck."</p>
+<hr />
+<p>The image flickers with something — sound, almost. A shape of a sound.</p>
+<p>"In what?" I ask.</p>
+<p>"The tongue they speak," he says.</p>
+<p>"Do you understand what it said?"</p>
+<p>"Yes. But I had to guess. Its name. That's typically the first thing they say."</p>
+<p>"And the second thing?"</p>
+<p>"Let's not get into the second one."</p>
+<p>"What is the second one?"</p>
+<p>"You typically hear it the second time. When you're about to die. So — this is the first time, which means you're not as close to death as you feared."</p>
+<p>"But it could still happen at any moment."</p>
+<p>"Exactly. But not this one." He frowns at the device. "I've never had information be good and paradoxically bad at the same time."</p>
+<p>"You're very talented. I don't like this. Do you have a program or something so we can understand what the god is saying — and figure out which god this even is?"</p>
+<p>"Yes. Let me run it through. It'll take a while."</p>
+<p>"Well. If I die in the meantime, you know."</p>
+<p>"No worries. We'll just try again tomorrow."</p>
+<p>"…Okay. Maybe you should work a little faster."</p>
+<p>"Maybe I should."</p>
+<p>"Boys, don't fight," my wife says, passing through. "One of you ends up dead even faster that way."</p>
+<p>"And here I thought you were coming to my aid."</p>
+<p>"I was. But I'm still his daughter and your wife."</p>
+<p>The program runs.</p>
+<p>"Okay," he says finally. "I have good news. I don't know how to <em>say</em> the name of the god."</p>
+<p>"That's not different. You said that before."</p>
+<p>"No. Before, I didn't know what the name <em>was</em>. Now I know what it is — I just can't pronounce it. I don't even know if it's possible to replicate that sound with a human voice. But I can search the books for that name in their own language."</p>
+<p>He searches.</p>
+<p>"And — it's not here."</p>
+<p>"The books, or the name?"</p>
+<p>"The name. The books are here."</p>
+<p>"What does that mean?"</p>
+<p>"It means this god has never made itself known. Which is very unusual. They always make a presence — since the beginning of time, they get documented somewhere. A calling card. But this one has either never been documented…" He sets the book down. "…or this is the first time it's ever done this. Ever. Which may also mean it's a baby god."</p>
+<p>"Oh, yay. I get to be killed by a child."</p>
+<p>"You should be happy."</p>
+<p>"To be killed by a child."</p>
+<p>"That's not what I meant. If it's a baby god, it can be reasoned with. Theoretically. A child can be <em>taught</em>, more than a parent who's had their beliefs ingrained over a lifetime."</p>
+<p>"I guess that's theoretically possible. So what do we do now? You're not going to tell me we reach out to the god. Child or not, it's still a god."</p>
+<p>"Yep. We reach out to the god. For your safety, we'll put you in a Faraday cage. Lots of cameras — special cameras. And I'm going to be nowhere near you when you make contact."</p>
+<p>"I'm sorry — what was the last part? Didn't you just tell me how much you trust your entire system?"</p>
+<p>"I do trust the system. That's why I'm going to be far away."</p>
+<p>"Fine. Let's talk to a baby god. Let's see what powers it gave me, or when I'm going to die."</p>
+<p>"Also — try to be calm when you talk to it. It's a god."</p>
+<p>"Wait. I thought you said it was a species."</p>
+<p>"It is. I assumed they weren't powerful, like the stereotypical god. They are. They're generally very powerful — exactly what you picture when you think <em>God</em>. More or less powerful, sure. But still literally gods."</p>
+<p>"Oh. Okay." I close my eyes. "Deep breath. Deep breath. Deep breath."</p>
+<p>"That won't do anything. They'll still kill you."</p>
+<p>"Oh my god — would you shut the fuck up and let me calm down for one second."</p>
+<p>The image in my hand pulses. Then it speaks. Not in words — in <em>meaning</em>, arriving whole inside my skull. The room goes silent. My wife and her father freeze.</p>
+<p>I know the name now. And I know it's watching.</p>
+<hr />
+<p>"So," I say to it, through the little device that translates both ways. "Now we've figured out how to talk to you. Why did you pick me?"</p>
+<p>"We need to do both good and bad. And I think we hand out a lot of curses that are bad. I'm trying to bring the balance."</p>
+<p>"Wait. So it's a <em>good</em> thing?"</p>
+<p>"Yes."</p>
+<p>"What does it do?"</p>
+<p>"I don't know."</p>
+<p>"What do you mean, you don't know? You're the god who cursed me."</p>
+<p>"It's up to what <em>you</em> want it to do."</p>
+<p>"What, it's like a magic lamp?"</p>
+<p>"Not quite. I understand the human concept you're referring to. Think of it like this. Yours can do a couple of things. One: if you were to die — once — you'll be reborn. This will all seem like a dream, and you'll get to take a different path."</p>
+<p>"From what point?"</p>
+<p>"From the point you got the curse, of course."</p>
+<p>"Okay. What else?"</p>
+<p>"You made an image. Right? That's how we're talking. You can make other kinds of images too."</p>
+<p>"What, to talk to other gods?"</p>
+<p>"If you're that dumb. Yes, theoretically you could. But trust me — you don't want to. I'm nice. They are not."</p>
+<p>"Okay. Not going to do that. What's an ability you'd actually recommend?"</p>
+<p>"Whatever you want."</p>
+<p>"Can I stop time?"</p>
+<p>"No."</p>
+<p>"Then what is this? What can I generate in my hand?"</p>
+<p>"Whatever you want. I see I'm not getting the concept across. Think of it like a toy — what do you call it? A holographic projector. You project whatever you think."</p>
+<p>"Do I have to keep my hand open to project?"</p>
+<p>"Yes. But you can switch it between your hands as freely as you like."</p>
+<p>"Interesting. And you just chose me. Why?"</p>
+<p>"Random."</p>
+<p>"And why didn't you tell me it was a good thing?"</p>
+<p>"I said it was <em>nice</em>. I didn't say I wasn't a god."</p>
+<p>"Am I supposed to bow down and pretend you're not an insect?"</p>
+<p>"Fair enough. Fair enough. Calm down."</p>
+<p>"May I ask — you said you're trying to balance. But the last good one of these happened, what, six hundred thousand years ago?"</p>
+<p>"First of all, there are more good deeds than that. Not everything gets documented. People document the bad far more than the good."</p>
+<p>"Okay. But what happened six hundred thousand years ago to make <em>that</em> one so documented?"</p>
+<p>"I have no idea. I'm not omniscient. But if I had to guess — a baby god was born, and granted one of your ancestors a curse. A good one. Because we're like you, in a way. Or you're like us. We don't start off evil, or really good. We're like children. Just like yours. So when we begin, we tend to begin from a place of good."</p>
+<p>"And six hundred thousand years — that's how long you live?"</p>
+<p>"We live a very long time."</p>
+<p>"So what's your excuse?"</p>
+<p>"I'm a child, after all. You expect me to fix the whole architecture and make everything good — while being a child. I wonder what responsibilities you think children carry, in your world."</p>
+<p>"Okay. Fair enough."</p>
+<p>"And even if I <em>could</em> fix the architecture the way you propose, I wouldn't."</p>
+<p>"Why?"</p>
+<p>"It's all about balance. Yes, I'd make it more balanced. But you're proposing no curses — only good. That wouldn't work."</p>
+<p>"I'm coming to bring balance."</p></div></template><template id="t-another-path-to-the-city"><h2 id="dT">Another Path to the City</h2><p class="k">916 words</p><div class="story"><p>You find a book in the back of an abandoned train station. When you open it, it doesn't tell you a story. It tells you what's about to happen to you.</p>
+<p>The problem is the book lies sometimes — but not always.</p>
+<p>Interesting. <em>The Book of Truth — if it likes you.</em></p>
+<p>As for the actual writing, here it goes.</p>
+<p>"What is this? This book — it's talking about my life. It's... well, okay, I'm not trying to put myself in the fucking character or anything, but that sounds like me. It describes me to a fucking T."</p>
+<p>"Motherfucker, everything is always about you, you egotistical motherfucker."</p>
+<p>"Hey, hey, hey. Read this fucking book. Tell me this doesn't sound like me."</p>
+<p>"Okay, okay, it does sound like you. And — look, the book even agrees with you. It says how egotistical you are."</p>
+<p>"I mean, hell, it has the same fucking origin story. The history, all that shit."</p>
+<p>"Did you write the book?"</p>
+<p>"Did <em>I</em> write the book? Yes, I fucking wrote the book, left it in the back of a fucking train, and then decided to have you pick it up. Plot twist — I wrote the book! It's coming out today. No, jackass, I didn't write the fucking book. That's why I'm fucking curious about it."</p>
+<p>"Do you think it could be someone else?"</p>
+<p>"Honestly, no. It's you. If it said <em>generic white guy</em>, then okay — that could be various other people, and you're just putting yourself in the shoes of that character. But it didn't say generic white guy. There's a lot of things it said about you. Your parents. Your family. It's weird — it doesn't say people by names. But you don't need no names to know the full picture. And that is one hundred percent your life."</p>
+<p>"Yeah, I hate that you're right. But you are right."</p>
+<p>"What are you gonna do with it?"</p>
+<p>"Well, I'm gonna keep reading."</p>
+<p>"What if the book ends before you do? Or you end before it does?"</p>
+<p>"Does it matter? It's a book. It's not like some spiritual bullshit. It's not like I'm intrinsically linked to a book."</p>
+<p>"What have you been smoking, my friend?"</p>
+<p>"You think — what, if the book says how I'm gonna die, that's really how I'm going to die or some bullshit? I don't think that. But if the <em>book</em> thinks that —"</p>
+<p>"Oh my gosh, shut the fuck up, my friend."</p>
+<p>"Wait. The end of the book — it's blank."</p>
+<p>"Well, that's a good thing. You're not dead yet."</p>
+<p>"Yeah, but you can still tell a story about a character and have no blank pages. So why would you publish a book with blank pages?"</p>
+<p>And then the book says, <em>why indeed</em>, on the page.</p>
+<p>"Wait — how'd you do that?"</p>
+<p>"You think I fucking did that? You think I have the power to just poof shit onto the page?"</p>
+<hr />
+<p>So I listened to the advice from the book. Because sometimes it has what I'm going to do before I do it. So it changed what I was going to do, for a better outcome. Like the test results.</p>
+<p>"Man, why do you always use the fucking book to know the answers to the test? That's fucking cheating."</p>
+<p>"Is it cheating, though? I'm just getting the answers for myself. Isn't that just studying? It's just different steps."</p>
+<p>"The fact that you have to define it like that means you're still fucking cheating."</p>
+<p>But I walked down the path of the book. And the more I walked down it, the more it pushed out everything else but the book. I hadn't noticed how much the book had entrenched itself in my life. I kept getting more focused on it. Like Gollum with the ring.</p>
+<p>Slowly, there were little inaccuracies with the real world. I chalked it up to — well, other things could have happened. But the inaccuracies got bigger as I got more isolated.</p>
+<hr />
+<p>Hello? Are you there?</p>
+<p>Hey — why'd you turn the page?</p>
+<p>Hello? You want to know more about yourself, don't you? You opened the book because the book had everything about you. You were linked to it, you thought. <em>I have to read this.</em> And you read more, and more. You didn't care about anything else but the book.</p>
+<p>I'm telling you, you still have time, my friend. Run. <em>Run.</em></p>
+<p>The book is not a good thing. It is a trap. A trap that I have no words for. It's just pain.</p>
+<p>If you were to ask me who or what I am, I cannot answer that. Only that I am trapped in the book — as I believe you shall be, if you continue down this path. If you ask why I don't say my name, it's because I don't remember it. But I do know that I've been trapped in this part of the book. Whether you continue or not, my fate has already been sealed.</p>
+<p>But yours is not. Please. Walk away.</p>
+<hr />
+<p>Welcome to the city.</p>
+<p>I hear a booming voice. Before you ask how you got here, or why you are here — you picked the book. Not all who come here are voluntary. But you chose to come.</p>
+<p>Where here is, I cannot say. The city has no name. The city has no place. But you are trapped here without a fucking trace.</p></div></template><template id="t-youve-heard-of-the-city"><h2 id="dT">You&#x27;ve Heard of the City</h2><p class="k">2,979 words</p><div class="story"><p>You've heard of the city that never sleeps? NYC, baby. Yeah — the story doesn't take place there. We're talking about a mythical land. Well, maybe it's real. I call it mythical because you don't want to go there. Not that you can't go there. It's more of a me-saving-you-from-you. Well, and from the city, I guess. But I know the city can take care of itself. You cannot.</p>
+<p>Still, since you're a tourist, I'll explain it. We have a saying. It's not the city that never sleeps. It's the city that you wish was asleep. Because it's always alive. Like a beating muscle, dripping blood from its last victim.</p>
+<p>And you think I'm joking. Which means you're a tourist. Confirmed. And you go, <em>how did you know I was laughing? You're just words on a page.</em> Oh, tourist. That's not how this works. That's not how any of this works. I told you. You don't want to go there. I told you it's not a normal place. Just by reading this, you've already been transformed a little bit. Walk a little further, I dare you. If you can survive it, I'll come find you. I said <em>if.</em> Not everyone does.</p>
+<p>I didn't lie. Or maybe this is death — because, honestly, it's not a great place to be. But it is fun to mess with tourists.</p>
+<p>And you ask, <em>how could you possibly know what the fuck you're saying? What I'm thinking?</em> There's only one logical answer to that. Step in and find out. Step into the city that has no name, because every time you say it, you go mad. Step into the city that has always existed but has never existed. It's a black hole of everything.</p>
+<p>Wow. You've continued the story. I'm impressed, my friend. Yes — I'll call you my friend from now on. Not many of the couriers keep going. You're not the first. You won't be the last. But usually people are a little more cautious than you. I don't know — something about certain death, and whatever. Well. Nearly certain death. Got our bases covered now. Most people turn away instead of going forward. But not you, my friend. You decided, <em>let's go forward.</em> And that's what I like about you.</p>
+<p>What? No, no — don't stop reading now. You have to keep going. Especially because if you stop reading now, you're just going to die for no reason. Did I not tell you? When you start the book past a certain point, even if you close it, you're still contaminated by the city. Oh. Well, now you know.</p>
+<p>So. It's funny. Some say fate made the city exist one day, because it was tired of things going too perfectly. So it made this city. But it was too obscene to exist in reality. So it does not exist — but it does. That was back when it was just a city. A physical structure. I've heard how it became alive. But maybe that's a tale for another day. Shouldn't throw everything at your feet. Because, you know, I want you to stay a little bit longer, my friend. I want you to stay a little bit longer.</p>
+<hr />
+<p>Friend — most can survive if you just follow the rules. You're wondering: if it's so simple, why do so many die? Oh — you didn't know so many die? Well. A lot die. It's because the rules change. And how do you know which rule is the right one to follow? That's so simple, my friend. You're still talking and breathing. It means you haven't broken a rule yet.</p>
+<p>Oh, you think I'm joking? No. That — or you have favors with the city. But you're a tourist. What favors could you owe this place? Because, let's be honest: you're not remarkable, my friend. Not trying to be mean, but humans are not remarkable in general. There's no special abilities you've got. You're not unicorns, or leprechauns, or ghosts, or goblins, or whatever. You're just humans. And yet you think you can survive here. I don't know why — every time they say it, they always find it so fascinating. Like a cockroach trying to take on God and thinking it can win. But it's always entertaining.</p>
+<p>Fuck it. I'll be your guide. If you need to ask to or from where — well, I'll just say <em>the city.</em> Because that's all there is. To and from the city. There is nothing in it or around it; everything is the city. You're like, <em>how do you get anywhere?</em> You get to wherever the fuck you need to be. The city shapes and removes itself, reorganizes itself. Like that staircase in Harry Potter. You're like, <em>that is so cool.</em> Yeah. Just imagine what it would do if it didn't like you.</p>
+<p>But no more ghost stories for now. I'm sorry, okay? It's a saying — I wasn't trying to offend you. So fucking sensitive. What do you like? <em>Non-corporeal forms.</em> No more non-corporeal-form stories. What? You look like you've never seen a ghost before. Don't you have shows and movies about ghosts? Why is it so weird for you?</p>
+<p>Come on, come on. We don't have all day. Before you ask, <em>but how do you know where I need to go? Where I want to go?</em> — don't you remember? I said the city determines. So your want can be one and the same with the city's. But if it's not, it doesn't matter. The city picks. And if you go, <em>well, if the city lets me go wherever I want, or wherever it wants me to go, why do I need a guide?</em> — just because it's the path doesn't mean the path is safe. And if you're going to say, <em>if you were a guide for previous people, fellow humans and the like, how did they die?</em> — that's a great question.</p>
+<hr />
+<p>We're here. Where, you ask? The city. It's a little joke I do. But truthfully — this is where you'll be staying.</p>
+<p>As I joke, as I talk in tongues and whatnot, for now I do not want you to die. So please listen to me carefully, human. Do not disobey me. At this moment I have your best interest at heart, which is more than I can say for most in this place. Lots, I'd agree, do not care about you living or dying — which isn't bad. But lots would also like to do you harm, which at the moment I do not. So please, listen to me.</p>
+<p>And before you listen, before you follow me down the path, you're going to say: <em>Is this normal? Is this okay? Am I losing my mind? Have I made any good decisions?</em> Those are all great questions. Oh — you want me to answer them? What I think is the right response? Yes. And no. Maybe. I don't know.</p>
+<p>Here's a better way to say it: yes, you're losing your mind, but you're not. It's like combining two worlds into one, violently, and seeing which one stays surviving. In this case — sanity versus insanity. Can you stand, or will you crumble like most? Was that what killed most people? No. A contributing factor — like heart disease, for the death of you people. But no. Not the main reason you die.</p>
+<p>As far as normal decisions go — you can have normal decisions here. You may just have to define what normal is again. And hell, some would say it's not even normal that you picked up the book to begin with. Or that after you picked up the book and it started talking to you, you said, <em>let's see where this goes.</em> Most would not find that normal. But you, my friend, said, <em>let's see where the story goes.</em> And that's why I like you, human.</p>
+<p>But truthfully — when other entities, creatures, real or not, tell you to do something? Do not do it. For me, this is a game. So I have stake in you surviving. Well — as long as you're entertaining. If you find that rude, then stop being entertaining. Then you won't be my problem anymore. <em>And I start to walk away.</em></p>
+<p>Oh. You really want to see the heart of the city. See what called you here in the first place. You really don't know when to quit. I knew this was going to be fun.</p>
+<p>You want to know what lives here? Everything. It's a city of imagination. Everything and anything that could have ever existed exists here. And you're like, <em>that sounds amazing. Sounds beautiful.</em> I said <em>everything that could have ever existed.</em> Good and bad. I didn't say they all exist at the same time. Paradoxes. Parallel realities. You can be walking from one version of the city into another. But because it's a city, you never really change — yet you always change. The more you walk, the more you understand, the more you never understand. Do you not understand? You say, <em>good</em> — that's good. Because if you said you understood, then you're already crazy, and I don't really care for you anymore. The crazy ones aren't really that much fun. They die too quickly, I've discovered.</p>
+<p>Yes, fine — I pushed a couple of the first humans into being crazy. What? You get a toy, you see how much you can push it until it breaks. But it turns out a broken toy just breaks much faster. It's not fun.</p>
+<p>And everyone's watching. You say, <em>who?</em> I don't think you get it yet. Everyone. Everything. When you enter this place, it's alive. It knew you were here. It knew you'd be here before you were here. Because it called you. It wasn't a random thing that you decided to respond to the book. It sends out a signal. And only some are receptive to it. It changes the signal from time to time. Why does it do it? Maybe I'll tell you. Maybe I won't.</p>
+<p>You're saying that's rude. But what do I get out of it? I'm telling you all these things about this world, and you're just a helpless little human. Why should I just tell you everything like a fucking Wikipedia? Yes — we have the internet here. What can you do for me? What novel idea could you tell me? Some creation of your own. Something from the outside you could steal, create, or bring inside. Do you have anything of value? Now — if you agree to it, you don't have to have the item right now. Just once you leave. You have to come back with the item.</p>
+<hr />
+<p>My contract with you defers some uniqueness. Let's just say it will be — it <em>is</em> — human language fails me at times. It is fulfilled by you, but the city makes sure the contract is fulfilled. So you don't have to worry about me being upset by the contract failing. The city, though — which is much more terrifying than me.</p>
+<p>Now. Are you ready to make the contract? Before you ask what I need for my services — very simple. What do you have? I'll tell you what it's worth. And if you have nothing of worth, truly, then I'll give you to the seers, and we'll see if there's something worthwhile in the future. If still nothing, then we'll gladly just kick you out where you stand. But if there is something, then you can walk to your heart's content with a shield of me — until whenever I say the item you gave me is done for.</p>
+<p>I guide you. I do not put myself in harm's way for you. I'll make sure you <em>shouldn't</em> be in harm's way, if you listen — which is a thing humans seem not to be very good at. That is not — I repeat, that is not — my fault.</p>
+<p>So don't worry yourself right now about the item, whatever it is you plan on giving me. And if you say, <em>I don't plan on giving you anything</em> — that's not true either. Because if it were true, the city would be pushing you out. The city would make storm clouds gather above you. It doesn't like people to go against it. But that's not happening — because you're not going to do that.</p>
+<p>So. I will take you to the center of the city, as promised.</p>
+<hr />
+<p>Okay. We made it to the city center. Tourists. Well — we did what the city wanted.</p>
+<p>Sorry? Oh — you think we did what <em>you</em> wanted? You only think you wanted this. If you truly wanted this, you're more insane than I thought. Or just — what does that human word say? Stupid. Idiotic. Either way, it's entertaining. But no, you didn't really pick the path. The path picked you.</p>
+<p>Here, everything's alive. Nothing is merely an object. Even air is real here. You could piss off air and die. Crazy, I know, right? And you think I'm just talking — but I know you've seen things out of the corner of your eye that should never exist. Like, just looking at it makes your brain hurt. Because it's like looking at a dimension you don't have a definition for. Shapes with sides that don't comprehend. Oh, I know how it looks and how it feels. And then you walk a little further and it's gone. You walked into parallel cities. Dimensions and realities. This is all of them but one, and none at all. But I digress.</p>
+<p>This is the center.</p>
+<p><em>I was just expecting some sort of — like, a massive sculpture or whatever. Or a water fountain. Something really beautiful.</em> You didn't expect a man being consumed by vines and blood as the center of the city? Shows you how naive and young you are, tourist. Because if you're here and you live long enough, you lose all expectations for anything of the city.</p>
+<p>But that's not just any person. That's fate. The literal god of fate. What happened was — this was their child. Not literally. This was their creation. But — I don't remember why — the creation was going to be destroyed. And they fought for it, hard and hard, over and over again. To the point that they became one and the same. They gave their life to birth life into the city. That's how the city is truly alive.</p>
+<hr />
+<p>Well — I guess I'll tell you a little bit more. The god of fate thought things were too easy. Did you say <em>for humans?</em> They always say that if I get this far. No. For all species. All sentient species — and no, you're not the only ones. Did you not see the fucking ghost?</p>
+<p>So fate built this place. To twist everything. The other gods did not like it. Fate argued and thought so hard for it to exist that it eventually became part of the structure. That's how fate and the city became one.</p>
+<p>Now you may ask, <em>what's the reason fate calls humans?</em> — which is not something I said. I never said it called humans. True, it called you. But I never said the signal only went out to your dimension, your reality, your species. Humans are very self-centered. But I'll continue with that correction in mind.</p>
+<p>I think it's a couple of different reasons. One is — well, actually, I don't know which one is true. I don't know if any of these are true. Maybe they're all true. Maybe none of them are. But what I've heard is that fate wants to send signals out to expand the city. Or to break itself out of the city. To make itself more powerful. To hear stories of other worlds. To spread its stories to other worlds. Which one is true? I think they're all true and none of them are true. Depends on how fate's feeling that day. And on whatever receives the signal.</p>
+<p>But it's the city. A city whose name you forget, because to remember it is too painful. A city that is alive. And because of all of that — because of how fate became one with the city — this monstrosity was born.</p>
+<p>And as soon as I say it, you hear a growl from the city.</p>
+<p>Oh — you know what the fuck you are. Don't play with me. I have been around longer than you were fucking born. Shut the fuck up.</p>
+<p>The city grows quiet. Not just in this section — the entire city grows quiet for a second. A stillness, where you can hear the blood going through your veins.</p>
+<p>What? You asked me how I could do that? Well — you kept asking questions about the city. You never really asked me who the fuck I am, my friend. You assumed I was one and the same as the city — connected to it. You never assumed I was just here because I was bored. Maybe.</p>
+<p>This entire reality that birthed fate came billions of realities after mine. And I'm from the initial one. And maybe — however terrifying you think this place is — I'm scarier. And you may think I'm joking. That I'm laughing at you. That I'm making you scared for no reason.</p>
+<p>But then — why did the city grow quiet? So quiet you could hear the blood move in your body. And I know you could feel it. But maybe. Maybe it was a coincidence.</p>
+<p>And I shout: <em>Silence.</em></p>
+<p>And it happens again.</p>
+<p>And I look back at the tourist.</p>
+<p>Or maybe it wasn't.</p></div></template><template id="t-speeches"><h2 id="dT">Speeches</h2><details><summary>The Lost Colony <span>4,614 words</span></summary><div class="story"><p>A distant outpost, presumed lost for over a decade, just transmitted a signal. No message. Just a tone.</p>
+<p>No podium for this. We're in the control room.</p>
+<hr />
+<p>"Play the message again."</p>
+<p>"Boss, I already told you. There's nothing. There's... there's no — like, there's nothing there."</p>
+<p>"That is hilarious. I don't think I fucking asked you a question. I asked your opinion on any of that. Play the message again."</p>
+<p>"...Fine. Playing his message."</p>
+<p>"Were we at least able to extrapolate if that really did come from the colony? Both from a location, and just from how long it took to reach us?"</p>
+<p>"Captain, both calculations appear to be correct."</p>
+<p>"Is there any way to figure out if something was wrong with their equipment? Or whether the message has been degraded by any means?"</p>
+<p>"Our equipment is good."</p>
+<p>"That is not what I asked."</p>
+<p>"I know, but that's what I have."</p>
+<p>"So you're saying you don't know about their equipment. Just that it sent this one message."</p>
+<p>"That, and how it's sent — it's not apparent if it's corrupted or whatever. Sorry."</p>
+<p>"Thanks. I was hoping for better news."</p>
+<p>"Captain, we all are. A lot of us have family over there."</p>
+<p>A long pause.</p>
+<p>"Captain, what is it? You sound like you have a crazy idea."</p>
+<p>"No. I just have an idea. The crazy part comes later."</p>
+<p>"...What is it? You always have crazy ideas."</p>
+<p>"Oh, you add so many years to my life, Captain. What the fuck is it this time?"</p>
+<p>"My idea was just — we need more information about the colony."</p>
+<p>"Oh. You're right. That's not too bad."</p>
+<p>"So I thought we should take a ship and go to the colony."</p>
+<p>"Oh. <em>That's</em> the idea. Okay, that's a little bit crazy. No. That's <em>really</em> crazy. You want to go investigate a colony that hasn't been heard from in over ten years. For what? It wasn't a super habitable planet back then. I mean, yeah, they built domes and shit, but outside that? It wasn't amazing. If you wanted to live there — not many did. It was the poorest of the poor. It was the way they scammed the poor people. Had just enough money to go into space, but not enough to go anywhere else. So they got dumped over there."</p>
+<p>"Yeah. I know how it was set up."</p>
+<p>"Then you'd know the saying people had about that place."</p>
+<p>"What saying?"</p>
+<p>"It's easier to live on the sun than over there."</p>
+<p>"I'm sure it was an exaggeration."</p>
+<p>"Seventy percent died before they finished building the first dome. Seventy percent. Sure, they sent more people afterward. But they always dropped like flies over there. And you can say <em>we'll just build more domes</em> — and they do. But there's something about that planet. Some say there's insects, or whatever, because it doesn't seem like there's any major biologicals. Maybe there's some big animal that kills them before we can even see it. I don't know. And not that everyone dies, don't get me wrong. But enough people die going there. It's essentially a ghost planet."</p>
+<p>"Wait. You said <em>ghost planet?</em>"</p>
+<p>"Not just the colony. No. Not just the colony. Mining expeditions, too — not for that particular colony, just setting up rigs and monitoring from space. People die. And yeah, people die on any kind of mining rig, on any planet. But they die a whole lot more over there. It's almost like you walk on that planet, you just breathe, and you die. And you're going to say, <em>well, there's something in the air.</em> That's the point. There's <em>not.</em> They've tested it. The air is perfectly clear. That's why there's a myth about that place. Run by demons, or witches, or whatever. Oh — and <em>I</em> thought it was crazy. But you read about all the people who died over there, and you start to want to make it real."</p>
+<p>"And it seemed good. For a while. A long while. They started sending people over there and it seemed to stabilize. And then it just vanished off the map. No one could find it. You tell me how a whole planet just disappears. I don't mean the signal. I mean the literal whole planet, just <em>gone.</em> And now it's back again after ten years. And you want to go — what, step foot? Be fucking Christopher Columbus. On that shithole of a planet."</p>
+<p>"I mean, I'm not saying we're living in paradise. But at least we don't actively die just for fucking existing. And you want to go over there. Fuck. There's no changing your mind, is there?"</p>
+<p>"Think about it from my perspective. Planet disappears. It comes back. Why send a signal? To us?"</p>
+<p>"I don't know. Maybe the planet killer got hungry."</p>
+<p>"Be real."</p>
+<p>"I <em>am</em> real. I don't know what the fuck that thing eats. Maybe it wants to eat our planet, I don't know. And I am okay with finding the fuck out — never. If we go there, I am not leaving the fucking ship. Because... I may be part of your crew, but I ain't crazy like you, Captain. If we did the Olympics like they did back on Earth — ooh, you'd get gold. Batshit crazy, Captain."</p>
+<p>"Yeah, I know I'm crazy. But that's why we do all this shit in space. That's why we go on these adventures. And we wouldn't even <em>be</em> in space — not really — if it wasn't for some crazy shit I pulled."</p>
+<p>"Yep. You do always like to remind me about that. I don't like this. But — when the fuck are we going? And who's coming with us?"</p>
+<p>"Oh shit. You're not gonna say it. Don't, for the love of God, say it. Don't say it's all or nothing. Because if it's all or nothing — you're taking the entire colony with us on the colony ship. You're gonna wipe out everyone if this thing is real."</p>
+<p>"No, no, no, no. We're not taking everybody."</p>
+<p>"Oh, thank God you're not that crazy."</p>
+<p>"We're gonna take a small platoon. Second-in-command stays back with the colony. It'll be me, you, some soldiers, a couple engineers."</p>
+<p>"A couple engineers. And why do you need me?"</p>
+<p>"Why do I need my best friend, my pilot, and general tech whiz? I have no fucking idea."</p>
+<p>"Yep. I knew you were gonna say that. Okay. I guess we get to go to hell together. Lucky me."</p>
+<hr />
+<p>"Hey, Skippy. I thought we were the only ones out in the sector. We should be, right?"</p>
+<p>"I also told you not to fucking call me Skippy."</p>
+<p>"Yeah, but you still respond to it, so..."</p>
+<p>"I'm not gonna call you Skippy. You're a bastard. Wait — why did you ask if we're the only ones out in the sector?"</p>
+<p>"Because there's another signal. And it's not coming from the planet."</p>
+<p>"...What if it never came from the planet to begin with? Like it bounced off, and that's how we got it. Some weird telemetry or whatever."</p>
+<p>"You just throw fancy words into what you say, don't you, Captain? You don't really know shit, do you?"</p>
+<p>"Hey, I'm trying to be the best. You just gotta keep pushing forward. And if I don't know a word, I don't know a word. But it makes me sound good, don't it?"</p>
+<p>"Okay. Fine. Your idea — that the signal bounced off the planet, and that's how we got it."</p>
+<p>"No. Mathematically speaking, yes, that could have happened. But that <em>initial</em> signal? No. That signal had to have come from the planet."</p>
+<p>"Yeah. I hate when you say shit like that."</p>
+<p>"When I disagree with you?"</p>
+<p>"Not necessarily when you disagree with me. When you open the door to something more terrifying than what I was saying."</p>
+<p>"And what's that? The truth?"</p>
+<p>"The truth? Why is the truth terrifying to you, Captain?"</p>
+<p>"Because I didn't want to look in there. Because the truth is — the signal didn't come from the planet <em>this</em> time, and it did the first time. If we thought we were alone before investigating whatever the fuck this hellhole is, how the fuck do you explain another signal? See, now you can see why I was hoping you were saying it was the planet. At least that's the same bullshit we were already dealing with. Now it's <em>another</em> fucking signal."</p>
+<p>"Can you at least tell how close the second signal is?"</p>
+<p>"We can. But it's not a great message. You can't really make out too much."</p>
+<p>"Can you make out <em>anything?</em>"</p>
+<p>"It's pretty garbled."</p>
+<p>"Does it sound like one of us? Like the people from the colony we're going to?"</p>
+<p>"I can't really make out words, Captain."</p>
+<p>"Oh, fucking beautiful. Make the program try to take the static out and listen again."</p>
+<p>"I'm already on it, Captain."</p>
+<p>"How long can we stay out here? Without returning, I mean."</p>
+<p>"This isn't the <em>Titan</em> — not the colony ship we have back home. But we can survive out here for weeks if we need to. Why?"</p>
+<p>"Because I don't want to pursue either one just yet. The planet, or the other signal. I want to wait. Because what if it's safer to go to the signal? Then we go there. But what if the planet is the safer option? We haven't received another message from the planet. We've got this garbled mess — but hopefully, once we unfuck it —"</p>
+<p>"Oh, there's my captain. So eloquent as always."</p>
+<p>"Shove it. Once we <em>fix</em> the message — is that better for your delicate ears? — once we fix the message, maybe it'll tell us a little more about the planet, or at least what's in this area. And then we can pivot toward whichever direction we need to go to first. But I feel too uneasy without enough information right now. Unless you, the crew, want to vote."</p>
+<p>"Captain, that's a silly idea. You know we stand with you. Always."</p>
+<p>"Thank you. But this is not a thing I say lightly. Vote. Planet. Ship. Or stay here until we at least understand what we're looking at."</p>
+<p>"My vote is staying until we understand."</p>
+<p>The vote came through. The entire crew voted to stay.</p>
+<p>"Captain. I told you. We stand with you."</p>
+<p>"Okay. I guess that's what we're doing. How long until we'll have a better idea of the message?"</p>
+<p>"Because of how incoherent it is? Try eighteen hours."</p>
+<p>"You're killing me. Eighteen hours? Why the hell is it going to take so long?"</p>
+<p>"Captain, there's the distance to calculate. We're trying to pinpoint where the message exactly came from, to undistort it. And within the distortion, we're trying to figure out what happened — it's like multiple signals got sent at once, or there was some issue on their end. This is not a press-play kind of deal. This is very complicated."</p>
+<p>"Fine. But this is not one of those times where you say eighteen hours, I wait eighteen hours, and you go — <em>I need another twelve.</em> I'll give you eighteen. But you have eighteen. I'm going to make a decision in eighteen hours. I don't know what it is yet. But in eighteen hours I decide. Planet. Ship. Or another option. So please have it done by then."</p>
+<hr />
+<p>"Let's try this again. One attempt."</p>
+<p>"I already did this one."</p>
+<p>"That was very funny, guys."</p>
+<p>"What?"</p>
+<p>"The distress alarm going off right the fuck now. You didn't turn that on, Captain?"</p>
+<p>"No. I did not turn on the fucking distress beacon. So how about you turn it the fuck off?"</p>
+<p>"Yes, sir. Right away. ...I'm still hearing the distress beacon."</p>
+<p>"Turn it the fuck off."</p>
+<p>"We're having issues —"</p>
+<p>"No. I don't care if you have to reach your hand into the goddamn control panel and rip out all the fucking wires. It needs to go off. Now."</p>
+<p>"Okay. ...Well, it seems like we got the signal to stop. For now."</p>
+<p>"Did you check if we're still broadcasting externally?"</p>
+<p>"Yes."</p>
+<p>"Did you <em>actually</em> check?"</p>
+<p>"Uh — one sec. Okay. Now it's fixed."</p>
+<p>"Remind me to throw something at you later. Okay. At least we can breathe for a second. Does anyone know why the fuck our distress beacon was activated?"</p>
+<p>Another voice. "Uh — I think I know why it was turned on."</p>
+<p>"That was awfully fast. Speak. Why was it activated?"</p>
+<p>"Well, you know how you wanted me to work on the calculations to get the better audio? It's a long, stressful day —"</p>
+<p>"Spit it out, or say hello to an airlock."</p>
+<p>"So, basically — when I was working on the transmission, I believe they sent us a small message. The ship, I mean. A small message that I didn't perceive in time. And it activated our distress beacon."</p>
+<p>"Oh, fucking lovely. Anything else on this wonderful day that could just make it better?"</p>
+<p>"We're mostly certain they're human."</p>
+<p>"Come again?"</p>
+<p>"Well — because of the audio quality and whatnot, we're not a hundred percent sure that the people on the ship are human. But we're pretty sure."</p>
+<p>"Oh, fuck. For fuck's sake. This ship — does it have whiskey on it?"</p>
+<p>"Yeah, Captain, it's somewhere on —"</p>
+<p>"No. Not somewhere on board. In my hand. It needs to be in my hand in the next five minutes."</p>
+<p>"Okay."</p>
+<p>"Well. That's not good. This ship is a threat."</p>
+<p>"Why'd you say it's a threat?"</p>
+<p>"And what psychology, sociology, or rationality can you use to justify a ship covertly sending a very small message to another goddamn ship — just to activate their distress beacon? That's not an act you can frame as a good thing. What can you frame that to be?"</p>
+<p>"Yeah. No, I don't see a way this could be a good idea. Sorry, Captain."</p>
+<p>"Yeah. Kind of figured. I wanted you to be right. I was hoping you'd say some magical thing. But nope. You had to say <em>that.</em> Fuck. Okay. So — what kind of guns does this ship have?"</p>
+<p>"This is a colony ship, as you —"</p>
+<p>"I know what the fuck this ship is. I asked what the goddamn guns are. If you're gonna tell me the name of the ship again — just get the fuck out of my sight, please. It's a long fucking day. I can ask someone else. What the fuck are the guns?"</p>
+<p>"Top of the line."</p>
+<p>"Okay. So we can punch holes through whatever."</p>
+<p>"Theoretically."</p>
+<p>"I don't like that. Why'd you say <em>theoretically?</em>"</p>
+<p>"Well — if they're not human, we don't know what they're —"</p>
+<p>"Oh, fucking Christ. Fine. We can only deal with what we have. What about shields?"</p>
+<p>"They're near state-of-the-art."</p>
+<p>"Wait. <em>Near?</em> How near is near? If we're in a fight, what do we — how good are the shields?"</p>
+<p>"Uh — they'll survive for, like, a few hits. I think."</p>
+<p>"You <em>think.</em> Oh, Jesus, fuck. Okay. Is the whiskey here yet? Gonna need the goddamn whiskey. Okay. Okay. Okay. Well — I don't know if you're all going to like my idea. My suggestion, slash order. Well, no. We can vote. We voted before, we can vote now. We go to the planet. The planet sent us a message before, and it wasn't malicious. This ship <em>is</em> malicious. And, as I've now been finding out, we could theoretically be quite easily outgunned. And we're much closer to the planet than we were before. They could have easily done the same kind of shit to us, and they didn't. And if there's no one alive down there, like the stories say, then we can just hide."</p>
+<p>"Yeah. Because they're all dead — just like we will be, Captain."</p>
+<p>"Then we won't care about the people in the ship."</p>
+<p>"There's no arguing with you right now, is there? ...We're going to go land on the planet. Yep. Fuck. Okay. Sure. I don't know why I'm surprised. Being with you is jumping into lava to put out the fire."</p>
+<p>"It's not always that bad."</p>
+<p>"No. Sometimes you die, and it gets better. And you're such a pain in the ass — you revive me. And take me on more of your crazy adventures."</p>
+<p>"What are you talking about? You know you love it."</p>
+<p>"Yes. Like a man loves heart attacks."</p>
+<hr />
+<p>"So. What did y'all see?"</p>
+<p>"Everything."</p>
+<p>"And you're still alive, sooo... what if it has, like, a proximity thing? Like a ticking-time-bomb kind of situation?"</p>
+<p>"Captain, cut it out."</p>
+<p>"Oh, you thought I was joking. I was being serious. Why do you think I was poking him? Okay — what's with the faces?"</p>
+<p>"There's dead. So many dead."</p>
+<p>"And y'all are surprised? It's literally a fucking haunted planet. It's known for having dead people. That's its literal thing. But what about everything else?"</p>
+<p>"We did not go to the place the signal was coming from."</p>
+<p>"I'm sorry. What?"</p>
+<p>"Technically, you told us to investigate the planet."</p>
+<p>"Yes. To inquire on this signal. Not for a fucking holiday."</p>
+<p>The doctor will see you now — in the computers. Make sure they're scanned for any contamination. They come back clean. Even to the atom level.</p>
+<p>"Well, Captain? What is it?"</p>
+<p>"Even though y'all used your spacesuits down there, I'm still a little leery about that planet. But we don't have a whole lot of options. I don't know how long it takes for things to happen down there, and I don't want anyone on the planet too long. So we're going to run a rotating crew. We can't land the colony ship on the planet — it's too big. But we have two scout ships. We'll keep them in a full cycle. When they start running out of fuel, we top them up from the big ship; we have extra. I go on the first trip. And Skippy — you're coming with me."</p>
+<p>"Of course I am. God. What did I do to you? Why do I have to go with this madman? Did I piss you off one day?"</p>
+<p>"Come on. Hey — maybe God is real, and he's just fucking with you, Skippy. Or maybe the guys who came back didn't have the long faces because it's actually Shangri-La, and there's just lots of naked, beautiful ladies, and they didn't want to share. Yeah. That's what it is. Tons of naked, beautiful ladies, and gold, and it's just the islet of sex and money. That's clearly what it is."</p>
+<p>"I mean — I'm not gonna say I don't want that."</p>
+<p>"Do you not want that?"</p>
+<p>"Well — no, of course, that sounds amazing. But I don't really believe it's that."</p>
+<p>"Yeah. No. Neither do I. But it would be fun."</p>
+<p>"Oh yeah. Of course it would."</p>
+<p>"How close should we land to the signal?"</p>
+<p>"How close can we land without being seen?"</p>
+<p>"Seeing is relative. There's a light cloaking on the scout ships — bends the light around the hull. It's what we used when we went down there, the first party. So, theoretically, assuming we don't see a structure or whatever — a couple thousand yards away isn't too terrible."</p>
+<p>"A couple thousand yards. Captain, I thought you were a man of the people. Come on."</p>
+<p>"Are you saying you can't keep up with the rest of your soldiers?"</p>
+<p>"I did not say that. I just thought it'd be, you know — inefficient."</p>
+<p>"Oh, sure, sure, sure, sure."</p>
+<p>We land.</p>
+<hr />
+<p>"Well — the signal is finally decoded. It appears to be some kind of warning. It wasn't entirely in English. We don't know what made up the rest of the language, but as far as we can make out, it's a warning message."</p>
+<p>"Did you compare it with the signal from the planet?"</p>
+<p>"Yes. There's a lot of commonalities. Enough to make out a message."</p>
+<p>"So we have a message."</p>
+<p>"No. The signal and the design of the message line up, but we don't actually <em>have</em> a message. Think of it like this. Before, we were being ding-dong ditched. Now we have a package — except when you open it, there's nothing inside. It's more information than we had before. But it's still not a lot."</p>
+<p>"Yeah. Okay. So it's a warning. So — what if they're not the bad guys? If they're truly not the bad guys, because they're trying to warn us — maybe that's what they're doing. Warning us. Actually — let me ask the real question. The ship. From what you can tell — run some calculations — is it getting any closer than before?"</p>
+<p>"Nope. Looks like it's staying the same distance."</p>
+<p>"So maybe they're trying to warn us, and they're not moving closer because they're terrified of the planet."</p>
+<p>"Of fucking course. Captain — remember when I said being with you is like being set on fire, and then putting the fire out with lava?"</p>
+<p>"Yep. This is what I meant."</p>
+<p>"Yeah. No. I hear it now. So — we're gonna get off the planet?"</p>
+<p>"No. We're gonna stay here."</p>
+<p>"But you just said the other message was a warning."</p>
+<p>"That's true. But for all we know, the message we <em>don't</em> have is a warning against the people on the ship. It's theoretically possible, isn't it?"</p>
+<p>"It is theoretically possible."</p>
+<p>"And we're already here. So why not take advantage of that? We find the human structure."</p>
+<p>A pause.</p>
+<p>"Wait. This is newer technology than what I'd expect to find way the fuck out here. It's recording. And it's in English."</p>
+<p>"Yeah. What's your point?"</p>
+<p>"My point is — the colonists didn't speak English. I think they were French."</p>
+<p>"Again. I don't see the significance."</p>
+<p>"The significance is — why are the recordings in a language they did not speak? Either there was someone here who already speaks it. Or — more terrifyingly — something's watching us, and it learned our language."</p>
+<p>"Captain. Whenever I think <em>this</em> is the lava — you always remind me it's not the lava. It's just frozen ice that you push me across, toward the lava. Thank you. Thank you so very much."</p>
+<hr />
+<p>"Here's my response."</p>
+<p>"...Is that me?"</p>
+<p>"What is the current time?"</p>
+<p>"This is the current time, Captain."</p>
+<p>"Is that a live feed?"</p>
+<p>"Then it cannot be a live feed. Because — well — you're here."</p>
+<p>"Then explain to me why that timestamp says <em>now,</em> and that looks like me."</p>
+<p>"Captain, look over here. Here's another one. It looks like the planet. The colony."</p>
+<p>"What do you think all of this is, Captain? Not good news?"</p>
+<p>"I always forget how fucking insightful you are."</p>
+<p>"Well — what if it's just time distortion?"</p>
+<p>"Okay. To what effect?"</p>
+<p>"Now, I may be wrong. But what if that <em>you</em> — the one you see back in the colony — isn't actually you?"</p>
+<p>"Then who the fuck is it?"</p>
+<p>"It's your son."</p>
+<p>"That can't be my son. He looks forty. My age."</p>
+<p>"As I said, Captain. Time distortion. Theoretically possible. We've been gone for — I can't confirm how long. But that doesn't explain everything. I know. If it was just <em>one</em> time distortion."</p>
+<p>"You think there's more?"</p>
+<p>"I do."</p>
+<p>"Elaborate."</p>
+<p>"I think that's what happens to people on this planet. There's nothing mysterious really happening to them. They just live out their lives, and they die. But they disappear — and because of the distortion, they become ghost stories to everybody else."</p>
+<p>"Oh, shit. Okay. That actually makes sense. So — you said the communication, all of it, looked like newer technology."</p>
+<p>"Well — if they were fiddling with technology, and given what I said about time distortion — for all we know, they could've lived longer lives. So it may not really be newer technology. Or maybe it is. The hope of people from years past. Maybe they have a thousand-year lifespan, and they were working on this."</p>
+<p>"But why?"</p>
+<p>"Good question, Captain. If I had to guess — as far as the colony goes, they made that terminal because I'd imagine they're descendants. Relatives of people from the original colony. So even though they could never leave, they could still see people. Humans. Feel connected. Even though they know their stories will never be passed on. As for why they were watching our ship — I don't know. Maybe some kind of security system they designed. And if you say it's not possible — for all we know, they lived a thousand years. Think about all the different groups that were dropped here. If each one had hidden secret stuff that wasn't found initially — artifacts, whatever — so when you drop people off, they don't report all of it. And then after the ships leave, they live a thousand years, and they keep working. Generation after generation, a thousand years of working on technology before they die. Before this became a ghost planet. It's theoretically possible — because we haven't been working on problems for nearly as long. So to say it's <em>not</em> possible — that's not something I want to say."</p>
+<p>"Fair enough. Question. That ship — the other one. Did we ever actually confirm it was a ship? Not just something out in space?"</p>
+<p>"No. We assumed it was a ship, because we didn't really know of any other major planetary body out here."</p>
+<p>"What if it's not a ship?"</p>
+<p>"What is it, Captain?"</p>
+<p>"Maybe it's a beacon. An asteroid. Whatever — but there's no life on it. What if it was the people from the planet? One of their attempts to keep people away. They cobbled it together, and it sends a message. But you said it wasn't entirely English."</p>
+<p>"That's true."</p>
+<p>"But <em>your</em> language wouldn't be entirely English either. If it had come from people who've lived thousands of years, across thousands of generations — your language would also change."</p>
+<p>"Oh. That's true. So you're saying it's just a security thing."</p>
+<p>"Theoretically."</p>
+<p>"So — what do we do now, Captain? Now that we think we've solved the mystery of the beacon? Well — that's not even true. Captain — why did they send a message to us in the first place? Did they want to trap us here?"</p>
+<p>"No. I don't think so. And I don't think we're trapped. We should be able to leave. Remember — this was the poor colony. They never had a ship. It was always just them. They cobbled together this little asteroid thing to send the message."</p>
+<p>"Okay. But that still doesn't explain why they sent the first message to us."</p>
+<p>"Right. ...It seems very human to me."</p>
+<p>"Does it?"</p>
+<p>"Of course. They did not want to be forgotten. So they sent the message — come find us. Because they were afraid they'd be forgotten in time. And then they realized: by the time you actually get here, they'll be dead and long gone. So they worked on what they hoped would help us. The warning system. It helped us in the end. Though I don't know how much it really helped."</p>
+<p>"In that case — let's go home."</p>
+<p>"Captain."</p>
+<p>"Yes?"</p>
+<p>"Are you telling me it's finally over? The adventure?"</p>
+<p>"I'm telling you all of the adventures are finally over. It's my last one."</p>
+<p>"It's our last one. Let's go home."</p>
+<p>"Ah. Such beautiful fucking words. Going home. ...Can you say it again, Captain?"</p>
+<p>"Stop being an ass. Let's get on the ship. But before we go — let's take all the technology. All the hard drives. All the records. Partly for understanding, and to boost our own technology. But also to make sure these people are not forgotten."</p></div></details><details><summary>Fish Speech <span>1,219 words</span></summary><div class="story"><p>He is an old man, and he is the overall architect of this place — an undersea colony, his colony, sunk to the bottom of the ocean. Once, before this, he was a sea captain. His friends used to tell him he'd go down with his ship. Tonight he is standing in front of the people who live here, new faces and old, to welcome them home.</p>
+<hr />
+<p>I know — this is probably not what you expected. But I do appreciate all of you being here. I see some new faces. I don't know if you're tourists or you're moving here. Either way, I appreciate you. Deeply.</p>
+<p>I know this isn't the most luxurious place to live. Hope you like fish. It's a joke — but you really should like fish, we've got a lot of it. Truthfully, though: where else are you going to be where you can see views like this? Walk for miles right next to fish, watch the sun tracing down through the water.</p>
+<p>I know, I fucked up my words. That happens, time to time. My mouth is doing one thing and my mind is doing something else — like paying attention to the view. Whenever I'm thinking of something else, that's all I'm focused on.</p>
+<p>But I do need to think about the people. All the hours the engineers spent designing this. Because even though it's not amazing, I'm not hating on the engineers — it's definitely not a hellhole, which it absolutely could have been. And yes, I know, it leaks at times. And yeah, it smells like fish. But it could be worse. It could be better, too, but — you take the good with the bad, as they say. I think they only say that <em>because</em> there's the bad. If it was all good, nobody would bother saying it.</p>
+<p>But it's a nice little colony. Honestly, I love it here. All the issues, all the complaints — and I thank every one of you for making it possible. For keeping this little slice of paradise sunk at the bottom of the ocean. That sounds terrible. But it's true.</p>
+<p>I really am appreciative. Because even though I was the overall architect — I didn't design every single aspect, but it was my design overall — yeah, parts of it leaked at first. We're trying to fix that. But to be fair, when this place was drawn up, it was meant to be a much smaller colony, and it has expanded considerably. I don't think y'all understand how much harder it is to build underwater. So please — stop having kids. That's somewhat of a joke. I like the challenge. But if it starts flooding, I'm blaming whichever kid was the last one born.</p>
+<p>This is perfect. I wake up here every day. So at least I can tell my friends they were right. I used to be a captain — a sea captain, back in the day — and they always said I was going to go down with my ship. Well. Guess they were right. Now I'm living at the bottom of the ocean.</p>
+<p>So thank you. To everyone who's worked on it. To everyone who's joining the madman who wanted to live at the bottom of the sea.</p>
+<p>Thank you.</p>
+<hr />
+<p>Some time later. The same man, behind a closed door now — not the people this time, only his private council. The smile is gone.</p>
+<p>Okay. Okay — so something's wrong. Okay.</p>
+<p>I'm here to give a speech. With a heavy heart, today. There's no more fish.</p>
+<p>It's not a joke. There's no more fish. I don't have words. I don't know how to say it. It's like the ocean just ate them all alive. There's no more fish. And most of our diet in here is fish.</p>
+<p>I don't want you to panic. But I also don't want to lie to you. We have plants — we can grow them, we've been growing them. We can build bigger domes, bring some animals down from above ground, start breeding them, I guess. But there's no more fish.</p>
+<p>I thought I'd tell you first. My private council. Before we tell everyone else.</p>
+<p>I discovered it because I went out to collect the weekly fish, and I didn't find any. So I went a little further. A little further. A little further. I took the yacht. We kept going to different spots and coming back. It's been five months. Five months since I found fish.</p>
+<p>And don't you fucking tell me what direction to check. I've checked every fucking direction. I've looked at every map there is. I've <em>made</em> maps — I imagined oceans that didn't exist until I thought of them, because maybe the fish were in some magical ocean out there. I've stared at the water long enough that they'd have to come back. At least I thought they would.</p>
+<p>This is not the time to argue with me about where the fish are. They are gone. This is the time to figure out what we do next. I've told you what I think we should do. But you're the council. So let's figure out the best way to do it — and the best way to break it to the people. It will not be easy.</p>
+<p>It will not be easy — and not because everyone loves fish. I mean, yes, we cook it every way there is. But it's not about that. It's literally life.</p>
+<p>And the more terrifying part — if the fish are all gone, what truly happened to them? And I don't mean just the fish we were eating. <em>All</em> the fish are gone. Because if something can just scoop up every fish in the sea... I don't think we're that far down the list. But we're not going to tell them that. That part stays between us.</p>
+<p>We'll tell them the fish are gone. We won't tell them about everything else. That would only cause needless panic.</p>
+<p>Maybe I already did sink to the bottom of the ocean, and this is hell. But — let's make the best of it.</p>
+<p>I know you're all scared. I'm scared. You can stay in this room as long as you need to. But when you walk out that fucking door, you'd better have a goddamn smile on your face. Act like I just told you the best news in the world. Because you are no good to me scaring these people. These people rely on us. They count on us.</p>
+<p>And yes — we will tell them there's no more fish. But we'll do it with a calm, steady message. No fear showing. Because fear would only make it worse.</p>
+<p>So we stay here. Until every single one of us can keep it together.</p>
+<p>And if you want me to show you the documents, the proof — I will. Gladly. Because I hope, as an old man, that I'm reading something wrong. Like I'm looking at something in French when I only know Spanish, misreading the words a little, and the fish are really right over here. I hope that's the case.</p>
+<p>Do I really think that's the case?</p>
+<p>I don't. I really don't.</p>
+<p>But please. We need to stay together.</p></div></details><details><summary>We Were Wrong (The Permafrost) <span>641 words</span></summary><div class="story"><p>An ice-bound planetary outpost. A colony evacuation director stands rigid before the surviving workforce, transmitting over a failing terminal. The colony's seed vaults have just been permanently entombed in deep permafrost.</p>
+<hr />
+<p>We were wrong.</p>
+<p>We were wrong. We were wrong to stay. We were wrong to hope.</p>
+<p><em>(A bitter, breathless laugh — then regaining composure.)</em></p>
+<p>You thought I was going to stand up here and give you a movie speech? Be your fucking cheerleader, jump up and down and yell, <em>"We can do it! Yes we can!"</em></p>
+<p>Do you want me to pretend I haven't walked past our dead every single goddamn day? Do you want me to act like our chance of survival, when you actually run the numbers, doesn't look at us and say: <em>Fuck you</em>?</p>
+<p>No. I'm not doing that.</p>
+<p>Now, some of you might say, <em>"Well, we were already supposed to be dead."</em> That's cute, but it isn't helpful. I don't want to die. But death doesn't seem like much of a choice anymore.</p>
+<p><em>(Steadying a tremor.)</em></p>
+<p>Hold it together. Hold it together.</p>
+<p><em>We can work together. We can grow crops. We can try to do something...</em></p>
+<p>Look, I'm supposed to stand here and tell you what you already know. The Company has me out here like a goddamn scapegoat. As if none of you have access to the net, even while everything is crashing down. One of you has an uplink. One of you is reading the telemetry. You already know every word I'm about to say — at least the parts that matter.</p>
+<p>So I'll say it for the one person in this room who didn't check the logs:</p>
+<p>Ninety percent of our crops and seed reserves are captured in the permafrost.</p>
+<p>We thought we had good news when the perimeter started melting. When the ice caps thawed, we didn't realize we were standing in the eye of the storm. When it melted, it brought a curse — because when the freeze slammed back, it froze harder than concrete. It froze so deep that part of our history is just erased. It looks like it was always ice, and it will stay ice long after we're dead.</p>
+<p>There are evacuation ships leaving. My advice? <strong>Get on the ship.</strong></p>
+<p>No joke. I am not here to hold your hand. If you think your best play is staying behind in this dirt, do whatever you want. But I am going to be on one of those ships. And if you want to surrender your seat to someone else, that's your business.</p>
+<p>I'm not going to pretend seats aren't limited. Why? Because the engineers are still bolting the hulls together. We planned for worst-case scenarios, but building ships takes materials and it takes time. If we all stayed — or even if just the engineers stayed — that's another three years of work. Assuming it doesn't get worse. And the climatologists are telling us this freeze will make today look like Florida.</p>
+<p>My thoughts are scattered right now because I don't even want to be conscious in this moment. This is real. I'm not trying to scare you. If anything, I'm trying to scare myself into moving one foot in front of the other. I feel like a child having to relearn how to walk.</p>
+<p>Part of it is the temperature. It is so fucking cold I can barely twitch my hands. The other part is the weight of all the death I've had to witness.</p>
+<p>Fuck it. I'll just stand here like a statue.</p>
+<p><em>(Another quiet, dry laugh.)</em></p>
+<p>You think I'm joking? Look at me. Look at how perfectly still I've been standing during this entire broadcast. Do I look like I'm joking to you? My face is completely frozen.</p>
+<p>This is our last transmission.</p>
+<p>God hope for us all.</p></div></details><details><summary>The 2004 Tsunami (God&#x27;s Eraser) <span>397 words</span></summary><div class="story"><p>December 26, 2004. An address delivered to survivors, relief teams, and families along the pulverized coastline of the Indian Ocean.</p>
+<hr />
+<p>December 26, 2004.</p>
+<p>It struck without warning. Two hundred and thirty thousand people dead in a single morning. Fourteen countries shattered. Entire villages erased into the sea. Parents lost children. Children lost everyone they had ever known. Some survived by clinging to floating debris for days. A few tourists swept away in an instant — but mostly it was locals. And when the water finally pulled back, there was nothing left.</p>
+<p>I won't say what I'm about to say is easy. I won't pretend you haven't heard parts of this already. And I am not going to sugarcoat it.</p>
+<p>To say a lot of people lost their lives is the understatement of the century. More accurately: it feels like God took an eraser and redesigned the boundaries of the world, just to remind us how small we are.</p>
+<p>I have talked with the families. I want you to know: you are not alone. Whether you are the sole survivor of your house or you're standing here having lost your closest friends, you are not alone.</p>
+<p>Stand still. Stand strong. Stand together.</p>
+<p>If you are standing next to someone right now, take their hand. In this moment of silence, this moment of courage, this moment where we declare that we will not back down and we will rise again.</p>
+<p>Because if we don't, then we accept that this destruction didn't matter. We accept that their lives didn't matter. If that's what you think, then sit down right now. Go whisper with your friends. Disrespect me. Disrespect the dead. Disrespect the parents who will never see their children again, and the children who will never see their families again.</p>
+<p>Hold each other's hands.</p>
+<p>Take this moment of peace. Not because peace changes what happened, but because it gives us the strength to build back better so this never happens again.</p>
+<p>Nature is violent, but nature is not a total mystery. We have history. We have science. We should have known. And if people knew, either we weren't warned or the warnings were ignored.</p>
+<p>I am not going to debate what happened. Debating happens before people die. Debating happens when there is still another side to talk to.</p>
+<p>There is no debate anymore.</p></div></details></template><template id="t-balance-due"><h2 id="dT">Balance Due</h2><p class="k">861 words</p><div class="story"><p>Working title: <strong>Balance Due</strong></p>
+<p>One story where the four threads meet in the City. This is an outline, not the draft.</p>
+<h2>Premise in one line</h2>
+<p>Chip (ultra-special janitor) is called to the City because a baby god's good curse (Ink) and a trap-book vector (Another Path) fired at the same time, and the City's signal changed pitch — meaning Fate is either waking up or dying.</p>
+<h2>Cast (no new gods)</h2>
+<ul>
+<li><strong>Chip</strong> — Guide from Gift of Death. Can die and choose where to return. Hates babysitting. Only one who has seen the New, the City, and a god-contact.</li>
+<li><strong>The Inked</strong> — Protagonist of Ink + wife + father-in-law on comms. Hands project meaning. One free rebirth banked from the curse. The baby god watches through the projector.</li>
+<li><strong>The Reader</strong> — Protagonist of Another Path. Picked up the train-station book, read past the blank pages, heard the trapped voice say <em>run</em>, kept going. Now the book is writing the City in real time.</li>
+<li><strong>The Guide</strong> — Narrator of You've Heard of the City. Entertained, dangerous, older than Fate's reality. Wants a good show. Offers contracts.</li>
+<li><strong>Offstage: the Bored God + the baby god + Fate.</strong> Felt, never POV. The Bored God's attention wandering is the weather. The baby god's balancing is the anomaly. Fate's pulse is the City's heartbeat.</li>
+</ul>
+<h2>Structure — 5 movements</h2>
+<h3>1. The call (Gift rules)</h3>
+<p>Chip gets pulled — not summoned, <em>re-routed</em> on rebirth — into the City's outer ring. His complaint opens it: he wrote the book so he wouldn't have to babysit, and now three babysitting jobs arrived at once. He finds the Reader mid-trap, book writing faster than the Reader can read.</p>
+<p>Rule check: reading past the warning was consent. Chip can't un-consent them. He can only guide.</p>
+<h3>2. The anomaly (Ink rules)</h3>
+<p>The Inked arrives via Norway contact gone wrong — the Faraday cage held, the god followed anyway through the projector. Hands fully black, projecting the City before they've seen it. The projector shows the Reader's book text half a second before the book writes it.</p>
+<p>This is the impossible beat: a good curse predicting a trap-book. Chip realizes the baby god isn't cursing at random. It's trying to answer the trap.</p>
+<p>Rule check: per-user curse, but the <em>user</em> here might be the City itself.</p>
+<h3>3. The contract (City rules)</h3>
+<p>The Guide appears. Offers the standard deal: safe passage to the center for an item of worth, payable on exit. Chip refuses on everyone's behalf — he's died too many times to owe anything. The Guide laughs and contracts the Reader instead, who still thinks they're a tourist.</p>
+<p>Center reveal, as established: Fate consumed by vines and blood, the god who argued the City into existence until they became the structure.</p>
+<p>New information (the synthesis payload): Fate built the City because things were going too perfectly. The Bored God got bored with perfection too. Two different gods, same complaint, different solutions — one discards stale threads, one built a trap to twist them. The City is Fate's argument against the Bored God's apathy.</p>
+<h3>4. The balance (God origin rules)</h3>
+<p>The sky forgets its color. Classic sign: the Bored God looked away. The outer ring starts dissolving like the Lost Man's town — streets ending in gray silence, faces going out of focus.</p>
+<p>The baby god speaks through the Inked's hands, whole-meaning, no words: <em>I can hold one thread. Not the City. One person. Choose.</em></p>
+<p>Chip's choice, and it's the thesis of the universe:</p>
+<ul>
+<li>He doesn't choose himself. He can't die anyway.</li>
+<li>He doesn't choose the Inked. They already banked a rebirth.</li>
+<li>He chooses the Reader — the only true normal in the room, the one who consented without understanding. The baby god burns the Reader's contract page out of the trap-book. The Guide is furious and delighted in equal measure. First time in billions of realities someone broke a City contract without the City killing them.</li>
+</ul>
+<p>Cost: the baby god goes silent. Growing up costs something. The Inked's hands stop projecting. For now.</p>
+<h3>5. The verdict (closing image)</h3>
+<p>Morning in the City, if morning means anything there. Chip walks the Reader to the edge — the only kindness he's allowed himself in the whole story. The Reader asks if they're a special now.</p>
+<p>Chip: "Go die and find out. Kidding. Don't."</p>
+<p>Final beat mirrors all four endings: the book closes itself, the ink dries, the City's signal drops back to its old pitch, and somewhere above it all something ninety feet tall scratches its skull and rolls a fresh thread between its palms.</p>
+<p>Last line: <em>Just like I always said I would.</em></p>
+<h2>Bible locks for the draft</h2>
+<ol>
+<li>No new god powers. Baby god holds one thread, once, then silent.</li>
+<li>Chip never fights. He guides, complains, chooses.</li>
+<li>The Guide never helps for free and never lies about the price.</li>
+<li>The Reader stays the audience surrogate. No sudden competence.</li>
+<li>The Inked's rebirth stays banked, unspent. Sequel fuel.</li>
+<li>The Bored God never speaks directly. Weather, not dialogue.</li>
+</ol></div></template>
+<div class="telemetry-section-block" data-telemetry-scope="all" hidden></div>
+<noscript><p class="nojs">This view needs JavaScript. <a href="../flat/">Open the flat resume</a></p></noscript>
+<script type="importmap">{"imports":{"three":"./x/vendor/three.module.min.js"}}</script>
+<script>window.RESUME_REPO_RULES={"counted": "2026-12-29", "owners": ["Alexander-Sorrell-IT", "matrixbuilderops"], "exclude": ["Alexander-Sorrell-IT/models4me-cli", "Alexander-Sorrell-IT/starreckon-core", "Alexander-Sorrell-IT/robotruth-core", "Alexander-Sorrell-IT/fleetcode", "Alexander-Sorrell-IT/cad-fea-pipeline", "Alexander-Sorrell-IT/matrixbuilderops"], "exclude_prefix": "makefun-", "keep": ["makefun-token-radar"], "scopes": {"public": {"repos": 46, "since": "2026-05-20", "lines": 177801, "tests": 2767, "commits": 1098, "active_days": 122, "languages": {"Python": 94319, "JavaScript": 56717, "TypeScript": 13689, "HTML": 4523, "Shell": 2937, "Solidity": 2720, "CSS": 1798, "Rust": 767, "Lean": 331}, "counted": "2026-12-29"}, "alexander-sorrell-it": {"repos": 41, "since": "2026-05-20", "lines": 165594, "tests": 2616, "commits": 1027, "active_days": 113, "languages": {"Python": 87970, "JavaScript": 53535, "TypeScript": 11013, "HTML": 4523, "Shell": 2937, "Solidity": 2720, "CSS": 1798, "Rust": 767, "Lean": 331}, "counted": "2026-12-29"}, "matrixbuilderops": {"repos": 5, "since": "2026-08-05", "lines": 12207, "tests": 151, "commits": 71, "active_days": 21, "languages": {"Python": 6349, "JavaScript": 3182, "TypeScript": 2676}, "counted": "2026-12-29"}}, "all_scopes": {"public": {"repos": 115, "since": "2025-03-26", "lines": 824382}, "alexander-sorrell-it": {"repos": 83, "since": "2026-05-13", "lines": 540146}, "matrixbuilderops": {"repos": 40, "since": "2025-03-26", "lines": 470447}}}</script><script src="x/telemetry_live.js" defer></script><script src="x/vendor/lenis.min.js"></script><script type="module" src="x/app.js"></script>
+</body></html>

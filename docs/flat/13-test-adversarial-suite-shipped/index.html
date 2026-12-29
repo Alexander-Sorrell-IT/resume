@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13-Test Adversarial Suite, Shipped-Byte Ladders &amp; CI Verification · Alexander Sorrell</title><meta name="description" content="13-Test Adversarial Suite, Shipped-Byte Ladders &amp; CI Verification"><meta name="theme-color" content="#06070a">
+<link rel="canonical" href="https://alexander-sorrell-resume.pages.dev/flat/13-test-adversarial-suite-shipped/">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg"><link rel="stylesheet" href="../site.css"></head>
+<body style="--c:#e5a62e"><a class="skip" href="#main">Skip to content</a>
+<header class="bar"><a class="me" href="../">Alexander Sorrell</a><nav aria-label="Pages"><a href="../break-it/">Break It</a><a href="../prove-it/">Prove It</a><a href="../build-it/">Build It</a><a href="../imagine-it/">Imagine It</a><a href="../reports/" aria-current=page>Reports</a><a href="../resume/">Resume</a><a href="../../contact.html">Contact</a></nav>
+<div class="view" role="group" aria-label="View"><span aria-current="true">Flat</span><a href="../../explore/" data-3d>3D</a></div>
+<details><summary>Menu</summary><nav aria-label="Menu"><a href="../break-it/">Break It</a><a href="../prove-it/">Prove It</a><a href="../build-it/">Build It</a><a href="../imagine-it/">Imagine It</a><a href="../reports/" aria-current=page>Reports</a><a href="../resume/">Resume</a><a href="../../contact.html">Contact</a></nav></details></header>
+<main id="main"><a class="up" href="../reports/">Reports</a><h1 class="long">13-Test Adversarial Suite, Shipped-Byte Ladders &amp; CI Verification</h1><article class="read"><p>Rather than guessing whether a benchmark is shortcut-free, every iteration of <code>absence-ledger</code> was gated by automated adversarial probes, shipped-byte window/insight cliff ladders, and multi-stage CI verifiers.</p>
+<h2>1. The 13-Test Adversarial Verification Suite (Tests A–M)</h2>
+<p>Audited during the generator redesign to confirm that signal exists in the medium, that raw learners and range/parity heuristics fail cleanly, that the claimed value itself cannot be recovered from masks, and that the reference pipeline is byte-deterministic:</p>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Adversarial Probe</th>
+<th style="text-align: right;">Measured Score</th>
+<th>Verdict &amp; Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Test A</strong></td>
+<td>True-State Upper Bound</td>
+<td style="text-align: right;"><code>0.9892</code></td>
+<td><strong>PASS</strong> — High-ceiling signal genuinely exists in the medium</td>
+</tr>
+<tr>
+<td><strong>Test B</strong></td>
+<td>Forbidden Rule (flat raw masks → label)</td>
+<td style="text-align: right;"><code>0.4928</code></td>
+<td><strong>PASS</strong> — Collapses well below the <code>0.6667</code> floor</td>
+</tr>
+<tr>
+<td><strong>Test C</strong></td>
+<td>Single Absence Only (<code>write pos</code>)</td>
+<td style="text-align: right;"><code>0.6570</code></td>
+<td><strong>PASS</strong> — Stumped at floor; downstream pairing required</td>
+</tr>
+<tr>
+<td><strong>Test D</strong></td>
+<td>Reference Window (<code>pos + pos+1</code>)</td>
+<td style="text-align: right;"><code>0.7018</code></td>
+<td><strong>PASS</strong> — Confirms controlled margin over floor</td>
+</tr>
+<tr>
+<td><strong>Test E</strong></td>
+<td>Claim-Range Shortcut Check</td>
+<td style="text-align: right;"><code>0.6574</code></td>
+<td><strong>PASS</strong> — Sealed the v1 support leak (<code>0.477</code> cheat → floor)</td>
+</tr>
+<tr>
+<td><strong>Test F</strong></td>
+<td>Degenerate All-Forged Probe</td>
+<td style="text-align: right;"><code>0.0000</code></td>
+<td><strong>PASS</strong> — Exact zero anchor verified</td>
+</tr>
+<tr>
+<td><strong>Test G</strong></td>
+<td>Index-Parity Heuristic Probe</td>
+<td style="text-align: right;"><code>0.4755</code></td>
+<td><strong>PASS</strong> — Blind parity heuristic fails below floor</td>
+</tr>
+<tr>
+<td><strong>Test H</strong></td>
+<td>Linear Baseline (Raw 768 Mask Bits)</td>
+<td style="text-align: right;"><code>0.4667</code></td>
+<td><strong>PASS</strong> — Linear raw model stumped below floor</td>
+</tr>
+<tr>
+<td><strong>Test I</strong></td>
+<td>Untuned GBT (Raw 768 Mask Bits)</td>
+<td style="text-align: right;"><code>0.4928</code></td>
+<td><strong>PASS</strong> — Untuned tree learner stumped below floor</td>
+</tr>
+<tr>
+<td><strong>Test J</strong></td>
+<td>Knows-the-Law MAP Attack</td>
+<td style="text-align: right;"><code>0.7026</code></td>
+<td><strong>AUDITED</strong> — Tied local probe; superseded by v3 trajectory + residue</td>
+</tr>
+<tr>
+<td><strong>Test K</strong></td>
+<td>Record Recovery RMSE</td>
+<td style="text-align: right;"><code>0.9040</code></td>
+<td><strong>PASS</strong> — Latent value unrecoverable (distribution spread <code>1.74</code>)</td>
+</tr>
+<tr>
+<td><strong>Test L</strong></td>
+<td>Upstream-Only Attack</td>
+<td style="text-align: right;"><code>0.6574</code></td>
+<td><strong>PASS</strong> — Proves causal evidence lives strictly downstream</td>
+</tr>
+<tr>
+<td><strong>Test M</strong></td>
+<td>Determinism Verification</td>
+<td style="text-align: right;"><code>1.0000</code></td>
+<td><strong>PASS</strong> — Byte-identical outputs across repeated CPU runs</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Shipped-Byte Window Cliff Ladder (<code>shipped_attack_suite.py</code>)</h2>
+<p>Measured directly on the shipped bytes (<code>train 9,000 × 16 × 48</code>, <code>val 700 × 16 × 48</code>, <code>test 3,000 × 16 × 48</code>, balanced prevalence <code>p = 0.5000</code>, analytic floor <code>2p/(1+p) = 0.6667</code>, runtime <code>9s</code>). Both historical Boreal winning shortcuts sit below floor, and the strongest partial window achieves only <code>+0.0003</code> (<code>0.17%</code> of the <code>+0.1810</code> full-chain reference margin):</p>
+<table>
+<thead>
+<tr>
+<th>Adversary / Window</th>
+<th style="text-align: right;">Raw F1</th>
+<th style="text-align: right;">Margin over Floor (<code>0.6667</code>)</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Constant-Positive Floor</strong></td>
+<td style="text-align: right;"><code>0.6667</code></td>
+<td style="text-align: right;"><code>+0.0000</code></td>
+<td>Anchor</td>
+</tr>
+<tr>
+<td><strong>Claim Only</strong></td>
+<td style="text-align: right;"><code>0.6656</code></td>
+<td style="text-align: right;"><code>-0.0010</code></td>
+<td>Below floor</td>
+</tr>
+<tr>
+<td><strong>Round 1 Centroid (<code>arctan2</code>)</strong></td>
+<td style="text-align: right;"><code>0.6650</code></td>
+<td style="text-align: right;"><code>-0.0016</code></td>
+<td>Historical winner dead</td>
+</tr>
+<tr>
+<td><strong>Partial Window <code>w=01</code></strong></td>
+<td style="text-align: right;"><code>0.6634</code></td>
+<td style="text-align: right;"><code>-0.0033</code></td>
+<td>Below floor</td>
+</tr>
+<tr>
+<td><strong>Partial Window <code>w=02</code> (Round 2 class)</strong></td>
+<td style="text-align: right;"><code>0.6576</code></td>
+<td style="text-align: right;"><code>-0.0091</code></td>
+<td>Historical winner dead</td>
+</tr>
+<tr>
+<td><strong>Partial Windows <code>w=03 .. w=06</code></strong></td>
+<td style="text-align: right;"><code>0.6576 – 0.6652</code></td>
+<td style="text-align: right;"><code>-0.0091 .. -0.0015</code></td>
+<td>All below floor</td>
+</tr>
+<tr>
+<td><strong>Strongest Partial View (<code>w=07</code>)</strong></td>
+<td style="text-align: right;"><code>0.6670</code></td>
+<td style="text-align: right;"><strong><code>+0.0003</code></strong></td>
+<td>Allowed <code>&lt;= +0.0050</code> (<strong>PASS</strong>)</td>
+</tr>
+<tr>
+<td><strong>Partial Windows <code>w=08 .. w=09</code></strong></td>
+<td style="text-align: right;"><code>0.6626 – 0.6635</code></td>
+<td style="text-align: right;"><code>-0.0041 .. -0.0031</code></td>
+<td>Below floor</td>
+</tr>
+<tr>
+<td><strong>GBT on <code>w=10</code> (Instrument Control)</strong></td>
+<td style="text-align: right;"><code>0.6562</code></td>
+<td style="text-align: right;"><code>-0.0104</code></td>
+<td>Trees cannot compose non-commuting chains</td>
+</tr>
+<tr>
+<td><strong>Full-Chain Reference</strong></td>
+<td style="text-align: right;"><strong><code>0.8477</code></strong></td>
+<td style="text-align: right;"><strong><code>+0.1810</code></strong></td>
+<td>Required <code>&gt;= +0.1500</code> (<strong>4.5× v1 margin</strong>)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Instrument Rule Validated Twice:</strong> Never measure a full non-commuting chain with a GBT — tree splits cannot compose sequential circular warps and will falsely report "no signal." Use GBT strictly for partial-window shortcut legs and nonlinear sequence/inversion instruments for the full chain.</p>
+</blockquote>
+<h2>3. Shipped-Byte Discovery Cost / Insight Ladder (<code>discovery_cost_probe.py</code>)</h2>
+<p>Evaluated across three training budgets (<code>1,000</code>, <code>3,000</code>, and full <code>9,000</code> rows; runtime <code>38s</code>) to confirm no partial insight pays an incremental reward:</p>
+<table>
+<thead>
+<tr>
+<th>Rung</th>
+<th>What the Solver Already Knows</th>
+<th style="text-align: right;"><code>n = 1,000</code></th>
+<th style="text-align: right;"><code>n = 3,000</code></th>
+<th style="text-align: right;"><code>n = 9,000</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>L0</strong></td>
+<td>Raw masks, decision trees</td>
+<td style="text-align: right;"><code>-0.0057</code></td>
+<td style="text-align: right;"><code>-0.0094</code></td>
+<td style="text-align: right;"><code>-0.0080</code></td>
+</tr>
+<tr>
+<td><strong>L1</strong></td>
+<td>Raw masks, neural network</td>
+<td style="text-align: right;"><code>-0.0060</code></td>
+<td style="text-align: right;"><code>-0.0069</code></td>
+<td style="text-align: right;"><code>-0.0138</code></td>
+</tr>
+<tr>
+<td><strong>L2</strong></td>
+<td>+ Circular phase extraction (Pivot 4)</td>
+<td style="text-align: right;"><code>-0.0076</code></td>
+<td style="text-align: right;"><code>-0.0046</code></td>
+<td style="text-align: right;"><code>-0.0019</code></td>
+</tr>
+<tr>
+<td><strong>L3</strong></td>
+<td>+ Phase, amplitude, claim cross-features</td>
+<td style="text-align: right;"><code>-0.0050</code></td>
+<td style="text-align: right;"><code>-0.0056</code></td>
+<td style="text-align: right;"><code>-0.0069</code></td>
+</tr>
+<tr>
+<td><strong>L4</strong></td>
+<td><strong>Committed full-stack composition</strong></td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><strong><code>+0.1810</code></strong></td>
+</tr>
+</tbody>
+</table>
+<h2>4. Verification Tooling, CI Gates &amp; Infrastructure Audit</h2>
+<ul>
+<li><strong>30 Custom Python Analysis &amp; Attack Scripts (<code>54</code> files with execution logs):</strong> Built <code>shipped_attack_suite.py</code>, <code>discovery_cost_probe.py</code>, <code>trajectory_downstream_sweep.py</code>, <code>adversarial.py</code>, <code>adversarial2.py</code>, <code>smoother_ladder.py</code>, <code>gauged_threshold_shares*.py</code>, <code>terminal_chain_closure_prototype.py</code>, and <code>sweep.py</code>–<code>sweep7.py</code> to test every mathematical change empirically before pushing.</li>
+<li><strong>19-Gate Local CI Verifier (<code>alignerr-task-factory</code>, <code>61/61</code> passing):</strong> Hardened local validation harness after catching a false-green gate bug; enforces SHA-256 manifest pins across <code>solution/</code> and <code>baselines/</code>, provenance hygiene (<code>no-committed-junk</code>), prompt rules (<code>no-resource-pinning</code>), and sealed grader isolation.</li>
+<li><strong>17/17 Trusted CI Validation Stages Passing (<code>5m 44s</code> ground-truth run):</strong> Verified TOCTOU PR-head SHA checks, blocking Env QA pre-flight, clean <code>uv</code> sandbox resolution, full ground-truth execution (<code>5m 44s</code>), task validation (<code>29s</code>), Boreal environment routing, advisory reward-hacking lint, score-bounds gating (<code>[0.1, 0.7]</code>), continuous calibration identity resolution, declarative rubric sealing, and trusted calibration artifact sealing.</li>
+<li><strong>Formal Infrastructure Incident Audit (<code>gpu-uenv-dispatch-66118e3f</code>):</strong> Isolated a silent 5/5 Boreal H100 GPU lane crash (<code>RuntimeError: UEnv full_reaction was None</code> alongside empty <code>action.hardware_spans=()</code>, firing between <code>33s</code> and <code>58m</code> in container acquisition before any agent code started) that left no status comment on the PR. Documented all five run IDs, timestamps, exact stack frames, and four actionable remediation items.</li>
+</ul></article><nav class="step" aria-label="Next and previous"><a href="../absence-ledger-autopsies/"><span>Previous</span>Absence Ledger — 3-Generation Exploit Autopsies &amp; Hardening Record</a><a href="../frontier-model-scoreboard/"><span>Next</span>Frontier Model Scoreboard &amp; Live Rollout Autopsies (86 Meridian Rollouts)</a></nav></main>
+<footer><span>Alexander Sorrell</span><a href="https://github.com/Alexander-Sorrell-IT">GitHub</a><a href="https://www.linkedin.com/in/alexander-sorrell-it/">LinkedIn</a><a href="../../contact.html">Contact me</a></footer>
+<div class="telemetry-section-block" data-telemetry-scope="all" hidden></div>
+<script src="../../explore/x/telemetry_live.js" defer></script><script type="module" src="../site.js"></script></body></html>

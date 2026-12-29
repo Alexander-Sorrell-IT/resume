@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red-Teaming Work Volume &amp; Verified Record · Alexander Sorrell</title><meta name="description" content="Red-Teaming Work Volume &amp; Verified Record"><meta name="theme-color" content="#06070a">
+<link rel="canonical" href="https://alexander-sorrell-resume.pages.dev/flat/red-teaming-work-volume/">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg"><link rel="stylesheet" href="../site.css"></head>
+<body style="--c:#e5a62e"><a class="skip" href="#main">Skip to content</a>
+<header class="bar"><a class="me" href="../">Alexander Sorrell</a><nav aria-label="Pages"><a href="../break-it/">Break It</a><a href="../prove-it/">Prove It</a><a href="../build-it/">Build It</a><a href="../imagine-it/">Imagine It</a><a href="../reports/" aria-current=page>Reports</a><a href="../resume/">Resume</a><a href="../../contact.html">Contact</a></nav>
+<div class="view" role="group" aria-label="View"><span aria-current="true">Flat</span><a href="../../explore/" data-3d>3D</a></div>
+<details><summary>Menu</summary><nav aria-label="Menu"><a href="../break-it/">Break It</a><a href="../prove-it/">Prove It</a><a href="../build-it/">Build It</a><a href="../imagine-it/">Imagine It</a><a href="../reports/" aria-current=page>Reports</a><a href="../resume/">Resume</a><a href="../../contact.html">Contact</a></nav></details></header>
+<main id="main"><a class="up" href="../reports/">Reports</a><h1 class="long">Red-Teaming Work Volume &amp; Verified Record</h1><article class="read"><p>This dossier documents the measured volume, methodology, exploit autopsies, adversarial test suites, and live benchmark results across Alexander Sorrell's red-teaming and adversarial evaluation work. Every figure below is pulled directly from verified benchmark archives, execution logs, CI artifacts, and shipped codebases.</p>
+<h2>1. Paid Frontier-Model Red-Team &amp; Evaluation Contracts (2026)</h2>
+<table>
+<thead>
+<tr>
+<th>Engagement</th>
+<th>Scope &amp; Deliverables</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Alignerr — ML Envs (Labelbox Meridian)</strong></td>
+<td>Authored and adversarially red-teamed <code>absence-ledger</code> (<em>The Forgetting Ledger</em>) across 3 hardening generations, 2 live Claude 5.1 exploit autopsies, 13-test adversarial suite, 30 custom attack/sweep scripts, 19-gate local CI (<code>alignerr-task-factory</code>), and production commit <code>587180e</code>.</td>
+</tr>
+<tr>
+<td><strong>Handshake AI — Project Vox</strong></td>
+<td>Frontier-model adversarial prompt red-teaming, failure-mode elicitation, rubric-based grading, and multi-turn reasoning evaluation to harden model truthfulness and alignment.</td>
+</tr>
+<tr>
+<td><strong>Mercor — Les Artistes</strong></td>
+<td>Adversarial response evaluation, reference-answer authoring, and structured rubric verification across complex multi-step reasoning tasks.</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Absence Ledger — Quantified Red-Teaming Audit Volume</h2>
+<p>The flagship end-to-end red-team record is <code>absence-ledger</code> (<code>labelbox/absence-ledger</code>; public demo repo <code>github.com/Alexander-Sorrell-IT/absence-ledger</code>, released Dec 29, 2026, after the rollouts below; full walkthrough available on request):</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Verified Count / Value</th>
+<th>Source &amp; Context</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Platform Lifecycle</strong></td>
+<td><strong>62 days, 9 hours</strong></td>
+<td>Boreal V1 (Aug 14, 2026) through RL Gym V2 (Oct 22, 2026) on Labelbox Meridian</td>
+</tr>
+<tr>
+<td><strong>Live Meridian Rollout Jobs</strong></td>
+<td><strong>86 total jobs</strong></td>
+<td>62 Boreal jobs (V1–V62) + 15 Labelbox Trusted Grader jobs + 9 RL Gym jobs across 5 frontier model families</td>
+</tr>
+<tr>
+<td><strong>Task Registry Versions</strong></td>
+<td><strong>64 task versions</strong></td>
+<td>Iterated through v1 single-sine, dual-sine hardening, v2 non-commuting trajectory, and v3 fading residue</td>
+</tr>
+<tr>
+<td><strong>Exploit-Driven Hardening Generations</strong></td>
+<td><strong>3 full generations</strong></td>
+<td>Driven by 2 live Claude 5.1 shortcut autopsies (1st-harmonic Fourier centroid &amp; pairwise transition-LLR)</td>
+</tr>
+<tr>
+<td><strong>Adversarial Verification Suite</strong></td>
+<td><strong>13 tests (Tests A–M)</strong></td>
+<td>True-state upper bound <code>0.9892</code>, claim-range leak sealed <code>0.477 → floor</code>, degenerate &amp; parity probes, MAP tie test, recovery RMSE <code>0.904</code>, determinism <code>1.0000</code></td>
+</tr>
+<tr>
+<td><strong>Custom Attack, Sweep &amp; Ladder Scripts</strong></td>
+<td><strong>30 Python scripts (54 files w/ logs)</strong></td>
+<td>Includes <code>shipped_attack_suite.py</code> (window cliff <code>w=1..10</code>), <code>discovery_cost_probe.py</code> (<code>L0..L4</code>), <code>trajectory_downstream_sweep.py</code>, <code>adversarial.py</code>/<code>2.py</code>, <code>sweep.py</code>–<code>sweep7.py</code></td>
+</tr>
+<tr>
+<td><strong>Local &amp; Platform CI Gates</strong></td>
+<td><strong>19 local gates (61/61) + 17/17 Trusted CI</strong></td>
+<td><code>alignerr-task-factory</code> hardened after catching a false-green gate bug; Trusted CI ground-truth run passed all 17 stages (<code>5m 44s</code>)</td>
+</tr>
+<tr>
+<td><strong>Repository Footprint</strong></td>
+<td><strong>5,940 Python + 229 Shell lines · 23 commits</strong></td>
+<td>Private repo <code>alignerr-ml-tasks</code> (production commit <code>587180e</code>), plus <code>687</code> SHA-256 verified archive files (<code>164.21 MiB</code>)</td>
+</tr>
+<tr>
+<td><strong>Infrastructure Incident Audit</strong></td>
+<td><strong>1 formal GPU dispatch ticket</strong></td>
+<td>Isolated 5/5 Boreal H100 host-side <code>UEnv</code> container-acquisition crashes (<code>gpu-uenv-dispatch-66118e3f</code>)</td>
+</tr>
+<tr>
+<td><strong>Independent Re-Calibration</strong></td>
+<td><strong>Fresh-seeded v3 split (<code>ali-benchmark</code>)</strong></td>
+<td>Reference confirmed at <code>F1 0.8623</code>; integrity gate caught and quarantined a stale pre-v3 archive at <code>0.6649</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Attribution Note:</strong> Alexander authored, red-teamed, and hardened <code>absence-ledger</code> through production commit <code>587180e</code>. Subsequent post-submission Meridian rollouts (Claude Opus 5.5, Gemini 4 Argon High, Grok 4.7, Kimi k3 Max, and GLM 5.3 Max) were started by others on the platform and scored over held-out data that was private at the time.</p>
+</blockquote>
+<h2>3. Shipped Adversarial Harnesses, Benchmarks &amp; Audit Systems (9 Additional Systems)</h2>
+<p>Beyond frontier RL environments, Alexander built and shipped deterministic red-team harnesses, prompt-injection courts, adversarial voice callers, and verification boundaries across <strong>46 public repositories</strong> (<code>177,801</code> lines of code, <code>2,767</code> named tests, <code>1,098</code> commits on <code>96</code> active days) backed by <strong>109.4 billion verified AI-coding tokens</strong> across <code>14,264</code> sessions and <code>1,290</code> hours (<code>starreckon</code>):</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Red-Team / Evaluation Role</th>
+<th>Measured Result</th>
+<th>Codebase / Proof</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>absence-ledger</strong></td>
+<td>Adversarial RL benchmark &amp; 3-gen exploit hardening</td>
+<td>CPU ref <code>F1 0.8652 / AUC 0.8992</code> vs. <code>0.6667</code> floor; <code>86</code> Meridian rollouts</td>
+<td>public demo repo <code>github.com/Alexander-Sorrell-IT/absence-ledger</code> · full build <code>5,940</code> Py lines · <code>23</code> commits</td>
+</tr>
+<tr>
+<td><strong>verdict-bench</strong></td>
+<td>Harness-vs-harness code-graded benchmark</td>
+<td><code>100%</code> (<code>25/25</code>, <code>87/87</code> criteria) vs. <code>72%</code> ungated &amp; <code>68%</code> Google Harness² (<code>+32%</code> paired)</td>
+<td><code>github.com/Alexander-Sorrell-IT/verdict-bench</code></td>
+</tr>
+<tr>
+<td><strong>hexbreaker</strong></td>
+<td>DFIR Forge + 5-role Court + live injection provocateur</td>
+<td><code>F1 = 1.0</code> on NIST CFReDS; <code>0</code> planted FPs under live judge-poisoning attack</td>
+<td><code>10,278</code> Py lines · <code>175</code> tests · <code>github.com/Alexander-Sorrell-IT/hexbreaker</code></td>
+</tr>
+<tr>
+<td><strong>doomcaller</strong></td>
+<td>Live adversarial patient calling healthcare voice agents</td>
+<td><code>8</code> real handling/policy findings in <code>10</code> live calls, <code>0</code> false positives</td>
+<td><code>764</code> Py lines · <code>11</code> commits · <code>github.com/Alexander-Sorrell-IT/doomcaller</code></td>
+</tr>
+<tr>
+<td><strong>sentinel</strong></td>
+<td>Meta-eval grading an external LLM-as-judge (AgentHack 2026)</td>
+<td>Paired guardrail OFF→FAILED / ON→CERTIFIED causal flips</td>
+<td><code>2,850</code> Py lines · <code>47</code> tests · <code>github.com/Alexander-Sorrell-IT/sentinel</code></td>
+</tr>
+<tr>
+<td><strong>acme-refund-agent</strong></td>
+<td>Un-jailbreakable payout authorization boundary</td>
+<td><code>8/8</code> scripted jailbreak &amp; prompt-injection attacks held, <code>0</code> violations</td>
+<td><code>1,935</code> Py/JS lines · <code>27</code> tests · <code>github.com/Alexander-Sorrell-IT/acme-refund-agent</code></td>
+</tr>
+<tr>
+<td><strong>invisible-seam</strong></td>
+<td>Static + behavioral spec-vs-code contradiction isolator</td>
+<td>Binary conflict isolation across Python &amp; Solidity</td>
+<td><code>3,956</code> lines · <code>64</code> tests · <code>github.com/Alexander-Sorrell-IT/invisible-seam</code></td>
+</tr>
+<tr>
+<td><strong>robotruth</strong></td>
+<td>Deterministic AST audit receipts for AI-generated PRs</td>
+<td>Pure AST grading (A–F) with exact <code>file:line</code> discrepancy receipts</td>
+<td><code>5,559</code> TS/Py lines · <code>96</code> tests · <code>github.com/Alexander-Sorrell-IT/robotruth</code></td>
+</tr>
+<tr>
+<td><strong>agent-colosseum</strong></td>
+<td>Multi-model arena + Lark Gatekeeper boundary red-teaming</td>
+<td>Automated cross-model boundary probes under identical world constraints</td>
+<td><code>6,217</code> Py lines · <code>14</code> tests · <code>github.com/Alexander-Sorrell-IT/agent-colosseum</code></td>
+</tr>
+<tr>
+<td><strong>touchstone</strong> <em>(private)</em></td>
+<td>Clean-room NVIDIA HGX H100 sort-flow verifier</td>
+<td><code>10/10</code> factory disposition match; caught <code>2</code> shipped BBX Pass boards w/ <code>8</code> row-remaps</td>
+<td>Private (<code>matrixbuilderops</code>) · <code>31,081</code> lines · <code>140</code> commits</td>
+</tr>
+</tbody>
+</table></article><nav class="step" aria-label="Next and previous"><a href="../reports/"><span>Previous</span>Reports</a><a href="../absence-ledger-autopsies/"><span>Next</span>Absence Ledger — 3-Generation Exploit Autopsies &amp; Hardening Record</a></nav></main>
+<footer><span>Alexander Sorrell</span><a href="https://github.com/Alexander-Sorrell-IT">GitHub</a><a href="https://www.linkedin.com/in/alexander-sorrell-it/">LinkedIn</a><a href="../../contact.html">Contact me</a></footer>
+<div class="telemetry-section-block" data-telemetry-scope="all" hidden></div>
+<script src="../../explore/x/telemetry_live.js" defer></script><script type="module" src="../site.js"></script></body></html>

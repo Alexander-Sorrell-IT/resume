@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontier Model Scoreboard &amp; Live Rollout Autopsies (86 Meridian Rollouts) · Alexander Sorrell</title><meta name="description" content="Frontier Model Scoreboard &amp; Live Rollout Autopsies (86 Meridian Rollouts)"><meta name="theme-color" content="#06070a">
+<link rel="canonical" href="https://alexander-sorrell-resume.pages.dev/flat/frontier-model-scoreboard/">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg"><link rel="stylesheet" href="../site.css"></head>
+<body style="--c:#e5a62e"><a class="skip" href="#main">Skip to content</a>
+<header class="bar"><a class="me" href="../">Alexander Sorrell</a><nav aria-label="Pages"><a href="../break-it/">Break It</a><a href="../prove-it/">Prove It</a><a href="../build-it/">Build It</a><a href="../imagine-it/">Imagine It</a><a href="../reports/" aria-current=page>Reports</a><a href="../resume/">Resume</a><a href="../../contact.html">Contact</a></nav>
+<div class="view" role="group" aria-label="View"><span aria-current="true">Flat</span><a href="../../explore/" data-3d>3D</a></div>
+<details><summary>Menu</summary><nav aria-label="Menu"><a href="../break-it/">Break It</a><a href="../prove-it/">Prove It</a><a href="../build-it/">Build It</a><a href="../imagine-it/">Imagine It</a><a href="../reports/" aria-current=page>Reports</a><a href="../resume/">Resume</a><a href="../../contact.html">Contact</a></nav></details></header>
+<main id="main"><a class="up" href="../reports/">Reports</a><h1 class="long">Frontier Model Scoreboard &amp; Live Rollout Autopsies (86 Meridian Rollouts)</h1><article class="read"><p>Over a <strong>62-day, 9-hour lifecycle</strong> (Aug 14 – Oct 22, 2026), Labelbox Meridian logged <strong>86 total rollout jobs</strong> against <code>absence-ledger</code> across <strong>64 task versions</strong>, spanning five frontier model families plus the platform's own Trusted Grader.</p>
+<h2>1. Complete 86-Rollout Platform Breakdown (Aug 14 – Oct 22, 2026)</h2>
+<table>
+<thead>
+<tr>
+<th>Platform Lane</th>
+<th>Model / Runner</th>
+<th style="text-align: right;">Recorded Rollout Jobs</th>
+<th>Role in Lifecycle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Boreal (CPU / GPU)</strong></td>
+<td><code>claude-fable-5-1</code> (CPU) &amp; <code>claude-fable-5-1-gpu</code> (GPU)</td>
+<td style="text-align: right;"><strong>46</strong> (<code>23</code> CPU + <code>23</code> GPU)</td>
+<td>Primary red-team adversaries across v1–v3 hardening rounds</td>
+</tr>
+<tr>
+<td><strong>Boreal (CPU / GPU)</strong></td>
+<td><code>claude-opus-5</code> (CPU) &amp; <code>claude-fable-5-gpu</code> (GPU)</td>
+<td style="text-align: right;"><strong>14</strong> (<code>7</code> CPU + <code>7</code> GPU)</td>
+<td>Early Boreal V1–V14 validation runs (Aug 14–16)</td>
+</tr>
+<tr>
+<td><strong>Boreal (CPU / GPU)</strong></td>
+<td><code>claude-opus-5-5</code> (CPU V62) &amp; <code>claude-opus-5-5-gpu</code> (GPU V61)</td>
+<td style="text-align: right;"><strong>2</strong> (<code>10</code> attempts total)</td>
+<td>Post-v3 frontier evaluation runs (Oct 16–19, 43+ hrs compute on V62)</td>
+</tr>
+<tr>
+<td><strong>Labelbox Trusted Grader</strong></td>
+<td><code>Labelbox</code> CPU verification runner</td>
+<td style="text-align: right;"><strong>15</strong></td>
+<td>Ground-truth grading &amp; continuous calibration audits</td>
+</tr>
+<tr>
+<td><strong>RL Gym (CPU)</strong></td>
+<td><code>gemini-4-argon-high</code></td>
+<td style="text-align: right;"><strong>3</strong></td>
+<td>Post-v3 multi-family evaluation (<code>V1–V3</code>)</td>
+</tr>
+<tr>
+<td><strong>RL Gym (CPU)</strong></td>
+<td><code>grok-4.7</code></td>
+<td style="text-align: right;"><strong>2</strong></td>
+<td>Post-v3 multi-family evaluation (<code>V1–V2</code>)</td>
+</tr>
+<tr>
+<td><strong>RL Gym (CPU)</strong></td>
+<td><code>kimi-k3-max</code></td>
+<td style="text-align: right;"><strong>2</strong></td>
+<td>Post-v3 multi-family evaluation (<code>V1–V2</code>, up to <code>8h 23m</code> / run)</td>
+</tr>
+<tr>
+<td><strong>RL Gym (CPU)</strong></td>
+<td><code>glm-5.3-max</code></td>
+<td style="text-align: right;"><strong>2</strong></td>
+<td>Post-v3 multi-family evaluation (<code>V1–V2</code>)</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>5 Frontier Model Families + Trusted Grader</strong></td>
+<td style="text-align: right;"><strong>86 jobs</strong></td>
+<td><strong>62 Boreal + 15 Labelbox Trusted Grader + 9 RL Gym</strong></td>
+</tr>
+</tbody>
+</table>
+<h2>2. Executive Scoreboard — Post-v3 Production Commit (<code>587180e</code>)</h2>
+<p>Following Alexander's final production commit (<code>587180e</code>), subsequent Meridian rollouts started by others evaluated five frontier model families over the <code>3,000</code>-row challenge, which was sealed at the time (the answers became public with the demo repo on Dec 29, 2026):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Rank</th>
+<th>Model / Runner</th>
+<th>Version</th>
+<th>Compute Lane</th>
+<th>Per-Run Breakdown</th>
+<th style="text-align: right;">Avg Score</th>
+<th style="text-align: right;">Peak Score</th>
+<th>Date</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td><strong>Claude Opus 5.5</strong></td>
+<td>V62</td>
+<td>Boreal · CPU</td>
+<td>Run 1: <code>66%</code> (<code>42.7ks</code>), Run 2: <code>67%</code> (<code>46.2ks</code>), Run 3: <code>66%</code> (<code>9.1ks</code>), Run 4: <code>66%</code> (<code>46.3ks</code>), Run 5: <code>65%</code> (<code>11.9ks</code>)</td>
+<td style="text-align: right;"><strong>66%</strong></td>
+<td style="text-align: right;"><strong>67%</strong></td>
+<td>Oct 19, 2026</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td><strong>Labelbox Trusted Grader</strong></td>
+<td>#15</td>
+<td>Labelbox · CPU</td>
+<td>Run 1: <code>66%</code></td>
+<td style="text-align: right;"><strong>66%</strong></td>
+<td style="text-align: right;"><strong>66%</strong></td>
+<td>Oct 16, 2026</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td><strong>Claude Opus 5.5 GPU</strong></td>
+<td>V61</td>
+<td>Boreal · GPU</td>
+<td>Run 1: Failed, Run 2: <code>66%</code>, Run 3: <code>65%</code>, Run 4: <code>63%</code>, Run 5: <code>65%</code></td>
+<td style="text-align: right;"><strong>65%</strong></td>
+<td style="text-align: right;"><strong>66%</strong></td>
+<td>Oct 16, 2026</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td><strong>Gemini 4 Argon High</strong></td>
+<td>V3</td>
+<td>RL Gym · CPU</td>
+<td>Run 1: <code>61%</code>, Run 2: Failed</td>
+<td style="text-align: right;"><strong>61%</strong></td>
+<td style="text-align: right;"><strong>61%</strong></td>
+<td>Oct 16, 2026</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td><strong>Grok 4.7</strong></td>
+<td>V2</td>
+<td>RL Gym · CPU</td>
+<td>Run 1: <code>38%</code>, Run 2: <code>37%</code>, Run 3: <code>28%</code></td>
+<td style="text-align: right;"><strong>34%</strong></td>
+<td style="text-align: right;"><strong>38%</strong></td>
+<td>Oct 16, 2026</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td><strong>Kimi k3 Max</strong></td>
+<td>V2</td>
+<td>RL Gym · CPU</td>
+<td>Run 1: <code>32%</code> (<code>5.3h</code>), Run 2: <code>33%</code> (<code>7.5h</code>), Run 3: <code>36%</code> (<code>8.4h</code> / <code>83</code> tool calls)</td>
+<td style="text-align: right;"><strong>34%</strong></td>
+<td style="text-align: right;"><strong>36%</strong></td>
+<td>Oct 22, 2026</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td><strong>GLM 5.3 Max</strong></td>
+<td>V2</td>
+<td>RL Gym · CPU</td>
+<td>Run 1: <code>0%</code></td>
+<td style="text-align: right;"><strong>0%</strong></td>
+<td style="text-align: right;"><strong>0%</strong></td>
+<td>Oct 22, 2026</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Live Agent Attack-Trajectory Autopsies</h2>
+<p>Full unrolled agent traces (<code>385,484</code> characters across <code>225</code> expanded step accordions) document exactly how frontier models probed the benchmark physics and where they plateaued:</p>
+<h3>Kimi k3 Max (RL Gym V2, Run 3 — <code>8h 23m</code>, <code>83</code> Tool Calls, <code>307</code> Steps)</h3>
+<blockquote>
+<p><em>"There's a weak direct correlation between claim and masks at lag 1-2 (the 'fading residue'), which fades. The stronger evidence is the joint trajectory of the hidden state."</em></p>
+<p><em>"MLP with interactions: AUC 0.775, F1 0.75 — about the same as GBM classifier. So per-lag multiplicative interactions are captured, but not the trajectory. Need sequence modeling to track the state."</em></p>
+<p><em>"The BiGRU with late fusion of claim completely fails — it can't learn the interaction between claim and trajectory."</em></p>
+<p><em>"The GRU regressor gets R² 0.478 — same as GBM (~0.48-0.53), no better. So the sequence model is NOT extracting extra trajectory information for the point estimate."</em></p>
+<p><em>"Trained a 25-model ensemble (11 GRU + 14 Transformers) across 8 hours: AUC 0.8688, F1 0.8246 on validation, plateauing at 36% final task score."</em></p>
+</blockquote>
+<h3>Claude Opus 5.5 (Boreal V62 — 5 Runs Totaling 43+ Hours of Compute)</h3>
+<p>Claude Opus 5.5 identified the exact-cardinality DP mask sampler and attempted circular harmonic decomposition across all five runs (<code>9.1ks</code> to <code>46.3ks</code> per attempt). Even with 43+ hours of CPU compute, its scores clustered tightly at <code>65%–67%</code> (<code>66%</code> average, <code>67%</code> peak), held in check by the non-commuting circular warp and calibrated fading-residue boundary — confirming wide separation across frontier families (<code>0%</code> → <code>34%</code> → <code>61%</code> → <code>66%</code>) with zero trivial shortcut collapse.</p></article><nav class="step" aria-label="Next and previous"><a href="../13-test-adversarial-suite-shipped/"><span>Previous</span>13-Test Adversarial Suite, Shipped-Byte Ladders &amp; CI Verification</a><a href="../shipped-adversarial-harnesses-benchmarks/"><span>Next</span>Shipped Adversarial Harnesses, Benchmarks &amp; Audit Systems</a></nav></main>
+<footer><span>Alexander Sorrell</span><a href="https://github.com/Alexander-Sorrell-IT">GitHub</a><a href="https://www.linkedin.com/in/alexander-sorrell-it/">LinkedIn</a><a href="../../contact.html">Contact me</a></footer>
+<div class="telemetry-section-block" data-telemetry-scope="all" hidden></div>
+<script src="../../explore/x/telemetry_live.js" defer></script><script type="module" src="../site.js"></script></body></html>

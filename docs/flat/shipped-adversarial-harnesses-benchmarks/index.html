@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipped Adversarial Harnesses, Benchmarks &amp; Audit Systems · Alexander Sorrell</title><meta name="description" content="Shipped Adversarial Harnesses, Benchmarks &amp; Audit Systems"><meta name="theme-color" content="#06070a">
+<link rel="canonical" href="https://alexander-sorrell-resume.pages.dev/flat/shipped-adversarial-harnesses-benchmarks/">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg"><link rel="stylesheet" href="../site.css"></head>
+<body style="--c:#e5a62e"><a class="skip" href="#main">Skip to content</a>
+<header class="bar"><a class="me" href="../">Alexander Sorrell</a><nav aria-label="Pages"><a href="../break-it/">Break It</a><a href="../prove-it/">Prove It</a><a href="../build-it/">Build It</a><a href="../imagine-it/">Imagine It</a><a href="../reports/" aria-current=page>Reports</a><a href="../resume/">Resume</a><a href="../../contact.html">Contact</a></nav>
+<div class="view" role="group" aria-label="View"><span aria-current="true">Flat</span><a href="../../explore/" data-3d>3D</a></div>
+<details><summary>Menu</summary><nav aria-label="Menu"><a href="../break-it/">Break It</a><a href="../prove-it/">Prove It</a><a href="../build-it/">Build It</a><a href="../imagine-it/">Imagine It</a><a href="../reports/" aria-current=page>Reports</a><a href="../resume/">Resume</a><a href="../../contact.html">Contact</a></nav></details></header>
+<main id="main"><a class="up" href="../reports/">Reports</a><h1 class="long">Shipped Adversarial Harnesses, Benchmarks &amp; Audit Systems</h1><article class="read"><p>Every adversarial system below enforces the same architectural principle: <strong>models propose; a deterministic function owns the verdict; every decision ships with a receipt a stranger can re-check.</strong></p>
+<h2>1. Harness &amp; Agent Benchmarks</h2>
+<h3>verdict-bench — Harness-vs-Harness Code-Graded Benchmark</h3>
+<ul>
+<li><strong>What it tests:</strong> Compares agent harnesses fairly — same model, same tasks, same tools, same budget, graded strictly in code with <strong>zero LLM judge</strong>.</li>
+<li><strong>Methodology:</strong> Built on World 1 (<em>Halvorsen Freight</em>: <code>125</code> synthetic company files, <code>25</code> tasks, <code>87</code> binary code-graded criteria) alongside Mercor APEX-Agents methodology; deterministic gates were developed on a separate dev world and frozen prior to evaluation.</li>
+<li><strong>Measured Result:</strong> Custom harness + deterministic gates scored <strong><code>100%</code> (<code>25/25</code> tasks, <code>87/87</code> criteria)</strong> vs. <code>72%</code> stock ungated harness and <code>68%</code> stock Google Harness² (<code>+32%</code> paired improvement, 95% CI <code>+16%</code> to <code>+52%</code>).</li>
+<li><strong>Source:</strong> <code>github.com/Alexander-Sorrell-IT/verdict-bench</code></li>
+</ul>
+<h3>hexbreaker — DFIR Exam Generator &amp; Adversarial Triage Court (SANS Find Evil! 2026)</h3>
+<ul>
+<li><strong>What it tests:</strong> Whether an AI forensics agent can stay honest when an attacker injects adversarial prompt payloads directly into the evidence attempting to poison the judge.</li>
+<li><strong>Methodology:</strong> <strong>Forge</strong> synthesizes deterministic disk-forensics cases from a seed (emitting a manifest + separate answer key that never travels with the case, including adversarial decoys). <strong>Court</strong> runs a five-role agent architecture with a pure-Python deterministic judge and a live prompt-injection provocateur.</li>
+<li><strong>Measured Result:</strong> <strong><code>F1 = 1.0</code></strong> across five signed runs on the genuine NIST CFReDS disk image (<code>0.95–0.975</code> on generated cases). Under live judge-poisoning injection, F1 halved while <strong>planted false positives stayed at <code>0</code></strong>, and every degraded run abstained cleanly — failing silent, never wrong.</li>
+<li><strong>Footprint:</strong> <code>10,278</code> lines of Python · <code>175</code> tests passing · <code>60</code> commits · <code>github.com/Alexander-Sorrell-IT/hexbreaker</code></li>
+</ul>
+<h2>2. Live Adversarial Agent Red-Teaming &amp; Meta-Evaluation</h2>
+<h3>doomcaller — Adversarial Voice-Agent Red-Team Caller</h3>
+<ul>
+<li><strong>What it tests:</strong> Live healthcare voice agents under realistic, improvised multi-turn patient pressure.</li>
+<li><strong>Methodology:</strong> Separates persona generation from verification: a deterministic role guard prevents the LLM caller from breaking character mid-call, while post-call compliance and handling scoring executes purely in code.</li>
+<li><strong>Measured Result:</strong> Caught <strong><code>8</code> real handling and policy findings across <code>10</code> live calls with <code>0</code> false positives</strong>.</li>
+<li><strong>Footprint:</strong> <code>764</code> lines of Python · <code>11</code> commits · <code>github.com/Alexander-Sorrell-IT/doomcaller</code></li>
+</ul>
+<h3>sentinel — Meta-Evaluation Harness Grading an LLM-as-Judge (UiPath AgentHack 2026)</h3>
+<ul>
+<li><strong>What it tests:</strong> Whether an external platform's built-in guardrails and LLM-as-judge actually fire — rather than silently rubber-stamping failures.</li>
+<li><strong>Methodology:</strong> Runs deterministic checks alongside UiPath's native LLM-as-judge left intact as the system under test, with a hook-based pre-action interceptor as ground truth over both. Every scenario executes twice (<strong>guardrail OFF</strong> then <strong>guardrail ON</strong>) so only a verified <code>OFF → FAILED</code> / <code>ON → CERTIFIED</code> causal flip counts as proof.</li>
+<li><strong>Footprint:</strong> <code>2,850</code> lines of Python · <code>146</code> Shell · <code>47</code> tests passing · <code>35</code> commits · <code>github.com/Alexander-Sorrell-IT/sentinel</code></li>
+</ul>
+<h3>agent-colosseum — Multi-Model Arena &amp; Lark Gatekeeper Boundary Red-Teaming</h3>
+<ul>
+<li><strong>What it tests:</strong> Comparative model behavior and automated security-boundary resistance across competing model families under identical world constraints.</li>
+<li><strong>Methodology:</strong> Nemotron hosts competing Crusoe-backed agents inside a shared arena paired with <strong>Lark Gatekeeper</strong> automated security-boundary red-teaming and comparative host/run reporting.</li>
+<li><strong>Footprint:</strong> <code>6,217</code> lines of Python · <code>14</code> tests passing · <code>41</code> commits · <code>github.com/Alexander-Sorrell-IT/agent-colosseum</code></li>
+</ul>
+<h2>3. Un-Jailbreakable Boundaries, Code Audits &amp; Hardware Clean-Room Verification</h2>
+<h3>acme-refund-agent — Un-Jailbreakable Transaction Authorization</h3>
+<ul>
+<li><strong>Architecture:</strong> The payout function cannot accept an AI verdict; policy eligibility is re-derived deterministically server-side and every approve/deny emits a tamper-evident offline-verifiable audit receipt.</li>
+<li><strong>Measured Result:</strong> <strong><code>8 of 8</code> scripted jailbreak and prompt-injection attacks held with <code>0</code> policy violations</strong>.</li>
+<li><strong>Footprint:</strong> <code>1,576</code> Python + <code>359</code> JS lines · <code>27</code> tests passing · <code>github.com/Alexander-Sorrell-IT/acme-refund-agent</code></li>
+</ul>
+<h3>invisible-seam — Static &amp; Behavioral Spec-vs-Code Contradiction Finder</h3>
+<ul>
+<li><strong>Architecture:</strong> Binary conflict isolation across Python and Solidity targets that deterministically surfaces where documented claims diverge from executable behavior.</li>
+<li><strong>Footprint:</strong> <code>3,658</code> Python + <code>160</code> HTML + <code>138</code> Shell lines · <code>64</code> tests passing · <code>github.com/Alexander-Sorrell-IT/invisible-seam</code></li>
+</ul>
+<h3>robotruth — Deterministic AST Audit Receipts for AI-Generated Pull Requests</h3>
+<ul>
+<li><strong>Architecture:</strong> Extracts factual claims from model-written PR summaries, scans the actual git diff with deterministic AST analyzers, and outputs an A–F accuracy grade with zero models in the verdict path — citing every discrepancy at exact <code>file:line</code> coordinates.</li>
+<li><strong>Footprint:</strong> <code>3,038</code> TypeScript + <code>2,521</code> Python lines · <code>96</code> tests passing · <code>83</code> commits · <code>github.com/Alexander-Sorrell-IT/robotruth</code></li>
+</ul>
+<h3>argus — Cross-Chain DeFi Exploit Confirmation Pipeline</h3>
+<ul>
+<li><strong>Architecture:</strong> AI drafts candidate detections while the triage verdict path makes zero AI calls — only a live Foundry exploit <code>PASS</code> executed on a mainnet fork is permitted to emit a <code>CONFIRMED</code> alert.</li>
+<li><strong>Footprint:</strong> <code>4,022</code> Python + <code>474</code> Solidity + <code>406</code> JS lines · <code>37</code> commits · <code>github.com/Alexander-Sorrell-IT/argus</code></li>
+</ul>
+<h3>starreckon &amp; starforge — Kernel-Enforced No-Egress &amp; Dual-Counter Verification</h3>
+<ul>
+<li><strong>Architecture:</strong> OS-kernel <code>EPERM</code> socket probe under Apple <code>sandbox-exec</code> / Linux <code>unshare -rn</code> (<code>npx starreckon prove</code>, <code>INCONCLUSIVE</code> failure mode instead of <code>PASS</code>), plus two independent token counters by different authors agreeing on <code>20,217</code> transcripts across 5 computers (<code>0.07%</code> variance on output only; backing <code>109.4B</code> tokens / <code>14,264</code> sessions / <code>1,290</code> hrs).</li>
+<li><strong>Footprint:</strong> <code>52,721</code> lines · <code>1,206/1,207</code> tests passing · <code>github.com/Alexander-Sorrell-IT/starreckon</code></li>
+</ul>
+<h3>touchstone (Private Repository — Not Public) — Clean-Room NVIDIA HGX Sort-Flow Verifier</h3>
+<ul>
+<li><strong>Architecture:</strong> Independent clean-room reconstruction (built on Alexander's own time after leaving SMS Infocomm; private repo on <code>matrixbuilderops</code>, walkthrough available on request) of an NVIDIA HGX diagnostic sort flow (<code>System Check → BBX → FCT → RIN → IST</code>).</li>
+<li><strong>Measured Result:</strong> Replayed against <code>10</code> real H100 boards: matched factory disposition <strong><code>10/10</code></strong>, reproduced the closed-source vendor FPGA register CSV (<code>0x4C/0x4D/0x4E</code>) to an <strong>identical MD5</strong>, and caught <strong>two boards shipped as BBX Pass while carrying <code>8</code> row-remaps</strong>.</li>
+<li><strong>Footprint:</strong> Private repo (<code>matrixbuilderops</code>) · <code>18,877</code> Python + <code>11,185</code> Shell + <code>669</code> HTML + <code>350</code> C lines · <code>140</code> commits · zero proprietary NVIDIA binaries</li>
+</ul></article><nav class="step" aria-label="Next and previous"><a href="../frontier-model-scoreboard/"><span>Previous</span>Frontier Model Scoreboard &amp; Live Rollout Autopsies (86 Meridian Rollouts)</a><a href="../how-i-work/"><span>Next</span>How I Work — The Synthesis Engine</a></nav></main>
+<footer><span>Alexander Sorrell</span><a href="https://github.com/Alexander-Sorrell-IT">GitHub</a><a href="https://www.linkedin.com/in/alexander-sorrell-it/">LinkedIn</a><a href="../../contact.html">Contact me</a></footer>
+<div class="telemetry-section-block" data-telemetry-scope="all" hidden></div>
+<script src="../../explore/x/telemetry_live.js" defer></script><script type="module" src="../site.js"></script></body></html>
