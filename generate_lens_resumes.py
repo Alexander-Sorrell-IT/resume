@@ -769,7 +769,7 @@ def replace_bottom_telemetry_section(doc, snapshot, scope_key):
     if pypi_rows:
         append_el(clone_para_with_runs(
             p_code_tpl,
-            [(f"# 1. PyPI Verification (pypistats API, no key) — reproduces PyPI with mirrors ({pypi_tot:,} across 4 packages):", False, 6.0)],
+            [(f"# 1. PyPI Verification (pypistats API, last 180 days only) — lifetime PyPI with mirrors ({pypi_tot:,} across 4 packages):", False, 6.0)],
         ))
         append_el(clone_para_with_runs(
             p_code_tpl,

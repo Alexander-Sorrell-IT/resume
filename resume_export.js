@@ -583,7 +583,7 @@
           '• ', int(pTot + nTot) + ' lifetime downloads with mirrors (' + int(pDirect + nTot) + ' direct excluding PyPI mirrors)',
           across + 'PyPI and npm (live registry pull, ' + live.date + ') — PyPI: ' + int(pTot) + ' with mirrors / ' + int(pDirect) + ' direct · npm: ' + int(nTot) + '.'
         ] : ['• ', int(nTot) + ' lifetime downloads', across + 'npm (live registry pull, ' + live.date + ').']);
-      } else if (t.indexOf('reproduces PyPI with mirrors (') !== -1) {
+      } else if (t.indexOf('lifetime PyPI with mirrors (') !== -1) {
         setRuns(p, [t.replace(/mirrors \([\d,]+ across/, 'mirrors (' + int(pTot) + ' across')]);
       } else if (t.indexOf('the four PyPI packages total ') !== -1) {
         setRuns(p, [t.replace(/total [\d,]+:/, 'total ' + int(pDirect) + ':')]);

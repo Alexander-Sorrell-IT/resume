@@ -26,6 +26,7 @@ import time
 
 import docx
 
+import pypi_history
 from compressed_content import COMPRESSED_DOC_STEMS
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -125,6 +126,7 @@ def refresh_telemetry():
 
     The numbers come from the site's own /api/telemetry code, so files and pages cannot disagree.
     """
+    pypi_history.update()
     result = subprocess.run(["node", "telemetry_snapshot.mjs"], cwd=ROOT, check=True,
                             capture_output=True, text=True)
     data = json.loads(result.stdout)

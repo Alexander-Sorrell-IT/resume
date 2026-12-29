@@ -219,7 +219,7 @@
       // Update cURL verification comments with fresh totals
       var wmEl = blk.querySelector('[data-telemetry-with-mirrors-comment="1"]');
       if (wmEl && pypiList.length) {
-        wmEl.textContent = '# 1. PyPI Verification (pypistats API, no key) — reproduces PyPI with mirrors (' + fmt(pypiTot) + ' across ' + pypiList.length + ' packages):';
+        wmEl.textContent = '# 1. PyPI Verification (pypistats API, last 180 days only) — lifetime PyPI with mirrors (' + fmt(pypiTot) + ' across ' + pypiList.length + ' packages):';
       }
       var dirEl = blk.querySelector('[data-telemetry-direct-comment="1"]');
       if (dirEl && pypiList.length) {

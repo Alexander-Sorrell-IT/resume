@@ -24,6 +24,30 @@ const NPM_PKGS = [
 // On or before the first npm release (starforge-cli, 2026-08-07).
 const NPM_FIRST_DAY = "2026-08-01";
 
+// pypistats deletes days older than about 180, so summing it alone makes lifetime totals shrink.
+// [with mirrors, without mirrors] through PYPI_SAVED_THROUGH. Written by pypi_history.py.
+// PYPI_SAVED_START
+const PYPI_SAVED_THROUGH = "2026-12-26";
+const PYPI_SAVED = {
+  "cli-enforcement": [
+    11942,
+    3175
+  ],
+  "cli-wikia": [
+    10821,
+    3261
+  ],
+  "cli-collective": [
+    8660,
+    2009
+  ],
+  "cli-fleet": [
+    8224,
+    2144
+  ]
+};
+// PYPI_SAVED_END
+
 const UA = "PackageTelemetry/2.0 (+https://github.com/Alexander-Sorrell-IT)";
 
 function corsHeaders(extra = {}) {
@@ -96,16 +120,23 @@ async function fetchPypiPkg(pkg, todayStr, nowDate) {
   let todayDl = 0;
   let error = null;
 
-  if (statsRes.status === "fulfilled") {
-    const rows = Array.isArray(statsRes.value.data) ? statsRes.value.data : [];
+  const rows = statsRes.status === "fulfilled" && Array.isArray(statsRes.value.data) ? statsRes.value.data : [];
+  const oldest = rows.reduce((a, d) => (d.date < a ? d.date : a), todayStr);
+  if (statsRes.status === "fulfilled" && oldest > PYPI_SAVED_THROUGH) {
+    // Never publish a total with missing days: report an error so the pages keep the last good one.
+    error = `days after ${PYPI_SAVED_THROUGH} are gone from pypistats; run pypi_history.py`;
+  } else if (statsRes.status === "fulfilled") {
     const withMirrors = rows
       .filter((d) => d.category === "with_mirrors")
       .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
     const withoutMirrors = rows.filter((d) => d.category === "without_mirrors");
     const active = withMirrors.length ? withMirrors : rows;
 
-    lifetime = active.reduce((s, d) => s + (Number(d.downloads) || 0), 0);
-    directLifetime = withoutMirrors.reduce((s, d) => s + (Number(d.downloads) || 0), 0);
+    const [savedAll, savedDirect] = PYPI_SAVED[pkg];
+    const sinceSaved = (list) =>
+      list.filter((d) => d.date > PYPI_SAVED_THROUGH).reduce((s, d) => s + (Number(d.downloads) || 0), 0);
+    lifetime = savedAll + sinceSaved(withMirrors);
+    directLifetime = savedDirect + sinceSaved(withoutMirrors);
     const last30 = active.slice(-30);
     perMonth = last30.reduce((s, d) => s + (Number(d.downloads) || 0), 0);
     const todayEntry = active.find((d) => d.date === todayStr);
