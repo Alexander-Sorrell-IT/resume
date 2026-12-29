@@ -7,6 +7,7 @@ Idempotent: safe to re-run without duplicating bullets or sections.
 """
 
 import copy
+import datetime
 import json
 import re
 import os
@@ -455,33 +456,13 @@ BASE_DOC_PROJECT_KEYS = {
 
 TELEMETRY_SNAPSHOT_PATH = os.path.join(ROOT, "telemetry_snapshot.json")
 
-PACKAGE_ACCOUNTS = {
-    "cli-enforcement": "alexander-sorrell-it",
-    "cli-wikia": "alexander-sorrell-it",
-    "cli-collective": "alexander-sorrell-it",
-    "cli-fleet": "alexander-sorrell-it",
-    "starforge-cli": "alexander-sorrell-it",
-    "starreckon": "alexander-sorrell-it",
-    "sitemap-mcp": "matrixbuilderops",
-    "filelens-mcp": "matrixbuilderops",
-    "verifier-mcp": "matrixbuilderops",
-    "sorrell-engine-mcp": "matrixbuilderops",
-    "package-telemetry": "matrixbuilderops",
-}
-
-PACKAGE_DESCRIPTIONS = {
-    "cli-enforcement": "Model-agnostic hook-level behavioral enforcement engine for AI coding agents.",
-    "cli-wikia": "Offline, pip-installable reference wiki & search index for AI CLIs (Claude, Gemini, Copilot, DeepSeek).",
-    "cli-collective": "The Collective bundle: knowledge (cli-wikia) + control (cli-enforcement) + parallel execution (cli-fleet).",
-    "cli-fleet": "Hardware-aware parallel Claude Code agent orchestration via shared filesystem mailboxes.",
-    "starforge-cli": "Verification CLI auditing AI-coding telemetry with kernel-enforced no-egress proof.",
-    "sitemap-mcp": "MCP server providing website structural awareness without HTML token explosion.",
-    "filelens-mcp": "MCP server for single-call intelligent AST & structural file reading.",
-    "starreckon": "Local-only developer wrapped analyzer for disk logs (Claude Code, Cowork, Codex).",
-    "verifier-mcp": "Deterministic EU e-invoice compliance engine and paradox resolver (DevNetwork 2026).",
-    "sorrell-engine-mcp": "Browser-native neural OS & Tiny Model Swarm runtime (OpenAI WebMCP Challenge).",
-    "package-telemetry": "Cross-registry package telemetry engine for tracking PyPI and NPM package metrics, releases, and downloads.",
-}
+with open(os.path.join(ROOT, "packages.json"), encoding="utf-8") as _handle:
+    _PACKAGES = json.load(_handle)
+_ALL_PACKAGES = _PACKAGES["pypi"] + _PACKAGES["npm"]
+PACKAGE_ACCOUNTS = {p["name"]: p["account"] for p in _ALL_PACKAGES}
+PACKAGE_DESCRIPTIONS = {p["name"]: p["does"] for p in _ALL_PACKAGES}
+REPO_SNAPSHOT_PATH = os.path.join(ROOT, "repo_snapshot.json")
+CLOSING_HEAD = "STILL BUILDING"
 
 
 def load_telemetry_snapshot():
@@ -580,7 +561,7 @@ def _format_telemetry_tables(pypi_rows, npm_rows, pypi_direct):
         desc = PACKAGE_DESCRIPTIONS.get(p["package"], p.get("description", ""))
         lines.append(f"{'npx':<6} │ {p['package']:<19} │ {desc}")
     lines.append(eq)
-    return lines
+    return [line for i, line in enumerate(lines) if not (line == eq and i and lines[i - 1] == eq)]
 
 
 def replace_bottom_telemetry_section(doc, snapshot, scope_key):
@@ -650,7 +631,6 @@ def replace_bottom_telemetry_section(doc, snapshot, scope_key):
     n_pkgs = len(pypi_rows) + len(npm_rows)
     n_rel = sum(p["total_releases"] for p in pypi_rows + npm_rows)
     date_str = snapshot["timestamp"][:10]
-    scope_lbl = "PyPI & npm live registries" if (pypi_rows and npm_rows) else ("PyPI live registry" if pypi_rows else "npm live registry")
 
     # 1. EDUCATION & CERTIFICATIONS right after SELECTED PROJECTS
     append_el(_add_keep_next(clone_para_with_runs(p_heading_tpl, [("EDUCATION & CERTIFICATIONS", True, 8.0)])))
@@ -715,10 +695,6 @@ def replace_bottom_telemetry_section(doc, snapshot, scope_key):
     # 4. Monospace Live Telemetry Tables (Metrics, Averages & Summary, Program Directory)
     for line in _format_telemetry_tables(pypi_rows, npm_rows, pypi_direct):
         append_el(clone_para_with_runs(p_mono_tpl, [(line, False, 5.5)]))
-    append_el(clone_para_with_runs(
-        p_mono_tpl,
-        [(f"Registry Ledger: packages_config.json  •  Canonical Output: package_telemetry_latest.json  •  Scope: {scope_lbl}", False, 5.5)],
-    ))
 
     # 5. QR Code Target Engine & Reproducible Verification
     append_el(_add_keep_next(clone_para_with_runs(
@@ -776,7 +752,7 @@ def replace_bottom_telemetry_section(doc, snapshot, scope_key):
     if pypi_rows:
         append_el(clone_para_with_runs(
             p_code_tpl,
-            [(f"# 1. PyPI Verification (pypistats API, last 180 days only) — lifetime PyPI with mirrors ({pypi_tot:,} across 4 packages):", False, 6.0)],
+            [(f"# 1. PyPI Verification (pypistats API, last 180 days only) — lifetime PyPI with mirrors ({pypi_tot:,} across {len(pypi_rows)} packages):", False, 6.0)],
         ))
         append_el(clone_para_with_runs(
             p_code_tpl,
@@ -784,7 +760,7 @@ def replace_bottom_telemetry_section(doc, snapshot, scope_key):
         ))
         append_el(clone_para_with_runs(
             p_code_tpl,
-            [(f"#    direct / without mirrors, the four PyPI packages total {pypi_direct:,}:", False, 6.0)],
+            [(f"#    direct / without mirrors, the PyPI packages total {pypi_direct:,}:", False, 6.0)],
         ))
         append_el(clone_para_with_runs(
             p_code_tpl,
@@ -816,6 +792,25 @@ def replace_bottom_telemetry_section(doc, snapshot, scope_key):
             p_code_tpl,
             [("curl -s https://api.npmjs.org/downloads/range/2020-01-01:2030-12-31/starforge-cli | jq '[.downloads[].downloads]|add'", False, 6.0)],
         ))
+
+    # 7. Closing section: totals only, never a private repo's name. The page and the live downloads refresh it.
+    with open(REPO_SNAPSHOT_PATH, encoding="utf-8") as handle:
+        repo_data = json.load(handle)
+    counted = datetime.date.fromisoformat(repo_data["counted"])
+    append_el(_add_keep_next(clone_para_with_runs(p_heading_tpl, [(CLOSING_HEAD, True, 8.0)])))
+    for label, work in (("Public", repo_data["scopes"][scope_key]), ("Public + private", repo_data["all_scopes"][scope_key])):
+        since = datetime.date.fromisoformat(work["since"])
+        append_el(_add_keep_next(clone_para_with_runs(
+            p_small_tpl,
+            [(f"{label}: ", True, 7.0),
+             (f"{work['repos']} repositories · {work['lines']:,} lines of code · since {since:%b %-d, %Y} · "
+              f"{(counted - since).days} days (counted {counted:%b %-d, %Y})", False, 7.0)],
+        )))
+    append_el(clone_para_with_runs(
+        p_small_tpl,
+        [("Your ideas, built at the speed of thought. Speed you can audit.", True, 8.5),
+         (" · alexander.sorrell.it@gmail.com", False, 7.0)],
+    ))
     return True
 
 
@@ -1182,7 +1177,7 @@ def build_creative_docx(template_path, out_path):
          "Multi-model simulation platforms (agent-colosseum), conversational voice agents "
          "(doomcaller), agent orchestration (CLI-Fleet, models4me), custom MCP servers"),
         ("Shipped Languages & Archives",
-         "Python, JS/TS, Shell, HTML, Solidity, Rust · Epics-Sagas, Cantos-Anthems (38 repos)"),
+         "Python, JS/TS, Shell, HTML, Solidity, Rust · Epics-Sagas, Cantos-Anthems (46 repos)"),
     ]
     tbl = doc.tables[1]
     ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
@@ -1284,8 +1279,8 @@ def build_creative_docx(template_path, out_path):
     add_exp("Independent World-Builder & Systems Designer", " — Independent · Remote · 2025 – Present")
     add_para(
         "Independent world design, original fiction and dramatic writing (~18,700 words published on site and in "
-        "Epics-Sagas), interactive agent environments, and deterministic verification tooling. Shipped 38 public "
-        "repositories across both GitHub accounts (170,650 lines, 3,342 named tests); won the "
+        "Epics-Sagas), interactive agent environments, and deterministic verification tooling. Shipped 46 public "
+        "repositories across both GitHub accounts (177,801 lines, 2,767 named tests); won the "
         "T3 ADK Bounty Challenge Launch Edition with On the Record."
     )
     add_exp("Frontier-Model Evaluation & Environment Authoring", " — Handshake AI (Project Vox), Mercor (Les Artistes) & Alignerr · Remote · 2026 contracts")

@@ -45,6 +45,7 @@ def fetch(url):
 
 
 def core(html):
+    html = html.replace("https://alexander-sorrell-resume.pages.dev/contact'", "contact.html'")
     out = ""
     for a, b in MARKS:
         if html.count(a) != 1 or html.count(b) != 1:

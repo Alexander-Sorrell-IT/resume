@@ -1,0 +1,18 @@
+{
+  "_how_to_add": "Add one line below, then run: python3 publish_resumes.py --telemetry",
+  "pypi": [
+    {"name": "cli-enforcement", "account": "alexander-sorrell-it", "does": "Model-agnostic hook-level behavioral enforcement engine for AI coding agents."},
+    {"name": "cli-wikia", "account": "alexander-sorrell-it", "does": "Offline, pip-installable reference wiki & search index for AI CLIs (Claude, Gemini, Copilot, DeepSeek)."},
+    {"name": "cli-collective", "account": "alexander-sorrell-it", "does": "The Collective bundle: knowledge (cli-wikia) + control (cli-enforcement) + parallel execution (cli-fleet)."},
+    {"name": "cli-fleet", "account": "alexander-sorrell-it", "does": "Hardware-aware parallel Claude Code agent orchestration via shared filesystem mailboxes."}
+  ],
+  "npm": [
+    {"name": "starforge-cli", "account": "alexander-sorrell-it", "does": "Verification CLI auditing AI-coding telemetry with kernel-enforced no-egress proof."},
+    {"name": "sitemap-mcp", "account": "matrixbuilderops", "does": "MCP server providing website structural awareness without HTML token explosion."},
+    {"name": "filelens-mcp", "account": "matrixbuilderops", "does": "MCP server for single-call intelligent AST & structural file reading."},
+    {"name": "starreckon", "account": "alexander-sorrell-it", "does": "Local-only developer wrapped analyzer for disk logs (Claude Code, Cowork, Codex)."},
+    {"name": "verifier-mcp", "account": "matrixbuilderops", "does": "Deterministic EU e-invoice compliance engine and paradox resolver (DevNetwork 2026)."},
+    {"name": "sorrell-engine-mcp", "account": "matrixbuilderops", "does": "Browser-native neural OS & Tiny Model Swarm runtime (OpenAI WebMCP Challenge)."},
+    {"name": "package-telemetry", "account": "matrixbuilderops", "does": "Cross-registry package telemetry engine for tracking PyPI and NPM package metrics, releases, and downloads."}
+  ]
+}

@@ -7,3 +7,6 @@ __pycache__/
 # Private all-repos reference dossier (covers 103 private repos) - never commit
 Alexander Sorrell Resume — All Repos.*
 resumes/Alexander_Sorrell_Resume_All_Repos.docx
+
+# Names private repos - never commit
+private_repo_rules.local.json

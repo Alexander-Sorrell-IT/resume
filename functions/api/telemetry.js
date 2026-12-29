@@ -4,22 +4,11 @@
 // (pages.dev, github.io, and bastion-fold-site.workers.dev) display accurate real-time
 // download counts (both with mirrors and direct excluding PyPI mirrors) on every visit.
 
-const PYPI_PKGS = [
-  "cli-enforcement",
-  "cli-wikia",
-  "cli-collective",
-  "cli-fleet",
-];
+import PACKAGES from "../../packages.json";
 
-const NPM_PKGS = [
-  "starforge-cli",
-  "sitemap-mcp",
-  "filelens-mcp",
-  "starreckon",
-  "verifier-mcp",
-  "sorrell-engine-mcp",
-  "package-telemetry",
-];
+const PYPI_PKGS = PACKAGES.pypi.map((p) => p.name);
+const NPM_PKGS = PACKAGES.npm.map((p) => p.name);
+const ACCOUNT = Object.fromEntries([...PACKAGES.pypi, ...PACKAGES.npm].map((p) => [p.name, p.account]));
 
 // On or before the first npm release (starforge-cli, 2026-08-07).
 const NPM_FIRST_DAY = "2026-08-01";
@@ -152,6 +141,7 @@ async function fetchPypiPkg(pkg, todayStr, nowDate) {
   return {
     registry: "PyPI (pip)",
     package: pkg,
+    account: ACCOUNT[pkg],
     first_version: fmtV(firstVer),
     first_date: firstDate,
     current_version: fmtV(latestVer),
@@ -218,6 +208,7 @@ async function fetchNpmPkg(pkg, todayStr, nowDate, downloadsPromise) {
   let error = null;
 
   if (rangeRes.status === "fulfilled") {
+    if (firstDate < NPM_FIRST_DAY) error = `${pkg} is older than NPM_FIRST_DAY; move that date back`;
     let dlList = rangeRes.value[pkg];
     if (firstDate !== "N/A") {
       dlList = dlList.filter((d) => d.day >= firstDate);
@@ -236,6 +227,7 @@ async function fetchNpmPkg(pkg, todayStr, nowDate, downloadsPromise) {
   return {
     registry: "NPM (npx)",
     package: pkg,
+    account: ACCOUNT[pkg],
     first_version: fmtV(firstVer),
     first_date: firstDate,
     current_version: fmtV(latestVer),

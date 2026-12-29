@@ -352,7 +352,10 @@ BASE_PROJECT_SETS = {
         "footer": (
             "Additional verified public repositories — including sentinel, robotruth, invisible-seam, "
             "glass-box-alpha, argus, terminal3-agent-mesh, me-html, CLI-Wikia, and CLI-Collective — "
-            "are open at github.com/Alexander-Sorrell-IT and github.com/matrixbuilderops."
+            "are open at github.com/Alexander-Sorrell-IT and github.com/matrixbuilderops. Also there: "
+            "showroom (one command runs six of these projects live, no API key needed) and "
+            "makefun-token-radar (a TypeScript model and dashboard that ranks 197 crypto protocols with no token yet; "
+            "same output every run, held-out tests printed on the page; top 7% of 44,420 entries on make.fun as of Dec 29, 2026)."
         ),
     },
     "alexander-sorrell-it": {
@@ -378,7 +381,10 @@ BASE_PROJECT_SETS = {
         ],
         "footer": (
             "Additional verified public repositories on github.com/Alexander-Sorrell-IT include "
-            "invisible-seam, glass-box-alpha, argus, terminal3-agent-mesh, me-html, CLI-Wikia, and CLI-Collective."
+            "invisible-seam, glass-box-alpha, argus, terminal3-agent-mesh, me-html, CLI-Wikia, and CLI-Collective. "
+            "Also there: showroom (one command runs six of these projects live, no API key needed) and "
+            "makefun-token-radar (a TypeScript model and dashboard that ranks 197 crypto protocols with no token yet; "
+            "same output every run, held-out tests printed on the page; top 7% of 44,420 entries on make.fun as of Dec 29, 2026)."
         ),
     },
     "matrixbuilderops": {
@@ -488,12 +494,12 @@ def role_project_spec(slug, role_dict):
     return {
         "heading": "SELECTED PROJECTS",
         "intro": (
-            f"{total} selected systems matched to {target} (out of 38 public repositories across "
+            f"{total} selected systems matched to {target} (out of 46 public repositories across "
             "github.com/Alexander-Sorrell-IT and github.com/matrixbuilderops), grouped by domain."
         ),
         "groups": groups,
         "footer": (
-            "Full public portfolio (38 repositories, 170,650 lines, 3,342 named tests) is open at "
+            "Full public portfolio (46 repositories, 177,801 lines, 2,767 named tests) is open at "
             "github.com/Alexander-Sorrell-IT and github.com/matrixbuilderops."
         ),
     }

@@ -518,6 +518,18 @@
 
   // Write live download numbers into the telemetry lines of a resume .docx. Lines keep the
   // column widths generate_lens_resumes.py gave them.
+  // Closing section line -> [label, rest] with today's day count and, for the public side, the live repo count.
+  function liveRepoLine(line) {
+    var rules = global.RESUME_REPO_RULES, isAll = line.indexOf('Public + private') === 0;
+    var set = isAll ? rules.all_scopes : rules.scopes;
+    var scope = Object.keys(set).find(function (k) { return line.indexOf(' ' + set[k].lines.toLocaleString('en-US') + ' lines of code') !== -1; });
+    if (!scope) throw new Error('Closing section does not match the saved repo totals: ' + line);
+    if (!isAll && global.ResumeRepos) line = line.replace(/^(Public: )\d+/, '$1' + global.ResumeRepos[scope]);
+    line = line.replace(/\d+ days \(counted/, global.resumeRepoDays(set[scope].since) + ' days (lines counted');
+    var cut = line.indexOf(': ') + 2;
+    return [line.slice(0, cut), line.slice(cut)];
+  }
+
   function patchTelemetry(xmlDoc, live) {
     var int = function (n) { return Math.round(n).toLocaleString('en-US'); };
     var dec = function (n) { return n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); };
@@ -583,9 +595,11 @@
           '• ', int(pTot + nTot) + ' lifetime downloads with mirrors (' + int(pDirect + nTot) + ' direct excluding PyPI mirrors)',
           across + 'PyPI and npm (live registry pull, ' + live.date + ') — PyPI: ' + int(pTot) + ' with mirrors / ' + int(pDirect) + ' direct · npm: ' + int(nTot) + '.'
         ] : ['• ', int(nTot) + ' lifetime downloads', across + 'npm (live registry pull, ' + live.date + ').']);
+      } else if (/^Public( \+ private)?: \d+ repositories/.test(t)) {
+        setRuns(p, liveRepoLine(t));
       } else if (t.indexOf('lifetime PyPI with mirrors (') !== -1) {
         setRuns(p, [t.replace(/mirrors \([\d,]+ across/, 'mirrors (' + int(pTot) + ' across')]);
-      } else if (t.indexOf('the four PyPI packages total ') !== -1) {
+      } else if (t.indexOf('the PyPI packages total ') !== -1) {
         setRuns(p, [t.replace(/total [\d,]+:/, 'total ' + int(pDirect) + ':')]);
       }
     });
@@ -741,6 +755,13 @@
           continue;
         }
         if (cls.indexOf('telemetry-live-status') !== -1) {
+          continue;
+        }
+        if (cls.indexOf('closing-grid') !== -1) {
+          child.querySelectorAll('[data-repo-line]').forEach(function (el) {
+            blocks.push({ type: 'para', text: liveRepoLine(el.getAttribute('data-repo-line')).join('') });
+          });
+          blocks.push({ type: 'para', text: 'Your ideas, built at the speed of thought. Speed you can audit. · alexander.sorrell.it@gmail.com' });
           continue;
         }
         if (child.tagName === 'DETAILS' && cls.indexOf('resume-section') !== -1) {
@@ -1326,7 +1347,7 @@
   async function downloadDynamicDocx(baseDocxUrl, spec, filename, live) {
     var baseU8 = _docxCache[baseDocxUrl];
     if (!baseU8) {
-      var resp = await fetch(baseDocxUrl);
+      var resp = await fetch(baseDocxUrl, { cache: 'no-cache' });
       if (!resp.ok) throw new Error('Failed to fetch base DOCX (' + resp.status + '): ' + baseDocxUrl);
       baseU8 = new Uint8Array(await resp.arrayBuffer());
       _docxCache[baseDocxUrl] = baseU8;
@@ -1356,7 +1377,7 @@
   // last page, which holds the whole downloads section, is redrawn from the live page.
   async function downloadLivePdf(pdfUrl, sheetEl, pdfLibUrl, filename) {
     if (!global.PDFLib) await loadScript(pdfLibUrl);
-    var resp = await fetch(pdfUrl);
+    var resp = await fetch(pdfUrl, { cache: 'no-cache' });
     if (!resp.ok) throw new Error('Failed to fetch PDF (' + resp.status + '): ' + pdfUrl);
     var blocks = extractSheetData(sheetEl);
     var start = blocks.findIndex(function (b) { return b.type === 'heading' && b.text.indexOf('SHIPPED TOOLING') === 0; });

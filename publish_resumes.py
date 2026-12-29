@@ -182,7 +182,7 @@ def regenerate_nested_resume():
     if page.count(BASTION_FOOTER_MARKER) != 1:
         raise SystemExit(f"expected one {BASTION_FOOTER_MARKER!r} marker in {BASTION_RESUME}")
     body = site[site.index(BODY_START):site.index(BODY_END) + len(BODY_END)] + "\n"
-    body = body.replace('href="downloads/', 'href="/assets/downloads/').replace('src="assets/', 'src="/assets/')
+    body = body.replace('href="downloads/', 'href="/assets/downloads/').replace('src="assets/', 'src="/assets/').replace("href='contact.html'", "href='https://alexander-sorrell-resume.pages.dev/contact'")
     scripts = site[site.index(SCRIPTS_START):site.index(SCRIPTS_END) + len(SCRIPTS_END)]
     # first run: the page predates the markers, so cut at the tabs nav instead
     cut = BODY_START if BODY_START in page else NAV_MARKER

@@ -12,6 +12,7 @@ import re
 import html
 import subprocess
 import tempfile
+import contact_page
 import docx
 import json
 import sys
@@ -319,6 +320,7 @@ def render_resume_body(skills, paras, telemetry_scope=None):
     in_telemetry = False
     section_open = False
     seen_section = False
+    closing_sides = {}
 
     # Section-level collapse. The résumé used to render as one uninterrupted
     # wall; every ALL-CAPS section is now a <details> so the page has structure
@@ -358,8 +360,11 @@ def render_resume_body(skills, paras, telemetry_scope=None):
                 html_out.append(f"<div class='telemetry-section-block' data-telemetry-scope='{html.escape(telemetry_scope)}'>")
                 in_telemetry = True
 
+            closing = p == "STILL BUILDING"
             html_out.append(
-                f"<details class='resume-section'{'' if seen_section else ' open'}>"
+                f"<details class='resume-section{' still-building' if closing else ''}'"
+                f"{f' data-repo-scope={chr(34)}{telemetry_scope}{chr(34)}' if closing else ''}"
+                f"{' open' if closing or not seen_section else ''}>"
                 f"<summary class='resume-summary'>{html.escape(p)}</summary>"
             )
             section_open = True
@@ -466,12 +471,34 @@ def render_resume_body(skills, paras, telemetry_scope=None):
             i += 1
             continue
             
+        # Closing section: public totals, the line in the middle, public + private totals.
+        # telemetry_live.js keeps the public count and both day counts current.
+        side = re.match(r"(Public(?: \+ private)?): (\d+) repositories · ([\d,]+) lines of code · since (.+?) · (\d+) days \(counted (.+)\)$", p)
+        if side:
+            label, repos, lines, since, days, counted = side.groups()
+            key = "all" if "private" in label else "public"
+            closing_sides[key] = (
+                f"<div class='closing-side' data-repo-side='{key}' data-repo-line='{html.escape(p)}'>"
+                f"<h4>{label}</h4>"
+                f"<p><b data-n='repos'>{repos}</b> repositories</p><p><b>{lines}</b> lines of code</p>"
+                f"<p><b data-n='days'>{days}</b> days since {since}</p>"
+                f"<small data-n='note'>Counted {counted}</small></div>")
+            i += 1
+            continue
+        if p.startswith("Your ideas, built at the speed of thought."):
+            html_out.append(
+                "<div class='closing-grid'>" + closing_sides["public"]
+                + "<div class='closing-middle'><p>Your ideas, built at the speed of thought.</p><p>Speed you can audit.</p>"
+                "<a href='contact.html'>Contact me</a></div>" + closing_sides["all"] + "</div>")
+            i += 1
+            continue
+
         # Standard paragraph
         extra_p_attr = ""
         if in_telemetry:
             if p.startswith("# 1. PyPI Verification"):
                 extra_p_attr = " data-telemetry-with-mirrors-comment='1'"
-            elif "direct / without mirrors" in p or "without mirrors, the four PyPI" in p:
+            elif "direct / without mirrors" in p or "without mirrors, the PyPI" in p:
                 extra_p_attr = " data-telemetry-direct-comment='1'"
         html_out.append(f"<p class='resume-p'{extra_p_attr}>{linkify(p)}</p>")
         i += 1
@@ -683,7 +710,7 @@ def render_redteam_pane():
         <div class="redteam-kpi"><strong>86</strong><span>Live Meridian Rollouts</span><small>62 Boreal · 15 Grader · 9 RL Gym</small></div>
         <div class="redteam-kpi"><strong>62d 9h</strong><span>Lifecycle · 64 Versions</span><small>3 Hardening Gens · 2 Exploit Autopsies</small></div>
         <div class="redteam-kpi"><strong>13 + 30</strong><span>Adversarial Suite &amp; Scripts</span><small>19-Gate Local CI (61/61) · 17/17 Trusted CI</small></div>
-        <div class="redteam-kpi"><strong>9+</strong><span>Shipped Red-Team Systems</span><small>3 Paid 2026 Contracts · 3,342 Named Tests</small></div>
+        <div class="redteam-kpi"><strong>9+</strong><span>Shipped Red-Team Systems</span><small>3 Paid 2026 Contracts · 2,767 Named Tests</small></div>
     </div>
     """
     blocks = []
@@ -714,7 +741,7 @@ def render_synthesis_pane():
         <div class="redteam-kpi"><strong>4</strong><span>Primitives, Not Subjects</span><small>state · constraints · friction · failure modes</small></div>
         <div class="redteam-kpi"><strong>6</strong><span>Mechanisms</span><small>one method across code, math & narrative</small></div>
         <div class="redteam-kpi"><strong>2</strong><span>Domains, One Physics</span><small>absence-ledger ↔ Universe 01</small></div>
-        <div class="redteam-kpi"><strong>170,650</strong><span>Lines Behind It</span><small>38 repos · 3,342 tests · 96 active days</small></div>
+        <div class="redteam-kpi"><strong>177,801</strong><span>Lines Behind It</span><small>46 repos · 2,767 tests · 122 active days</small></div>
     </div>
     """
     blocks = []
@@ -1403,6 +1430,7 @@ def build_all():
     LENS_JS = (f'<script id="lens-data" type="application/json">{lens_data}</script>'
                f'<script>{open(os.path.join(ROOT, "resume_export.js"), encoding="utf-8").read()}</script>'
                f'<script>{open(os.path.join(ROOT, "lens.js"), encoding="utf-8").read()}</script>'
+               f'<script>window.RESUME_REPO_RULES={open(os.path.join(ROOT, "repo_snapshot.json"), encoding="utf-8").read().strip()};</script>'
                f'<script>{open(os.path.join(ROOT, "telemetry_live.js"), encoding="utf-8").read()}</script>')
 
     index_html = f"""<!DOCTYPE html>
@@ -1676,6 +1704,7 @@ def build_all():
                 r["why"], True)
     with open(os.path.join(SITE_DIR, "_headers"), "w") as f:
         f.write("/for/*\n  X-Robots-Tag: noindex\n")
+    contact_page.write(SITE_DIR)
     with open(os.path.join(SITE_DIR, "robots.txt"), "w") as f:
         f.write("User-agent: *\nAllow: /\nDisallow: /for/\n")
     print(f"[build] Rendered authentic resumes into {SITE_DIR}")

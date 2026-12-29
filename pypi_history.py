@@ -47,9 +47,18 @@ def update():
     through = (datetime.datetime.now(datetime.timezone.utc).date()
                - datetime.timedelta(days=SETTLE_DAYS)).isoformat()
     saved = {}
-    for package, record in history["packages"].items():
+    with open(os.path.join(ROOT, "packages.json"), encoding="utf-8") as handle:
+        names = [p["name"] for p in json.load(handle)["pypi"]]
+    for package in names:
         live = fetch(package)
-        previous = max(record["days"], default=history["before_through"])
+        if package not in history["packages"]:  # new in packages.json: start its history now
+            oldest = datetime.date.fromisoformat(min(live))
+            if (datetime.datetime.now(datetime.timezone.utc).date() - oldest).days > 170:
+                raise SystemExit(f"{package}: pypistats may already have deleted its first days; add them by hand")
+            day_before = (oldest - datetime.timedelta(days=1)).isoformat()
+            history["packages"][package] = {"before": [0, 0], "before_through": day_before, "days": {}}
+        record = history["packages"][package]
+        previous = max(record["days"], default=record.get("before_through", history["before_through"]))
         next_day = (datetime.date.fromisoformat(previous) + datetime.timedelta(days=1)).isoformat()
         if min(live) > next_day:
             raise SystemExit(f"{package}: days between {previous} and {min(live)} are gone from pypistats")

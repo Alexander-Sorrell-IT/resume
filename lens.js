@@ -283,14 +283,14 @@
     }).join(' + ');
     var scope = baseKey === 'alexander-sorrell-it'
       ? 'on github.com/Alexander-Sorrell-IT'
-      : 'out of 38 public repositories across github.com/Alexander-Sorrell-IT and github.com/matrixbuilderops';
+      : 'out of 46 public repositories across github.com/Alexander-Sorrell-IT and github.com/matrixbuilderops';
     return {
       heading: 'SELECTED PROJECTS',
       intro: total + ' selected systems matched to ' + target + ' (' + scope + '), grouped by domain.',
       groups: groups,
       footer: baseKey === 'alexander-sorrell-it'
         ? 'Full Alexander-Sorrell-IT public portfolio is open at github.com/Alexander-Sorrell-IT.'
-        : 'Full public portfolio (38 repositories, 170,650 lines, 3,342 named tests) is open at github.com/Alexander-Sorrell-IT and github.com/matrixbuilderops.'
+        : 'Full public portfolio (46 repositories, 177,801 lines, 2,767 named tests) is open at github.com/Alexander-Sorrell-IT and github.com/matrixbuilderops.'
     };
   }
 

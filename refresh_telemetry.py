@@ -41,12 +41,9 @@ MBO = "matrixbuilderops"
 # Which account's repository publishes each package. A package the tool reports
 # that is missing here stops the run, so a new package cannot slip into the
 # wrong account's resume.
-PACKAGE_ACCOUNT = {
-    "cli-enforcement": IT, "cli-wikia": IT, "cli-collective": IT, "cli-fleet": IT,
-    "starforge-cli": IT, "starreckon": IT,
-    "sitemap-mcp": MBO, "filelens-mcp": MBO, "verifier-mcp": MBO,
-    "sorrell-engine-mcp": MBO, "package-telemetry": MBO,
-}
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "packages.json"), encoding="utf-8") as _handle:
+    _PACKAGES = json.load(_handle)
+PACKAGE_ACCOUNT = {p["name"]: IT if p["account"] == IT.lower() else MBO for r in ("pypi", "npm") for p in _PACKAGES[r]}
 # Names that identify one account's work without being a package.
 # starforge: former name of Alexander-Sorrell-IT/starreckon (GitHub redirects it).
 OTHER_NAMES = {"starforge": IT}
@@ -277,7 +274,7 @@ def rewrite_appendix(document, scope):
     """Replace the metrics/averages/directory block with the scope's rendering."""
     paragraphs = document.paragraphs
     starts = [i for i, p in enumerate(paragraphs) if "PACKAGE METRICS & TELEMETRY" in p.text]
-    ends = [i for i, p in enumerate(paragraphs) if p.text.startswith("Registry Ledger")]
+    ends = [i for i, p in enumerate(paragraphs) if p.text.startswith("QR CODE TARGET ENGINE")]
     if len(starts) != 1 or len(ends) != 1:
         raise SystemExit("expected exactly one telemetry appendix")
     block = paragraphs[starts[0] - 1:ends[0]]

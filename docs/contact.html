@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact Alexander Sorrell</title>
+<meta name="description" content="Text, email or message Alexander Sorrell.">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><style>
+@font-face{font-family:Poppins;src:url(assets/fonts/poppins-latin-400-normal.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Poppins;src:url(assets/fonts/poppins-latin-600-normal.woff2);font-weight:600;font-display:swap}
+@font-face{font-family:"Big Shoulders Display";src:url(assets/fonts/big-shoulders-display-latin-800-normal.woff2);font-weight:800;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#06070a;color:#f3f1ec;font:400 17px/1.55 Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased;color-scheme:dark}
+main{max-width:860px;margin:0 auto;padding:clamp(24px,5vw,56px) clamp(18px,4vw,32px) 64px}
+a{color:inherit}.back{color:#b9bcc6;font-size:15px}
+h1{font:800 clamp(64px,13vw,132px)/.9 "Big Shoulders Display",sans-serif;text-transform:uppercase;margin:36px 0 16px;color:#e5a62e}
+.lead{font-size:clamp(19px,2.4vw,24px);line-height:1.4;margin:0 0 36px;max-width:30em}
+h2{font-size:17px;font-weight:600;color:#b9bcc6;margin:34px 0 4px}
+ul{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:120px 1fr auto;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid #ffffff1f}
+li span{color:#b9bcc6}li b{font-weight:600;font-size:clamp(18px,2.6vw,25px);overflow-wrap:anywhere}
+.go{font:600 16px/1.2 Poppins,sans-serif;padding:12px 22px;border-radius:99px;border:1px solid #e5a62e;background:#e5a62e;color:#120d02;text-decoration:none;cursor:pointer;white-space:nowrap}
+.other .go{background:none;color:#f3f1ec;border-color:#ffffff4d}.go:hover{filter:brightness(1.14)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:560px){li{grid-template-columns:1fr auto;gap:2px 14px}li span{grid-column:1/-1}li{gap:2px 10px}li b{font-size:clamp(12.5px,3.55vw,16px)}.go{padding:11px 14px;font-size:14px}}
+</style></head>
+<body><main><a class="back" href="./" onclick="if(history.length>1){history.back();return false}">Back</a>
+<h1>Alexander Sorrell</h1>
+<p class="lead">Text, email and Discord are my favorite ways to talk, and the fastest way to hear back from me.</p>
+<h2>Fastest</h2><ul><li><span>Text</span><b>(817) 996-6123</b><a class="go" href="sms:+18179966123">Text me</a></li><li><span>Email</span><b>alexander.sorrell.it@gmail.com</b><a class="go" href="mailto:alexander.sorrell.it@gmail.com">Email me</a></li><li><span>Discord</span><b>alexander_sorrell_it</b><button class="go" type="button" data-copy="alexander_sorrell_it">Copy name</button></li></ul>
+<h2>Also works</h2><ul class="other"><li><span>Call</span><b>(817) 996-6123</b><a class="go" href="tel:+18179966123">Call me</a></li><li><span>Telegram</span><b>@alexander_sorrell_it</b><a class="go" href="https://t.me/alexander_sorrell_it">Open</a></li></ul>
+</main><script>
+document.querySelectorAll('[data-copy]').forEach(function (b) { var label = b.textContent; b.addEventListener('click', function () {
+  navigator.clipboard.writeText(b.dataset.copy).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = label; }, 1800); }); }); });
+</script></body></html>

@@ -1,0 +1,65 @@
+{
+  "counted": "2026-12-29",
+  "owners": [
+    "Alexander-Sorrell-IT",
+    "matrixbuilderops"
+  ],
+  "exclude": [
+    "Alexander-Sorrell-IT/models4me-cli",
+    "Alexander-Sorrell-IT/starreckon-core",
+    "Alexander-Sorrell-IT/robotruth-core",
+    "Alexander-Sorrell-IT/fleetcode",
+    "Alexander-Sorrell-IT/cad-fea-pipeline",
+    "Alexander-Sorrell-IT/matrixbuilderops"
+  ],
+  "exclude_prefix": "makefun-",
+  "keep": [
+    "makefun-token-radar"
+  ],
+  "scopes": {
+    "public": {
+      "repos": 46,
+      "since": "2026-05-20",
+      "lines": 177801,
+      "tests": 2767,
+      "commits": 1103,
+      "active_days": 122,
+      "counted": "2026-12-29"
+    },
+    "alexander-sorrell-it": {
+      "repos": 41,
+      "since": "2026-05-20",
+      "lines": 165594,
+      "tests": 2616,
+      "commits": 1032,
+      "active_days": 113,
+      "counted": "2026-12-29"
+    },
+    "matrixbuilderops": {
+      "repos": 5,
+      "since": "2026-08-05",
+      "lines": 12207,
+      "tests": 151,
+      "commits": 71,
+      "active_days": 21,
+      "counted": "2026-12-29"
+    }
+  },
+  "all_scopes": {
+    "public": {
+      "repos": 115,
+      "since": "2025-03-26",
+      "lines": 824382
+    },
+    "alexander-sorrell-it": {
+      "repos": 83,
+      "since": "2026-05-13",
+      "lines": 540146
+    },
+    "matrixbuilderops": {
+      "repos": 40,
+      "since": "2025-03-26",
+      "lines": 470447
+    }
+  }
+}

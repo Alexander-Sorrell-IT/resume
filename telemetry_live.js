@@ -13,20 +13,6 @@
     ? '/api/telemetry'
     : 'https://alexander-sorrell-resume.pages.dev/api/telemetry';
 
-  var PKG_ACCOUNT = {
-    'cli-enforcement': 'alexander-sorrell-it',
-    'cli-wikia': 'alexander-sorrell-it',
-    'cli-collective': 'alexander-sorrell-it',
-    'cli-fleet': 'alexander-sorrell-it',
-    'starforge-cli': 'alexander-sorrell-it',
-    'starreckon': 'alexander-sorrell-it',
-    'sitemap-mcp': 'matrixbuilderops',
-    'filelens-mcp': 'matrixbuilderops',
-    'verifier-mcp': 'matrixbuilderops',
-    'sorrell-engine-mcp': 'matrixbuilderops',
-    'package-telemetry': 'matrixbuilderops'
-  };
-
   function fmt(n) {
     return Number(n || 0).toLocaleString('en-US');
   }
@@ -89,15 +75,15 @@
     blocks.forEach(function (blk) {
       var scope = blk.getAttribute('data-telemetry-scope') || 'public';
       var pypiList = (data.pypi || []).filter(function (p) {
-        return (scope === 'public' || PKG_ACCOUNT[p.package] === scope) && p.downloads_lifetime > 0;
+        return (scope === 'public' || p.account === scope) && p.downloads_lifetime > 0;
       });
       var npmList = (data.npm || []).filter(function (p) {
-        return (scope === 'public' || PKG_ACCOUNT[p.package] === scope) && p.downloads_lifetime > 0;
+        return (scope === 'public' || p.account === scope) && p.downloads_lifetime > 0;
       });
 
       // Only rewrite totals when every expected package in this scope returned valid live counts
-      var expectedPypi = (data.pypi || []).filter(function (p) { return scope === 'public' || PKG_ACCOUNT[p.package] === scope; }).length;
-      var expectedNpm = (data.npm || []).filter(function (p) { return scope === 'public' || PKG_ACCOUNT[p.package] === scope; }).length;
+      var expectedPypi = (data.pypi || []).filter(function (p) { return scope === 'public' || p.account === scope; }).length;
+      var expectedNpm = (data.npm || []).filter(function (p) { return scope === 'public' || p.account === scope; }).length;
 
       // Update each succeeded package row in the Metrics table
       blk.querySelectorAll('tr[data-telemetry-pkg]').forEach(function (tr) {
@@ -223,7 +209,7 @@
       }
       var dirEl = blk.querySelector('[data-telemetry-direct-comment="1"]');
       if (dirEl && pypiList.length) {
-        dirEl.textContent = '#    direct / without mirrors, the four PyPI packages total ' + fmt(pypiDirect) + ':';
+        dirEl.textContent = '#    direct / without mirrors, the PyPI packages total ' + fmt(pypiDirect) + ':';
       }
     });
 
@@ -292,9 +278,48 @@
       });
   }
 
+  // Closing section: count the public repositories straight from GitHub on every visit, by the same
+  // rules as repo_count.py. If GitHub cannot answer, the saved count and its date stay on the page.
+  function initRepos() {
+    var rules = window.RESUME_REPO_RULES;
+    var blocks = Array.prototype.slice.call(document.querySelectorAll('.still-building[data-repo-scope]'));
+    if (!rules || !blocks.length || typeof fetch !== 'function') return;
+    var day = function (iso) { return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); };
+    window.resumeRepoDays = function (iso) { var d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.parse(iso)) / 86400000); };
+    blocks.forEach(function (blk) {
+      var scope = blk.getAttribute('data-repo-scope');
+      blk.querySelector('[data-repo-side="public"] [data-n="days"]').textContent = fmt(window.resumeRepoDays(rules.scopes[scope].since));
+      blk.querySelector('[data-repo-side="all"] [data-n="days"]').textContent = fmt(window.resumeRepoDays(rules.all_scopes[scope].since));
+    });
+    function page(owner, n) {
+      return fetch('https://api.github.com/users/' + owner + '/repos?per_page=100&page=' + n)
+        .then(function (r) { if (!r.ok) throw new Error('GitHub HTTP ' + r.status); return r.json(); })
+        .then(function (list) { return list.length < 100 ? list : page(owner, n + 1).then(function (more) { return list.concat(more); }); });
+    }
+    Promise.all(rules.owners.map(function (o) { return page(o, 1); })).then(function (lists) {
+      var mine = [].concat.apply([], lists).filter(function (r) {
+        return !r.fork && rules.exclude.indexOf(r.full_name) === -1 &&
+          (r.name.indexOf(rules.exclude_prefix) !== 0 || rules.keep.indexOf(r.name) !== -1);
+      });
+      var live = {};
+      Object.keys(rules.scopes).forEach(function (scope) {
+        var list = mine.filter(function (r) { return scope === 'public' || r.owner.login.toLowerCase() === scope; });
+        if (!list.length) throw new Error('GitHub returned no repositories for ' + scope);
+        live[scope] = list.length;
+      });
+      blocks.forEach(function (blk) {
+        var side = blk.querySelector('[data-repo-side="public"]'), n = live[blk.getAttribute('data-repo-scope')];
+        side.querySelector('[data-n="repos"]').textContent = fmt(n);
+        side.querySelector('[data-n="note"]').textContent = 'Repos live, lines counted ' + day(rules.counted);
+      });
+      window.ResumeRepos = live; // downloads use these numbers (resume_export.js)
+    }).catch(function (err) { console.warn('Live repository count failed, keeping the saved count:', err); });
+  }
+
+  function start() { init(); initRepos(); }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', start);
   } else {
-    init();
+    start();
   }
 })();
