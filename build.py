@@ -1452,6 +1452,8 @@ def build_all():
                f'<script>window.RESUME_REPO_RULES={open(os.path.join(ROOT, "repo_snapshot.json"), encoding="utf-8").read().strip()};</script>'
                f'<script>{open(os.path.join(ROOT, "telemetry_live.js"), encoding="utf-8").read()}</script>')
 
+    with open(os.path.join(ROOT, "resume_pages.js"), encoding="utf-8") as handle:
+        PAGES_JS = f"<script>{handle.read()}</script>"
     VIEW_SWITCH = (FIRST_VISIT + VIEW_BUTTONS) if DYNAMIC else ""
     index_html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -1681,6 +1683,7 @@ def build_all():
         }})();
     </script>
     {LENS_JS}
+    {PAGES_JS}
     <!--SCRIPTS-END-->
 </body>
 </html>"""
