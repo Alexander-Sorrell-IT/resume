@@ -57,7 +57,7 @@ function mono(x, W, px, py, t, c) { x.font = `500 ${W * .036}px "JetBrains Mono"
 function big(x, W, H, t, s) { x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.font = `800 ${W * .2}px "Big Shoulders Display",sans-serif`; x.fillText(t, W / 2, H / 2 - H * .02); x.font = `500 ${W * .032}px "JetBrains Mono",monospace`; x.fillStyle = 'rgba(255,255,255,.72)'; x.fillText(s.toUpperCase(), W / 2, H / 2 + H * .1); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; }
 export function makeArt(cv, kind, accent) {
   const W = cv.width = 720, H = cv.height = 720, src = document.createElement('canvas'); src.width = W; src.height = H; const s = src.getContext('2d');
-  D[kind](s, W, H, accent);
+  (D[kind] || window.MORE_ART[kind])(s, W, H, accent);
   const N = 12, r = seed(kind.length * 997 + 13), at = [...Array(N * N)].map((_, i) => .75 * (1 - Math.floor(i / N) / N) * .6 + r() * .5), x = cv.getContext('2d'); let was = -1;
   return k => { k = Math.round(k * 40) / 40; if (k === was) return; was = k; x.clearRect(0, 0, W, H); const c = W / N;
     at.forEach((t, i) => { const px = (i % N) * c, py = Math.floor(i / N) * c, o = Math.min(1, Math.max(0, (k * 1.35 - t) * 5)); if (o > 0) { x.globalAlpha = o; x.drawImage(src, px, py, c, c, px, py, c, c); } if (o < 1) { x.globalAlpha = (1 - o) * (o > 0 ? 1 : .22); x.strokeStyle = accent; x.strokeRect(px + 3, py + 3, c - 6, c - 6); } }); x.globalAlpha = 1; };

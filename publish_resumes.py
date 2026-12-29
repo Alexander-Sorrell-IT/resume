@@ -205,6 +205,10 @@ def regenerate_nested_resume():
             text = handle.read()
         with open(downloads, "w", encoding="utf-8") as handle:
             handle.write(text.replace('href="../../downloads/', 'href="/assets/downloads/'))
+    with open(os.path.join(ROOT, "repo_snapshot.json"), encoding="utf-8") as handle:
+        work = json.load(handle)["scopes"]["public"]
+    with open(os.path.join(BASTION, "src", "_data", "repos.json"), "w", encoding="utf-8") as handle:
+        json.dump({key: work[key] for key in ("repos", "lines", "tests")}, handle)  # shown on "Get to know us"
     print("[sync ] Bastion Fold nested resume page regenerated")
 
 

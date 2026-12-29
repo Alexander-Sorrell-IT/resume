@@ -7,11 +7,12 @@ const root = document.documentElement, clamp = (v, a = 0, b = 1) => Math.min(b, 
 const ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, tall = () => innerWidth < innerHeight;
 const U = 100, GOLD = '#e5a62e'; // 100 css px = 1 unit of hall
-const remember = v => { try { localStorage.setItem('resume-view', v); } catch (_) {} };
+const remember = v => { try { localStorage.setItem(root.dataset.viewKey || 'resume-view', v); } catch (_) {} };
 // Flat opens at the same project
 $$('[data-flat]').forEach(a => { const base = a.getAttribute('href'); a.addEventListener('click', () => { remember('flat');
   const c = place === 'hall' ? here.cards[active] : null;
-  a.href = base + (place !== 'hall' ? '' : !c || c.stop ? here.id + '/' : c.end ? '#contact' : c.slug + '/'); }); });
+  const page = place === 'hall' && (c && c.el.dataset.page || here.el.dataset.page); // the company site names its own pages
+  a.href = page || base + (place !== 'hall' ? '' : !c || c.stop ? here.id + '/' : c.end ? '#contact' : c.slug + '/'); }); });
 
 let hall;
 try { hall = createHall($('#hall')); } catch (err) { console.warn('3D is not available, opening Flat:', err.message); location.replace($('[data-flat]').href); throw err; }
@@ -54,9 +55,9 @@ function ink() { if (inked) here.cards.forEach(c => { if (c.art && !c.paint) c.p
 const track = $('#track'), title = $('#hallTitle'), map = $('#map'), dip = $('#dip');
 let dots = [], active = -2;
 function enterHall(h) { here = h; active = -2; root.style.setProperty('--c', h.color); $('b', title).textContent = h.name; allCards.forEach(c => { c.el.style.visibility = 'hidden'; c.el.inert = true; c.el.classList.remove('on'); });
-  map.replaceChildren(...h.cards.map(c => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${c.end ? 'Contact me' : c.stop ? 'End of the hall' : $('h2', c.el).textContent}</span><i></i>`; b.addEventListener('click', () => goCard(c.i)); return b; })); dots = $$('button', map); ink(); }
+  map.replaceChildren(...h.cards.map(c => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${c.el.dataset.label || c.end ? c.el.dataset.label || 'Contact me' : c.stop ? 'End of the hall' : $('h2', c.el).textContent}</span><i></i>`; b.addEventListener('click', () => goCard(c.i)); return b; })); dots = $$('button', map); ink(); }
 function setActive(i) { if (i === active) return; active = i; here.cards.forEach(c => { c.el.inert = c.i !== i; c.el.classList.toggle('on', c.i === i); }); dots.forEach((d, k) => { d.classList.toggle('on', k === i); k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'); });
-  if (i >= 0 && place === 'hall') { const c = here.cards[i]; $('#say').textContent = c.end ? 'Contact me' : c.stop ? 'End of the hall' : `${$('h2', c.el).textContent}, ${i + 1} of ${here.cards.length - 2}`; history.replaceState(null, '', '#' + (c.stop ? here.id : c.slug)); } }
+  if (i >= 0 && place === 'hall') { const c = here.cards[i]; $('#say').textContent = c.el.dataset.label ? c.el.dataset.label : c.end ? 'Contact me' : c.stop ? 'End of the hall' : `${$('h2', c.el).textContent}, ${i + 1} of ${here.cards.length - 2}`; history.replaceState(null, '', '#' + (c.stop ? here.id : c.slug)); } }
 
 /* A card fades in out of the dark, grows at an even rate, holds, then slides off. Nothing is visible before its turn. */
 const IN = .62, OUT = .84;
@@ -162,9 +163,9 @@ function frame(ms) {
 /* ---------- auto walk: stops at every card long enough to read it, then moves on, hallway after hallway ---------- */
 const autoBtn = $('#auto'); let auto = false, held = 0;
 function setAuto(on) { auto = on; held = 0; autoBtn.setAttribute('aria-pressed', on); $('span', autoBtn).textContent = on ? 'Pause' : 'Auto walk'; autoBtn.style.setProperty('--p', 0); }
-const readTime = c => c < 0 ? 900 : 3200 + $('.txt', here.cards[c].el).textContent.trim().split(/\s+/).length * 110;
+const readTime = c => c < 0 ? 900 : 3200 + $('.txt,.mid', here.cards[c].el).textContent.trim().split(/\s+/).length * 110;
 function autoTick(ms, dt) {
-  if (!auto || trip || hop || box.open || root.classList.contains('menu-open')) return;
+  if (!auto || trip || hop || box.open || document.activeElement.matches('input') || root.classList.contains('menu-open')) return;
   if (place === 'lobby') { visit(halls[0].id); return; }
   if (Math.abs(sNow - spot(want)) > .15) { held = 0; return; } // still arriving
   const need = readTime(want); held += dt; autoBtn.style.setProperty('--p', clamp(held / need).toFixed(3)); if (held < need) return;
@@ -189,7 +190,7 @@ box.addEventListener('close', () => { if (lenis && place === 'hall') lenis.start
 const menu = $('#menu'), mbtn = $('#menuBtn');
 function setMenu(o) { root.classList.toggle('menu-open', o); menu.inert = !o; mbtn.setAttribute('aria-expanded', o); mbtn.textContent = o ? 'Close' : 'Menu'; if (o) $('a', menu).focus(); }
 mbtn.addEventListener('click', () => setMenu(!root.classList.contains('menu-open')));
-addEventListener('keydown', e => { if (box.open || e.metaKey || e.ctrlKey || e.altKey) return;
+addEventListener('keydown', e => { if (box.open || e.target.closest?.('input') || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'Escape') { if (root.classList.contains('menu-open')) { setMenu(false); mbtn.focus(); } else if (place === 'hall') lobby(); return; }
   if (place !== 'hall' || trip) return; const next = ['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key), prev = ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key); if (!next && !prev) return;
   e.preventDefault(); goCard(want + (next ? 1 : -1)); });
