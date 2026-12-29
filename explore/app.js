@@ -32,10 +32,11 @@ function put(el, x, y, z, ry, s, o) { el.style.visibility = o < .02 ? 'hidden' :
 
 /* ---------- lobby ---------- */
 const doors = $$('.door').map((el, i) => ({ el, i, id: el.dataset.hall, color: el.dataset.color }));
-function doorAt(i) { return tall() ? { x: i % 2 ? 1.98 : -1.98, y: i < 2 ? 4.5 : 1.3, z: 10 } : { x: (i - 1.5) * 5.1, y: 2.75, z: 10 - Math.abs(i - 1.5) * -.55 }; }
+const MID = (doors.length - 1) / 2, ROWS = Math.ceil(doors.length / 2);
+function doorAt(i) { return tall() ? { x: i === doors.length - 1 && i % 2 === 0 ? 0 : i % 2 ? 1.98 : -1.98, y: ROWS > 2 ? 5.4 - (i >> 1) * 3.08 : 4.5 - (i >> 1) * 3.2, z: 10 } : { x: (i - MID) * 5.1, y: 2.75, z: 10 + Math.abs(i - MID) * .55 }; }
 // stand far enough back that every door fits the screen
 const back = wide => wide / (2 * Math.tan(hall.cam.fov * Math.PI / 360) * hall.cam.aspect);
-const lobbyPose = () => tall() ? { x: 0, y: 3.9, z: 10 + back(8.1), sway: 1, smoke: .5 } : { x: 0, y: 3.7, z: 10 + Math.max(12, back(21.4)), sway: 1, smoke: .6 };
+const lobbyPose = () => tall() ? { x: 0, y: 3.9, z: 10 + back(ROWS > 2 ? Math.max(8.1, 17.4 * hall.cam.aspect) : 8.1), sway: 1, smoke: .5 } : { x: 0, y: 3.7, z: 10 + Math.max(12, back(doors.length * 5.1 + 1)) + (MID - 1.5) * 4, sway: 1, smoke: .6 };
 doors.forEach(d => { const on = () => { if (place === 'lobby') hall.accent(d.color); }, off = () => { if (place === 'lobby') hall.accent(GOLD); };
   d.el.addEventListener('pointerenter', on); d.el.addEventListener('focus', on); d.el.addEventListener('pointerleave', off); d.el.addEventListener('blur', off);
   d.el.addEventListener('click', e => { e.preventDefault(); visit(d.id); }); });
@@ -145,7 +146,7 @@ function stand(ms, dt) {
       if (!t.done) { const e = ease(k * 2); return { ...inside(t.at.z - t.dir * t.run * 4 * k * k), x: mix(t.at.x, 0, e), y: mix(t.at.y, HOLD_Y, e), sway: mix(t.at.sway, .32, e) }; }
       const p = { ...inside(START), ...t.to() }, q = 2 - 2 * k; if (t.card >= 0) p.z = camZ(sNow); return { ...p, z: p.z + t.dir * t.run * q * q }; }
     else if (t.kind === 'in') { const a = lobbyPose(), d = doorAt(t.door.i), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, one = ease(e / .62), two = ease((e - .5) / .3);
-      return { x: mix(mix(a.x, d.x, one), 0, two), y: mix(mix(a.y, d.y, one), HOLD_Y, two), z: mix(a.z, START, e), sway: 1 - e * .68, smoke: mix(a.smoke, .35, e), level: k > .8 }; } }
+      return { x: mix(mix(a.x, d.x, one), 0, two), y: mix(mix(a.y, Math.max(1.3, d.y), one), HOLD_Y, two), z: mix(a.z, START, e), sway: 1 - e * .68, smoke: mix(a.smoke, .35, e), level: k > .8 }; } }
   if (place === 'lobby') return lobbyPose();
   if (hop) { const k = (ms - hop.t0) / hop.ms; if (k < 1) return inside(mix(hop.z0, hop.z1, k * k * k * (k * (k * 6 - 15) + 10))); sNow = spot(hop.to); vNow = 0; hop = null; }
   if (!box.open) walk(ms, dt); return inside(camZ(sNow, rush()));
@@ -153,7 +154,7 @@ function stand(ms, dt) {
 function frame(ms) {
   requestAnimationFrame(frame); if (document.hidden) { lastMs = 0; return; } const dt = lastMs ? Math.min(ms - lastMs, 60) : 16; lastMs = ms;
   if (lenis) lenis.raf(ms); pose = stand(ms, dt); hall.frame(ms, pose, still); aim();
-  const z = hall.cam.position.z; doors.forEach(d => { const p = doorAt(d.i), gap = z - p.z; put(d.el, p.x, p.y, p.z, tall() ? 0 : -(d.i - 1.5) * .1, 1, gap < .4 ? 0 : clamp(gap / 3.2) * (place === 'hall' && trip && trip.kind === 'pass' ? 0 : 1)); });
+  const z = hall.cam.position.z; doors.forEach(d => { const p = doorAt(d.i), gap = z - p.z; put(d.el, p.x, p.y, p.z, tall() ? 0 : -(d.i - MID) * .1, 1, gap < .4 ? 0 : clamp(gap / 3.2) * (place === 'hall' && trip && trip.kind === 'pass' ? 0 : 1)); });
   if (place === 'hall') { const k = trip ? (ms - trip.t0) / trip.ms : 0;
     if (trip && !trip.done) { if (trip.leaving !== null) leave(trip.leaving, trip.dir, clamp(k / .36)); else drawCards(9, 0, -9); }
     else if (trip && trip.card >= 0) enter(trip.card, 1, clamp((k - .5) / .5)); else if (hop) drawHop((ms - hop.t0) / hop.ms); else drawCards(sNow, trip ? 0 : rush()); }

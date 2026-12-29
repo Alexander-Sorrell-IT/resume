@@ -35,6 +35,7 @@ DOORS = [
     ("prove-it", "Prove It", "Verification and security", "#e5a62e"),
     ("build-it", "Build It", "Agent tools and packages", "#4fb8f0"),
     ("imagine-it", "Imagine It", "Stories, worlds and voice", "#b58cff"),
+    ("connect-it", "Connect It", "Synthesis: how I work", "#5fd39a"),
 ]
 # project, drawing, one sentence, number, what the number is.
 # The number must appear in the catalog text, or be "dl:<package>" for the live download count.
@@ -76,6 +77,41 @@ STORIES = [
     ("03_Another_Path_to_the_City.md", "Another Path to the City", "book", "You find a book in the back of an abandoned train station."),
     ("04_You_Heard_of_the_City.md", "You've Heard of the City", "city", "It's the city that you wish was asleep."),
 ]
+# the synthesis write-ups: file, drawing, what it means in the work. {lines} and {repos} are the public totals.
+METHOD = [
+    ("00_Synthesis_Engine_Overview.md", "engine", "I strip every domain down to four primitives: state, constraints, friction, and failure modes.", "Code, hardware, math and stories share the same physics, so a solution in one moves to the others."),
+    ("01_Domain_Agnostic_Isomorphism.md", "iso", "", "absence-ledger and The God Story are one law of forgetting, built once as a benchmark and once as fiction."),
+    ("02_Real_Time_Metacognition.md", "minds", "", "doomcaller runs on it: an AI patient that phones a live voice agent and stays in character. 8 real findings, 0 false positives."),
+    ("03_Retro_Synthesis.md", "weld", "", "Fragments get welded into one structure afterward. Four stories written separately became one crossover."),
+    ("04_Cross_Pollination.md", "mix", "", "Nobody installed the rule that says you can't mix those. hexbreaker writes the exam and attacks whoever takes it."),
+    ("05_Zero_Autobiographical_Dependency.md", "masks", "", "Each character is worked out from the pressure they are under, so no two speeches sound alike."),
+    ("06_Idea_to_Artifact_Throughput.md", "stream", "", "{lines} lines across {repos} public repos since May 2026. AI is the copy editor, never the idea or the voice."),
+]
+
+
+def method(path):
+    """Address, name, tagline and text of one synthesis write-up."""
+    with open(os.path.join(RESUME, "synthesis", path), encoding="utf-8") as f:
+        title, text = re.match(r"# (.+?)\n(.*)", f.read(), re.S).groups()
+    title = re.sub(r"^\d+ · ", "", title)
+    short = "-".join(slugify(re.split(r" [&—(]", title)[0]).split("-")[:5])
+    tag = re.match(r"\s*\*\*(.+?)\*\*", text)
+    return short, title.split(" — ")[-1].split(" & ")[0], tag.group(1) if tag else "", text
+
+
+# what each story is about, shown in both the 3D and Flat sites
+ABOUT = {
+    "00_Origin_The_God_Story_Synthesis.md": "A bored god pulls a universe out of his hair and forgets it. One man inside notices his world is disappearing, and asks why he was made.",
+    "01_The_Gift_of_Death.md": "Chip dies and always comes back, so he is stuck explaining the afterlife to people who wake up there.",
+    "02_Ink.md": "A man wakes up cursed and flies to Norway to find out which god did it. It turns out to be a child.",
+    "03_Another_Path_to_the_City.md": "The book knows everything about the man who found it, and sometimes it lies. The more he follows it, the less he has outside it.",
+    "04_You_Heard_of_the_City.md": "You are the tourist. Your guide keeps you alive in a living city, as long as you stay entertaining.",
+    "The_Lost_Colony.md": "A colony silent for ten years sends a signal, and a captain goes to find out why.",
+    "Fish_Speech.md": "The builder of an undersea colony welcomes everyone home. Then he has to tell his council the fish are gone.",
+    "We_Were_Wrong.md": "The director of a frozen outpost gives the last broadcast: get on the ship.",
+    "The_2004_Tsunami.md": "An address to survivors and families on a ruined coast.",
+    "SYNTHESIS.md": "The outline where the stories cross.",
+}
 SPEECHES = ["The_Lost_Colony.md", "Fish_Speech.md", "We_Were_Wrong.md", "The_2004_Tsunami.md"]
 
 
@@ -93,12 +129,13 @@ def link(name, cls):
     return f'<a class="{cls}" href="{url}" target="_blank" rel="noopener">GitHub</a>' if url else '<span class="lock">Private repo</span>'
 
 
-def card(hall, i, total, name, art, line, number, what, button, extra):
-    return f'''<article class="card" id="p-{slugify(name)}" data-slug="{slugify(name)}" data-in="{hall}" aria-label="{E(name)}">
+def card(hall, i, total, name, art, line, number, what, button, extra, slug=None):
+    slug = slug or slugify(name)
+    return f'''<article class="card" id="p-{slug}" data-slug="{slug}" data-in="{hall}" aria-label="{E(name)}">
   <canvas data-art="{art}" aria-hidden="true"></canvas>
   <div class="txt"><p class="k">{i + 1:02d} / {total:02d}</p><h2>{E(name)}</h2><p class="line">{E(line)}</p>
-  <p class="num">{number}<span>{E(what)}</span></p>
-  <p class="act"><button type="button" class="btn" data-open="{slugify(name)}">{button}</button>{extra}</p></div>
+  {f'<p class="num">{number}<span>{E(what)}</span></p>' if number else f'<p class="about">{E(what)}</p>'}
+  <p class="act"><button type="button" class="btn" data-open="{slug}">{button}</button>{extra}</p></div>
 </article>'''
 
 
@@ -131,8 +168,8 @@ def story(path):
     return title, len(text.split()), markdown.markdown(body, extensions=["sane_lists"])
 
 
-def reader(slug, title, words, body):
-    return f'<template id="t-{slug}"><h2 id="dT">{E(title)}</h2><p class="k">{words:,} words</p><div class="story">{body}</div></template>'
+def reader(slug, title, about, body):
+    return f'<template id="t-{slug}"><h2 id="dT">{E(title)}</h2><p class="about">{E(about)}</p><div class="story">{body}</div></template>'
 
 
 cards, templates = [], []
@@ -140,18 +177,32 @@ for hall, rows in HALLS.items():
     cards += [project_card(hall, i, r) for i, r in enumerate(rows)]
     templates += [details(r[0]) for r in rows] + [details(n) for n in MORE.get(hall, [])]
 for i, (path, name, art, line) in enumerate(STORIES):
-    title, words, body = story(path)
+    title, _, body = story(path)
     if line.replace("'", "’") not in re.sub(r"[*_]", "", re.sub(r"<[^>]+>", "", html.unescape(body))).replace("'", "’"):
         sys.exit(f"{path}: opening line not found in the story")
-    cards.append(card("imagine-it", i, len(STORIES) + 1, name, art, line + ("" if line[-1] in ".?" else "."), f"<b>{words:,}</b>", "words", "Read it", ""))
-    templates.append(reader(slugify(name), name, words, body))
+    cards.append(card("imagine-it", i, len(STORIES) + 1, name, art, line + ("" if line[-1] in ".?" else "."), "", ABOUT[path], "Read it", ""))
+    templates.append(reader(slugify(name), name, ABOUT[path], body))
 talks = [story(f) for f in SPEECHES]
-cards.append(card("imagine-it", len(STORIES), len(STORIES) + 1, "Speeches", "speech", "Four dramatic speeches: a lost signal, an undersea welcome, a failed colony, a drowned coast.",
-                  f"<b>{sum(t[1] for t in talks):,}</b>", "words", "Read them", ""))
+cards.append(card("imagine-it", len(STORIES), len(STORIES) + 1, "Speeches", "speech", "Four pieces written to be spoken out loud.",
+                  "", "A signal from a lost colony. An undersea town with no more fish. A last broadcast from the ice. An address to tsunami survivors.", "Read them", ""))
 templates.append('<template id="t-speeches"><h2 id="dT">Speeches</h2>' + "".join(
-    f'<details><summary>{E(t)} <span>{w:,} words</span></summary><div class="story">{b}</div></details>' for t, w, b in talks) + "</template>")
-_, words, body = story("SYNTHESIS.md")
-templates.append(reader("balance-due", "Balance Due", words, body))
+    f'<details><summary>{E(t)}<span>{E(ABOUT[f])}</span></summary><div class="story">{b}</div></details>' for f, (t, _, b) in zip(SPEECHES, talks)) + "</template>")
+_, _, body = story("SYNTHESIS.md")
+templates.append(reader("balance-due", "Balance Due", ABOUT["SYNTHESIS.md"], body))
+
+
+with open(os.path.join(RESUME, "repo_snapshot.json"), encoding="utf-8") as f:
+    REPOS = json.load(f)
+METHODS = []
+for i, (path, art, line, about) in enumerate(METHOD):
+    short, name, tag, text = method(path)
+    if line and re.sub(r"\W+", " ", line[:34]) not in re.sub(r"\W+", " ", text):
+        sys.exit(f"{path}: line not found in the write-up")
+    about = about.format(lines=f'{REPOS["scopes"]["public"]["lines"]:,}', repos=REPOS["scopes"]["public"]["repos"])
+    METHODS.append((short, name, line or tag, about, art, markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])))
+    cards.append(card("connect-it", i, len(METHOD), name, art, line or tag, "", about, "Read it", "", short))
+    templates.append(reader(short, name, about, METHODS[-1][5]))
+SHOWN = {"imagine-it": ["Balance Due"], "connect-it": ["absence-ledger", "hexbreaker", "doomcaller"]}  # end of these hallways
 
 
 def end_card(k):
@@ -161,8 +212,8 @@ def end_card(k):
         rows = sorted(DOWNLOADS.items(), key=lambda x: -x[1])
         body = '<ul class="pk">' + "".join(f'<li><span>{n}</span><b data-dl="{n}">{v:,}</b></li>' for n, v in rows) + "</ul>"
     else:
-        head = "Also in this universe" if hall == "imagine-it" else "Also behind this door"
-        names = ["Balance Due"] if hall == "imagine-it" else MORE[hall]
+        head = {"imagine-it": "Also in this universe", "connect-it": "The work behind it"}.get(hall, "Also behind this door")
+        names = SHOWN.get(hall) or MORE[hall]
         body = '<ul class="more">' + "".join(f'<li><button type="button" data-open="{slugify(n)}">{n}</button></li>' for n in names) + "</ul>"
     if k + 1 < len(DOORS):
         go = f'<a class="btn" href="#{DOORS[k + 1][0]}" data-hall="{DOORS[k + 1][0]}">Next door: {DOORS[k + 1][1]}</a>'
@@ -177,8 +228,6 @@ with open(os.path.join(RESUME, "packages.json"), encoding="utf-8") as f:
 if set(DOWNLOADS) != {p["name"] for p in _listed["pypi"] + _listed["npm"]}:
     sys.exit("packages.json and telemetry_snapshot.json disagree: run publish_resumes.py --telemetry")
 cards += [end_card(k) for k in range(len(DOORS))]
-with open(os.path.join(RESUME, "repo_snapshot.json"), encoding="utf-8") as f:
-    REPOS = json.load(f)
 
 
 def side(key, label, work):
@@ -217,7 +266,7 @@ page = f'''<!DOCTYPE html>
 <canvas id="hall" aria-hidden="true"></canvas>
 <header class="bar"><a class="me" href="./" data-lobby>Alexander Sorrell</a>
 <nav class="nav" aria-label="Hallways">{nav}</nav>
-<div class="right"><div class="view" role="group" aria-label="View"><a href="../flat/" data-flat>Flat</a><span aria-current="true">3D</span></div>
+<div class="right"><a class="call" href="../contact.html">Contact</a><div class="view" role="group" aria-label="View"><a href="../flat/" data-flat>Flat</a><span aria-current="true">3D</span></div>
 <button type="button" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button></div></header>
 <div id="menu" inert><nav aria-label="Menu">{nav}<a class="s" href="./" data-lobby>Lobby</a><a class="s" href="../flat/" data-flat>Flat site</a><a class="s" href="../contact.html">Contact me</a></nav></div>
 <main>

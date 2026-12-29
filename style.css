@@ -707,7 +707,9 @@ a:hover {
 
 /* ---- Lens / role view switch ---- */
 .view-switch { display: flex; gap: 22px; justify-content: flex-end; margin: 0 0 18px; font-size: 15px; }
+.view-switch { align-items: center; }
 .view-switch a { color: var(--gold); }
+.view-switch .call { padding: 10px 20px; border-radius: 99px; background: var(--gold); color: var(--bg); font-weight: 700; text-decoration: none; }
 @media screen {
   .rp { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 36px; align-items: start; scroll-margin-top: 70px; }
   .rp-menu { display: grid; }

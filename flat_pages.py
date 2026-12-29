@@ -18,8 +18,7 @@ E = html.escape
 GOLD = "#e5a62e"
 FULL = {"engineer": "Alexander Sorrell Resume — Public", "creative": "Alexander Sorrell Resume — Creative",
         "combined": "Alexander Sorrell Resume — Engineer + Creative"}
-REPORTS = (("red-teaming", "Red-teaming", "redteam", "Exploit autopsies, test suites and model scoreboards."),
-           ("how-i-work", "How I work", "synthesis", "Six habits behind the code and the stories, each tied to something finished."))
+REPORTS = (("red-teaming", "Red-teaming", "redteam", "Exploit autopsies, test suites and model scoreboards."),)
 
 
 def write(site, x):
@@ -36,7 +35,7 @@ def write(site, x):
         root = up + "../"
 
         def links():
-            return "".join(f'<a href="{up}{i}/"{" aria-current=page" if i == current else ""}>{n}</a>' for i, n in nav_items) + f'<a href="{root}contact.html">Contact</a>'
+            return "".join(f'<a href="{up}{i}/"{" aria-current=page" if i == current else ""}>{n}</a>' for i, n in nav_items)
         text = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><meta name="theme-color" content="#06070a">
@@ -44,7 +43,7 @@ def write(site, x):
 <link rel="icon" type="image/svg+xml" href="{root}assets/favicon.svg"><link rel="stylesheet" href="{up}site.css"></head>
 <body style="--c:{color}"><a class="skip" href="#main">Skip to content</a>
 <header class="bar"><a class="me" href="{up or "./"}">Alexander Sorrell</a><nav aria-label="Pages">{links()}</nav>
-<div class="view" role="group" aria-label="View"><span aria-current="true">Flat</span><a href="{root}explore/{three_d}" data-3d>3D</a></div>
+<a class="call" href="{root}contact.html">Contact</a><div class="view" role="group" aria-label="View"><span aria-current="true">Flat</span><a href="{root}explore/{three_d}" data-3d>3D</a></div>
 <details><summary>Menu</summary><nav aria-label="Menu">{links()}</nav></details></header>
 <main id="main">{body.replace("@UP@", up).replace("@ROOT@", root)}</main>
 <footer><span>Alexander Sorrell</span><a href="https://github.com/Alexander-Sorrell-IT">GitHub</a><a href="https://www.linkedin.com/in/alexander-sorrell-it/">LinkedIn</a><a href="{root}contact.html">Contact me</a></footer>
@@ -80,7 +79,7 @@ def write(site, x):
          '<h1>Alexander Sorrell</h1><p class="lead">AI models propose. My code decides.</p><div class="doors">'
          + "".join(f'<a href="{i}/" style="--c:{c}"><b>{n}</b><span>{d}</span></a>' for i, n, d, c in doors) + "</div>"
          + "<h2>Also here</h2>" + rows([("resume", "Resume", "Every version, as PDF or Word.", ""),
-                                        ("reports", "Reports", "How the red-teaming was done, and how I work.", "")])
+                                        ("reports", "Reports", "How the red-teaming was done.", "")])
          + '<section class="closing still-building" data-repo-scope="public" id="contact">' + x["side"]("public", "Public", repos["scopes"]["public"])
          + '<div class="mid"><h2>Your ideas, built at the speed of thought.</h2><p>Speed you can audit.</p><a class="btn" href="../contact.html">Contact me</a></div>'
          + x["side"]("all", "Public + private", repos["all_scopes"]["public"]) + "</section>",
@@ -89,7 +88,7 @@ def write(site, x):
     # sections and their projects
     for k, (hall, name, desc, color) in enumerate(doors):
         after = doors[(k + 1) % len(doors)]
-        if hall == "imagine-it":
+        if hall in ("imagine-it", "connect-it"):
             continue
         listed = halls[hall]
         extra = x["MORE"].get(hall, [])
@@ -122,18 +121,28 @@ def write(site, x):
     for f in x["SPEECHES"]:
         title = x["story"](f)[0]
         talks.append((slug(title), title, f))
-    words = {f: x["story"](f)[1] for f in [t[3] for t in tales] + [t[2] for t in talks] + ["SYNTHESIS.md"]}
     page(hall, f"{name} · Alexander Sorrell", desc, f'<h1>{name}</h1><p class="lead">{desc}</p><div class="work">' + "".join(
-        f'<a href="@UP@{p}/"><canvas data-art="{art}" aria-hidden="true"></canvas><div><h2>{E(n)}</h2><p>{E(line)}</p></div><div class="num"><b>{words[f]:,}</b>words</div></a>'
-        for p, n, line, f, art in tales) + "</div><h2>Speeches</h2>" + rows([(p, n, "", f"{words[f]:,} words") for p, n, f in talks])
-        + "<h2>Also in this universe</h2>" + rows([("balance-due", "Balance Due", "The outline where the stories cross.", f"{words['SYNTHESIS.md']:,} words")])
-        + step(None, doors[0]), color, hall, "#" + hall)
+        f'<a href="@UP@{p}/"><canvas data-art="{art}" aria-hidden="true"></canvas><div><h2>{E(n)}</h2><p>{E(line)}</p></div><p class="about">{E(x["ABOUT"][f])}</p></a>'
+        for p, n, line, f, art in tales) + "</div><h2>Speeches</h2>" + rows([(p, n, x["ABOUT"][f], "") for p, n, f in talks])
+        + "<h2>Also in this universe</h2>" + rows([("balance-due", "Balance Due", x["ABOUT"]["SYNTHESIS.md"], "")])
+        + step(None, doors[4]), color, hall, "#" + hall)
     reading = [(p, n, f) for p, n, _, f, _ in tales] + talks + [("balance-due", "Balance Due", "SYNTHESIS.md")]
     in_3d = {t[0] for t in tales}
     for i, (path, n, f) in enumerate(reading):
-        page(path, f"{n} · Alexander Sorrell", f"{n}, {words[f]:,} words.",
-             f'<a class="up" href="@UP@{hall}/">{name}</a><h1 class="long">{E(n)}</h1><p class="lead">{words[f]:,} words</p><article class="read">{x["story"](f)[2]}</article>'
-             + step(reading[i - 1] if i else (hall, name), reading[i + 1] if i + 1 < len(reading) else doors[0]), color, hall, "#" + (path if path in in_3d else hall))
+        page(path, f"{n} · Alexander Sorrell", x["ABOUT"][f],
+             f'<a class="up" href="@UP@{hall}/">{name}</a><h1 class="long">{E(n)}</h1><p class="lead">{E(x["ABOUT"][f])}</p><article class="read">{x["story"](f)[2]}</article>'
+             + step(reading[i - 1] if i else (hall, name), reading[i + 1] if i + 1 < len(reading) else doors[4]), color, hall, "#" + (path if path in in_3d else hall))
+
+    # synthesis: how I work
+    hall, name, desc, color = doors[4]
+    ways = x["METHODS"]
+    page(hall, f"{name} · Alexander Sorrell", ways[0][2], f'<h1>{name}</h1><p class="lead">{desc}. {E(ways[0][3])}</p><div class="work">' + "".join(
+        f'<a href="@UP@{p}/"><canvas data-art="{art}" aria-hidden="true"></canvas><div><h2>{E(n)}</h2><p>{E(line)}</p></div><p class="about">{E(about)}</p></a>'
+        for p, n, line, about, art, _ in ways) + "</div>" + step(None, doors[0]), color, hall, "#" + hall)
+    for i, (path, n, line, about, art, text) in enumerate(ways):
+        page(path, f"{n} · Alexander Sorrell", about, f'<div class="top"><div><a class="up" href="@UP@{hall}/">{name}</a><h1 class="long">{E(n)}</h1><p class="lead">{E(about)}</p></div>'
+             f'<div class="shot"><canvas data-art="{art}" aria-hidden="true"></canvas></div></div><article class="read">{text}</article>'
+             + step(ways[i - 1] if i else (hall, name), ways[i + 1] if i + 1 < len(ways) else doors[0]), color, hall, "#" + path)
 
     # reports
     body, written = '<h1>Reports</h1><p class="lead">The long version, for people who want to check the work.</p>', []
@@ -146,10 +155,10 @@ def write(site, x):
             short = "-".join(slug(re.split(r" [&—(]", title)[0]).split("-")[:5])
             if short == "absence-ledger":
                 short = "absence-ledger-autopsies"
-            items.append((short, title, "", f"{len(text.split()):,} words"))
+            items.append((short, title, "", ""))
             written.append((short, title, markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])))
         body += f"<h2>{label}</h2><p>{about}</p>" + rows(items)
-    page("reports", "Reports · Alexander Sorrell", "Red-teaming reports and how I work.", body, GOLD, "reports")
+    page("reports", "Reports · Alexander Sorrell", "Red-teaming reports.", body, GOLD, "reports")
     for i, (path, title, text) in enumerate(written):
         page(path, f"{title} · Alexander Sorrell", title, f'<a class="up" href="@UP@reports/">Reports</a><h1 class="long">{E(title)}</h1><article class="read">{text}</article>'
              + step(written[i - 1] if i else ("reports", "Reports"), written[i + 1] if i + 1 < len(written) else None), GOLD, "reports")

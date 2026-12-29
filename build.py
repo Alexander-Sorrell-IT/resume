@@ -324,7 +324,7 @@ FIRST_VISIT = """<script>(function () {
   location.replace(to);
 })();</script>
         """
-VIEW_BUTTONS = """<nav class="view-switch no-print" aria-label="Rest of the site"><a href="flat/">Flat site</a><a href="explore/">3D site</a></nav>
+VIEW_BUTTONS = """<nav class="view-switch no-print" aria-label="Rest of the site"><a href="flat/">Flat site</a><a href="explore/">3D site</a><a class="call" href="contact.html">Contact</a></nav>
         """
 
 
@@ -1489,7 +1489,7 @@ def build_all():
             <nav class="nav-links" aria-label="Profile links">
                 <a href="https://www.linkedin.com/in/alexander-sorrell-it/" target="_blank" rel="noopener">LinkedIn</a>
                 <a href="https://github.com/Alexander-Sorrell-IT" target="_blank" rel="noopener">GitHub</a>
-                <a href="mailto:alexander.sorrell.it@gmail.com">Contact</a>
+                <a href="contact.html">Contact</a>
             </nav>
         </div>
     </header>
