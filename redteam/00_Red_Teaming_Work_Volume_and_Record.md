@@ -12,7 +12,7 @@ This dossier documents the measured volume, methodology, exploit autopsies, adve
 
 ## 2. Absence Ledger — Quantified Red-Teaming Audit Volume
 
-The flagship end-to-end red-team record is `absence-ledger` (`labelbox/absence-ledger`; private repository `alignerr-ml-tasks` kept private because it holds sealed test truth; full walkthrough available on request):
+The flagship end-to-end red-team record is `absence-ledger` (`labelbox/absence-ledger`; public demo repo `github.com/Alexander-Sorrell-IT/absence-ledger`, released Dec 29, 2026, after the rollouts below; full walkthrough available on request):
 
 | Metric | Verified Count / Value | Source & Context |
 |---|---|---|
@@ -27,7 +27,7 @@ The flagship end-to-end red-team record is `absence-ledger` (`labelbox/absence-l
 | **Infrastructure Incident Audit** | **1 formal GPU dispatch ticket** | Isolated 5/5 Boreal H100 host-side `UEnv` container-acquisition crashes (`gpu-uenv-dispatch-66118e3f`) |
 | **Independent Re-Calibration** | **Fresh-seeded v3 split (`ali-benchmark`)** | Reference confirmed at `F1 0.8623`; integrity gate caught and quarantined a stale pre-v3 archive at `0.6649` |
 
-> **Attribution Note:** Alexander authored, red-teamed, and hardened `absence-ledger` through production commit `587180e`. Subsequent post-submission Meridian rollouts (Claude Opus 5.5, Gemini 4 Argon High, Grok 4.7, Kimi k3 Max, and GLM 5.3 Max) were started by others on the platform and scored over private held-out data.
+> **Attribution Note:** Alexander authored, red-teamed, and hardened `absence-ledger` through production commit `587180e`. Subsequent post-submission Meridian rollouts (Claude Opus 5.5, Gemini 4 Argon High, Grok 4.7, Kimi k3 Max, and GLM 5.3 Max) were started by others on the platform and scored over held-out data that was private at the time.
 
 ## 3. Shipped Adversarial Harnesses, Benchmarks & Audit Systems (9 Additional Systems)
 
@@ -35,7 +35,7 @@ Beyond frontier RL environments, Alexander built and shipped deterministic red-t
 
 | System | Red-Team / Evaluation Role | Measured Result | Codebase / Proof |
 |---|---|---|---|
-| **absence-ledger** *(private)* | Adversarial RL benchmark & 3-gen exploit hardening | CPU ref `F1 0.8652 / AUC 0.8992` vs. `0.6667` floor; `86` Meridian rollouts | Private (`alignerr-ml-tasks`) · `5,940` Py lines · `23` commits |
+| **absence-ledger** | Adversarial RL benchmark & 3-gen exploit hardening | CPU ref `F1 0.8652 / AUC 0.8992` vs. `0.6667` floor; `86` Meridian rollouts | public demo repo `github.com/Alexander-Sorrell-IT/absence-ledger` · full build `5,940` Py lines · `23` commits |
 | **verdict-bench** | Harness-vs-harness code-graded benchmark | `100%` (`25/25`, `87/87` criteria) vs. `72%` ungated & `68%` Google Harness² (`+32%` paired) | `github.com/Alexander-Sorrell-IT/verdict-bench` |
 | **hexbreaker** | DFIR Forge + 5-role Court + live injection provocateur | `F1 = 1.0` on NIST CFReDS; `0` planted FPs under live judge-poisoning attack | `10,278` Py lines · `175` tests · `github.com/Alexander-Sorrell-IT/hexbreaker` |
 | **doomcaller** | Live adversarial patient calling healthcare voice agents | `8` real handling/policy findings in `10` live calls, `0` false positives | `764` Py lines · `11` commits · `github.com/Alexander-Sorrell-IT/doomcaller` |

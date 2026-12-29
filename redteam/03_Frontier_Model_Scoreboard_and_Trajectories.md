@@ -18,7 +18,7 @@ Over a **62-day, 9-hour lifecycle** (Aug 14 – Oct 22, 2026), Labelbox Meridian
 
 ## 2. Executive Scoreboard — Post-v3 Production Commit (`587180e`)
 
-Following Alexander's final production commit (`587180e`), subsequent Meridian rollouts started by others evaluated five frontier model families over the sealed `3,000`-row private challenge:
+Following Alexander's final production commit (`587180e`), subsequent Meridian rollouts started by others evaluated five frontier model families over the `3,000`-row challenge, which was sealed at the time (the answers became public with the demo repo on Dec 29, 2026):
 
 | Rank | Model / Runner | Version | Compute Lane | Per-Run Breakdown | Avg Score | Peak Score | Date |
 |---:|---|---|---|---|---:|---:|---|

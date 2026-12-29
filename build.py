@@ -1338,8 +1338,7 @@ def build_all():
             )
         else:
             disp = [
-                ("touchstone (private — not public)" if p == "touchstone"
-                 else ("absence-ledger (private — not public)" if p == "absence-ledger" else p))
+                ("touchstone (private — not public)" if p == "touchstone" else p)
                 for p in r_proj_ids
             ]
             proj_summary = f"{len(r_proj_ids)} curated projects across {len(r_groups)} groups: " + ", ".join(html.escape(p) for p in disp)

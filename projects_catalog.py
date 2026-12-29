@@ -26,13 +26,13 @@ PROJECTS = {
         "meta": "Python · github.com/Alexander-Sorrell-IT/verdict-bench",
     },
     "absence-ledger": {
-        "title": "absence-ledger (Private Repository — Not Public; Live on Labelbox Meridian)",
+        "title": "absence-ledger (Live on Labelbox Meridian)",
         "desc": (
             "Adversarial RL environment and frontier-model red-team case study (The Forgetting Ledger), "
-            "kept private because it holds sealed test truth (alignerr-ml-tasks; full exploit autopsies "
-            "and scoreboards available in the Red-Teaming & Audits tab or on request). Agents separate "
+            "with a public demo repo that runs on a CPU (released Dec 29, 2026, after the rollouts below; full "
+            "exploit autopsies and scoreboards are in the Red-Teaming & Audits tab). Agents separate "
             "genuine from forged claims when half of every ledger write is destroyed at write time with "
-            "zero stored values or hashes (3,000-row private challenge, 0.667 no-info floor). Hardened "
+            "zero stored values or hashes (3,000-row challenge, 0.667 no-info floor). Hardened "
             "across three generations after autopsying two live Claude 5.1 shortcut exploits, backed by "
             "a 13-test adversarial verification suite, 19-gate local CI (61/61 passing), and an "
             "independent fresh-seeded re-calibration (F1 0.862; caught and quarantined a stale archive "
@@ -41,7 +41,7 @@ PROJECTS = {
             "Aug–Oct 2026) scored Claude Opus 5.5 (66% avg / 67% peak), Gemini 4 Argon High (61%), "
             "Grok 4.7 (34%), Kimi k3 Max (34%), and GLM 5.3 Max (0%)."
         ),
-        "meta": "Private repo (not public; alignerr-ml-tasks) · Python 5,940 · Shell 229 lines · 23 commits · 13-test adversarial suite · 19-gate local CI",
+        "meta": "Full build: Python 5,940 · Shell 229 lines · 23 commits · 13-test adversarial suite · 19-gate local CI · Public demo: github.com/Alexander-Sorrell-IT/absence-ledger",
     },
     "hexbreaker": {
         "title": "hexbreaker",
@@ -331,8 +331,8 @@ BASE_PROJECT_SETS = {
     "public": {
         "heading": "SELECTED PROJECTS",
         "intro": (
-            "15 flagship systems (13 public repositories across github.com/Alexander-Sorrell-IT and "
-            "github.com/matrixbuilderops, plus Touchstone and absence-ledger — private repos, not public) "
+            "15 flagship systems (14 public repositories across github.com/Alexander-Sorrell-IT and "
+            "github.com/matrixbuilderops, plus Touchstone — private repo, not public) "
             "where the component that proposes is physically separate from the component that decides."
         ),
         "groups": [
@@ -358,8 +358,8 @@ BASE_PROJECT_SETS = {
     "alexander-sorrell-it": {
         "heading": "SELECTED PROJECTS",
         "intro": (
-            "15 flagship systems on Alexander-Sorrell-IT (14 public repositories at "
-            "github.com/Alexander-Sorrell-IT, plus absence-ledger — private repo, not public) where the "
+            "15 flagship systems on Alexander-Sorrell-IT (all public repositories at "
+            "github.com/Alexander-Sorrell-IT) where the "
             "component that proposes is physically separate from the component that decides."
         ),
         "groups": [
