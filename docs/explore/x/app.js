@@ -186,7 +186,9 @@ let tries = 0; const poll = setInterval(() => { const d = window.ResumeTelemetry
 
 /* ---------- details ---------- */
 const box = $('#details'); let opener = null;
-$$('[data-open]').forEach(b => b.addEventListener('click', () => { opener = b; $('#detailsBody').innerHTML = $('#t-' + b.dataset.open).innerHTML; $('#details .in').scrollTop = 0; lenis && lenis.stop(); box.showModal(); }));
+const read = id => { $('#detailsBody').innerHTML = $('#t-' + id).innerHTML; $('#details .in').scrollTop = 0; };
+$$('[data-open]').forEach(b => b.addEventListener('click', () => { opener = b; read(b.dataset.open); lenis && lenis.stop(); box.showModal(); }));
+box.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) { read(b.dataset.open); $('[data-close]', box).focus(); } }); // one piece leads to another
 box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-close]')) box.close(); });
 box.addEventListener('close', () => { if (lenis && place === 'hall') lenis.start(); opener && opener.focus({ preventScroll: true }); });
 

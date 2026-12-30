@@ -150,8 +150,15 @@ def write(site, x):
             f'<div class="stop"><canvas data-art="{art}" aria-hidden="true"></canvas><div><h2>{E(title)}</h2><p>{E(line)}</p><p class="about">{E(about)}</p><div class="act">'
             + "".join(f'<a class="btn{" ghost" if i else ""}" href="@UP@{"imagine-it" if b[1] == "speeches" else b[1]}/">{E(b[0])}</a>' for i, b in enumerate((go, twin)) if b) + "</div></div></div>"
             for _, title, art, line, about, go, twin in x["STEPS"][path])
-        page(path, f"{n} · {name} · Alexander Sorrell", d, f'<a class="up" href="@UP@{hall}/">{name}</a><h1>{n}</h1><p class="lead">{d}.</p><div class="work">{body}</div>'
+        more = "<h2>The stories and how they were built</h2>" + rows([(p, t, about, "") for p, t, about, _ in x["PIECE_PAGES"]]) if path == "creative" else ""
+        page(path, f"{n} · {name} · Alexander Sorrell", d, f'<a class="up" href="@UP@{hall}/">{name}</a><h1>{n}</h1><p class="lead">{d}.</p><div class="work">{body}</div>{more}'
              + step((hall, name), other), c, hall, "#" + path)
+
+    made, (path, name, _, c) = x["PIECE_PAGES"], x["PATHS"][1]
+    for i, (p, title, about, text) in enumerate(made):
+        text = re.sub(r'<a href="open:([\w-]+)">', r'<a href="@UP@\1/">', text)
+        page(p, f"{title} · Alexander Sorrell", about, f'<a class="up" href="@UP@{path}/">{name}</a><h1 class="long">{E(title)}</h1><p class="lead">{E(about)}</p><article class="read">{text}</article>'
+             + step(made[i - 1] if i else (path, name), made[i + 1] if i + 1 < len(made) else (path, name)), c, hall, "#" + path)
 
     # reports
     body, written = '<h1>Reports</h1><p class="lead">The long version, for people who want to check the work.</p>', []

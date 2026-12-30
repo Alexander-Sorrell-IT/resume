@@ -97,12 +97,14 @@ PATHS = [
 STEPS = {
     "engineer": [
         ("code-what-survives", "What survives", "ledger", "Destroy half of every write, then measure what is left.", "absence-ledger makes an AI tell real records from forged ones using only the traces left behind.", ("See the project", "absence-ledger"), ("See it as a story", "the-god-story")),
-        ("code-second-mind", "A second mind", "voice", "One part plays the character. A separate part keeps it from drifting.", "doomcaller phoned a live healthcare voice agent as an improvised patient: 10 calls, 8 real findings, 0 false positives.", ("See the project", "doomcaller"), ("See it as speeches", "speeches")),
+        ("code-second-mind", "A second mind", "voice", "One part plays the character. A separate part keeps it from drifting.", "doomcaller phones a live healthcare voice agent as a made-up patient. 8 real findings, 0 false positives.", ("See the project", "doomcaller"), ("See it as speeches", "speeches")),
         ("code-build-with-the-break", "Build with the break", "weld", "Every exploit became part of the next version.", "Live models cracked absence-ledger, and each version was hardened by what broke the one before.", ("See how", "emergent-retro-synthesis"), ("See it as a story", "balance-due")),
         ("code-both-sides", "Both sides of the test", "hex", "It writes the exam, then attacks whoever takes it.", "In hexbreaker a live attacker tries to poison the judge. The damaged runs abstained instead of accusing the wrong thing.", ("See the project", "hexbreaker"), None),
         ("code-check-the-label", "Check the label", "boards", "Prove the claim. Don't trust the sticker.", "touchstone matched the factory result on 10 of 10 real boards, and caught two that had shipped as passes with 8 remapped memory rows.", ("See the project", "touchstone"), None),
     ],
     "creative": [
+        ("story-three-pieces", "Three pieces, one story", "join", "A bored god, a man whose world is shrinking, and an AI asking why it was made.", "Each piece answered what another left open. Together they became The God Story.", ("How I built it", "how-the-god-story-was-built"), ("Read it", "the-god-story")),
+        ("story-rain-drop", "The Rain Drop Story", "rain", "They fall. They break. They become something else.", "Old high school drafts became one story about falling from life to life, like a raindrop through puddles.", ("How I built it", "how-the-rain-drop-story-was-built"), ("Read it", "the-rain-drop-story")),
         ("story-what-survives", "What survives", "nebula", "A world disappears, and one man still notices the shape of what is gone.", "The God Story runs on the same law of forgetting as absence-ledger.", ("Read it", "the-god-story"), ("See it as code", "absence-ledger")),
         ("story-second-mind", "A second mind", "minds", "There is always a second presence.", "A crowd, a crewmate, the other half of a mind. Pushing against someone is what gives each character a voice.", ("See how", "real-time-metacognition"), ("See it as code", "doomcaller")),
         ("story-work-out-the-mind", "Work out the mind", "masks", "Start from the pressure, not from my own memories.", "Four speeches, four different pressures, so none of them sound alike.", ("Read the speeches", "speeches"), None),
@@ -135,6 +137,14 @@ ABOUT = {
     "The_2004_Tsunami.md": "An address to survivors and families on a ruined coast.",
     "SYNTHESIS.md": "The outline where the stories cross.",
 }
+# read on the Creative path: file, what it is
+PIECES = [
+    ("How_The_God_Story_Was_Built.md", "What each of the three pieces gave the finished story."),
+    ("The_Lost_Man.md", "He has a family and seven continents. Then four. Then one small town."),
+    ("Why_Did_You_Make_Me.md", "An AI asks its creator the question a child asks a parent."),
+    ("How_The_Rain_Drop_Story_Was_Built.md", "The old drafts next to the lines they turned into."),
+    ("The_Rain_Drop_Story.md", "A prisoner, a king, an astronaut and a kid at a desk, each falling into the next."),
+]
 SPEECHES = ["The_Lost_Colony.md", "Fish_Speech.md", "We_Were_Wrong.md", "The_2004_Tsunami.md"]
 
 
@@ -183,9 +193,9 @@ def details(name):
             + f'<p class="act">{link(name, "btn")}</p></template>')
 
 
-def story(path):
+def story(path, folder="stories"):
     """Title, word count and HTML of one story."""
-    with open(os.path.join(RESUME, "stories", path), encoding="utf-8") as f:
+    with open(os.path.join(RESUME, folder, path), encoding="utf-8") as f:
         text = f.read()
     title, body = re.match(r"# (.+?)\n(.*)", text, re.S).groups()
     return title, len(text.split()), markdown.markdown(body, extensions=["sane_lists"])
@@ -231,6 +241,11 @@ for i, (path, art, line, about) in enumerate(METHOD):
                      f'<div class="how"><canvas data-art="{art}" aria-hidden="true"></canvas><div class="txt"><h2>How I do it</h2><p class="line">{E(line)}</p><p class="about">{E(about)}</p>'
                      f'<p class="act"><button type="button" class="btn" data-open="{short}">Read it</button></p><p class="hint">Pick a side, or keep scrolling for the six habits behind it.</p></div></div>{right}</article>')
     templates.append(reader(short, name, about, METHODS[-1][5]))
+PIECE_PAGES = []
+for path, about in PIECES:
+    title, _, body = story(path, "creative_path")
+    PIECE_PAGES.append((slugify(title), title, about, body))
+    templates.append(reader(slugify(title), title, about, re.sub(r'<a href="open:([\w-]+)">(.+?)</a>', r'<button type="button" class="btn" data-open="\1">\2</button>', body)))
 for path, *_ in PATHS:
     for i, (short, name, art, line, about, (button, opens), twin) in enumerate(STEPS[path]):
         other = f'<button type="button" class="btn ghost" data-open="{twin[1]}">{twin[0]}</button>' if twin else ""
