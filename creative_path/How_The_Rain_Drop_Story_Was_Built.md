@@ -14,6 +14,8 @@ Now:
 
 > I been locked up a long while. Seen strange things, things that would blow ye mind if I told 'em right.
 
+[Read Henrey the Scoand](open:henrey-the-scoand)
+
 ### 2. Dreams
 
 A student wakes up as school royalty, then wakes up again at forty on launch day. It became the first two falls.
@@ -25,6 +27,8 @@ Then:
 Now:
 
 > Would you really say no to royalty?
+
+[Read Dreams](open:dreams)
 
 ### 3. The Day I Walked on the Moon
 
@@ -38,6 +42,8 @@ Now:
 
 > But which lock was real? The box in space? The school throne? The astronaut chair? The ocean depths?
 
+[Read The Day I Walked on the Moon](open:the-day-i-walked-on-the-moon)
+
 ### 4. Space Criminal
 
 Jim Jefferson, a prisoner shot into orbit in a ship that feeds him until he dies.
@@ -49,6 +55,8 @@ Then:
 Now:
 
 > This magic box keeps me alive. Don't need to eat or drink. Just floatin'.
+
+[Read Space Criminal](open:space-criminal)
 
 ### 5. The Forgotten Cube
 

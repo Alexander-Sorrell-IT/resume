@@ -32,6 +32,7 @@ h2{font-size:clamp(24px,2.8vw,36px);line-height:1.15;letter-spacing:-.02em;margi
 .doors a:hover{filter:brightness(1.22)}.doors b{white-space:nowrap;font:var(--big);font-size:clamp(28px,2.95vw,42px);text-transform:uppercase}.doors span{margin-top:12px;font-size:16px;line-height:1.35}
 .doors.two{grid-template-columns:1fr 1fr}.doors.two a{min-height:clamp(170px,18vw,250px)}
 .work .act a{display:inline-block;padding:14px 22px;border:1px solid var(--c)}.work .act .ghost{border-color:#ffffff4d}
+.work .tag{color:var(--c);font-size:15px;margin-bottom:6px}
 .stop{display:grid;grid-template-columns:minmax(180px,300px) 1fr;gap:clamp(20px,4vw,56px);align-items:center;padding:34px 0;border-top:1px solid var(--line)}.stop .about{margin-top:10px}.stop .act{margin-top:22px}
 .links{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 .links a{display:grid;grid-template-columns:minmax(200px,.8fr) 1.5fr auto;gap:8px 28px;align-items:baseline;padding:20px 0;border-bottom:1px solid var(--line);text-decoration:none}

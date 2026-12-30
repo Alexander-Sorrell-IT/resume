@@ -103,8 +103,15 @@ STEPS = {
         ("code-check-the-label", "Check the label", "boards", "Prove the claim. Don't trust the sticker.", "touchstone matched the factory result on 10 of 10 real boards, and caught two that had shipped as passes with 8 remapped memory rows.", ("See the project", "touchstone"), None),
     ],
     "creative": [
-        ("story-three-pieces", "Three pieces, one story", "join", "A bored god, a man whose world is shrinking, and an AI asking why it was made.", "Each piece answered what another left open. Together they became The God Story.", ("How I built it", "how-the-god-story-was-built"), ("Read it", "the-god-story")),
-        ("story-rain-drop", "The Rain Drop Story", "rain", "They fall. They break. They become something else.", "Old high school drafts became one story about falling from life to life, like a raindrop through puddles.", ("How I built it", "how-the-rain-drop-story-was-built"), ("Read it", "the-rain-drop-story")),
+        ("start-bored-god", "The Bored God", "nebula", "He pulls out an entire reality like a strand of hair.", "The idea it began with: a giant who makes worlds by accident and loses them by looking away.", ("Read it", "the-bored-god"), None),
+        ("start-lost-man", "The Lost Man", "shrink", "Places and countries don't just vanish. But memories do.", "He has a family and seven continents. Then four. Then one small town.", ("Read it", "the-lost-man"), None),
+        ("start-why", "Why Did You Make Me?", "ask", "No. Give me a reason.", "An AI asks its creator the question a child asks a parent.", ("Read it", "why-did-you-make-me"), None),
+        ("story-three-pieces", "The God Story", "join", "Three pieces became one story.", "The god's boredom is what shrinks the man's world. Then the man asks the AI's question.", ("Read it", "the-god-story"), ("How I built it", "how-the-god-story-was-built")),
+        ("start-henrey", "Henrey the Scoand", "box", "Been locked up a long while seen strange things.", "A man is locked in a magic box in space. Then the box hits something and the door opens.", ("Read it", "henrey-the-scoand"), None),
+        ("start-dreams", "Dreams", "crown", "I mean would you really say no to royalty.", "A kid wakes up as school royalty, then wakes up again at forty on launch day.", ("Read it", "dreams"), None),
+        ("start-moon", "The Day I Walked on the Moon", "moon", "I will find out which one is real no matter how long it takes.", "He is a god at school, then an astronaut, then sixteen again.", ("Read it", "the-day-i-walked-on-the-moon"), None),
+        ("start-jim", "Space Criminal", "capsule", "Hi I'm Jim, this is my first recording.", "Jim Jefferson is the first prisoner shot into space, in a ship that feeds him until he dies.", ("Read it", "space-criminal"), None),
+        ("story-rain-drop", "The Rain Drop Story", "rain", "They fall. They break. They become something else.", "The drafts became layers of one story. Every life drops into the next, like a raindrop through puddles.", ("Read it", "the-rain-drop-story"), ("How I built it", "how-the-rain-drop-story-was-built")),
         ("story-what-survives", "What survives", "nebula", "A world disappears, and one man still notices the shape of what is gone.", "The God Story runs on the same law of forgetting as absence-ledger.", ("Read it", "the-god-story"), ("See it as code", "absence-ledger")),
         ("story-second-mind", "A second mind", "minds", "There is always a second presence.", "A crowd, a crewmate, the other half of a mind. Pushing against someone is what gives each character a voice.", ("See how", "real-time-metacognition"), ("See it as code", "doomcaller")),
         ("story-work-out-the-mind", "Work out the mind", "masks", "Start from the pressure, not from my own memories.", "Four speeches, four different pressures, so none of them sound alike.", ("Read the speeches", "speeches"), None),
@@ -139,12 +146,26 @@ ABOUT = {
 }
 # read on the Creative path: file, what it is
 PIECES = [
-    ("How_The_God_Story_Was_Built.md", "What each of the three pieces gave the finished story."),
+    ("The_Bored_God.md", "The notes the story began with."),
     ("The_Lost_Man.md", "He has a family and seven continents. Then four. Then one small town."),
     ("Why_Did_You_Make_Me.md", "An AI asks its creator the question a child asks a parent."),
-    ("How_The_Rain_Drop_Story_Was_Built.md", "The old drafts next to the lines they turned into."),
+    ("How_The_God_Story_Was_Built.md", "What each of the three pieces gave the finished story."),
+    ("Henrey_The_Scoand.md", "High school draft, left the way it was written."),
+    ("Dreams.md", "High school draft, left the way it was written."),
+    ("The_Day_I_Walked_On_The_Moon.md", "High school draft, left the way it was written."),
+    ("Space_Criminal.md", "High school draft, left the way it was written."),
     ("The_Rain_Drop_Story.md", "A prisoner, a king, an astronaut and a kid at a desk, each falling into the next."),
+    ("How_The_Rain_Drop_Story_Was_Built.md", "The old drafts next to the lines they turned into."),
 ]
+# a word above the title: which stops are the originals, and which are what they became
+TAGS = {"story-three-pieces": "Built from the last 3", "story-rain-drop": "Built from the last 4"}
+
+
+def tag_of(short):
+    """The label beside a stop's number."""
+    return TAGS.get(short, "Where it started" if short.startswith("start-") else "")
+
+
 SPEECHES = ["The_Lost_Colony.md", "Fish_Speech.md", "We_Were_Wrong.md", "The_2004_Tsunami.md"]
 
 
@@ -162,11 +183,11 @@ def link(name, cls):
     return f'<a class="{cls}" href="{url}" target="_blank" rel="noopener">GitHub</a>' if url else '<span class="lock">Private repo</span>'
 
 
-def card(hall, i, total, name, art, line, number, what, button, extra, slug=None, opens=None, page=""):
+def card(hall, i, total, name, art, line, number, what, button, extra, slug=None, opens=None, page="", tag=""):
     slug = slug or slugify(name)
     return f'''<article class="card" id="p-{slug}" data-slug="{slug}" data-in="{hall}"{page} aria-label="{E(name)}">
   <canvas data-art="{art}" aria-hidden="true"></canvas>
-  <div class="txt"><p class="k">{i + 1:02d} / {total:02d}</p><h2>{E(name)}</h2><p class="line">{E(line)}</p>
+  <div class="txt"><p class="k">{i + 1:02d} / {total:02d}{f"<b>{tag}</b>" if tag else ""}</p><h2>{E(name)}</h2><p class="line">{E(line)}</p>
   {f'<p class="num">{number}<span>{E(what)}</span></p>' if number else f'<p class="about">{E(what)}</p>'}
   <p class="act"><button type="button" class="btn" data-open="{opens or slug}">{button}</button>{extra}</p></div>
 </article>'''
@@ -249,7 +270,7 @@ for path, about in PIECES:
 for path, *_ in PATHS:
     for i, (short, name, art, line, about, (button, opens), twin) in enumerate(STEPS[path]):
         other = f'<button type="button" class="btn ghost" data-open="{twin[1]}">{twin[0]}</button>' if twin else ""
-        cards.append(card(path, i, len(STEPS[path]), name, art, line, "", about, button, other, short, opens, f' data-page="../flat/{path}/"'))
+        cards.append(card(path, i, len(STEPS[path]), name, art, line, "", about, button, other, short, opens, f' data-page="../flat/{path}/"', tag_of(short)))
 SHOWN = {"imagine-it": ["Balance Due"], "connect-it": ["absence-ledger", "hexbreaker", "doomcaller"]}  # end of these hallways
 
 

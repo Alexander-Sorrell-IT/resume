@@ -14,6 +14,8 @@ Now:
 
 > Out came a universe—thin as a strand of wet hair
 
+[Read The Bored God](open:the-bored-god)
+
 ### 2. The Lost Man
 
 A man writes down his happy life, then watches the world shrink from seven continents to one town. He never finds out why.

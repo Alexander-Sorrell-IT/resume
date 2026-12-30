@@ -147,11 +147,10 @@ def write(site, x):
 
     for (path, n, d, c), other in zip(x["PATHS"], x["PATHS"][::-1]):
         body = "".join(
-            f'<div class="stop"><canvas data-art="{art}" aria-hidden="true"></canvas><div><h2>{E(title)}</h2><p>{E(line)}</p><p class="about">{E(about)}</p><div class="act">'
+            f'<div class="stop"><canvas data-art="{art}" aria-hidden="true"></canvas><div>{f'<p class="tag">{x["tag_of"](sid)}</p>' if x["tag_of"](sid) else ""}<h2>{E(title)}</h2><p>{E(line)}</p><p class="about">{E(about)}</p><div class="act">'
             + "".join(f'<a class="btn{" ghost" if i else ""}" href="@UP@{"imagine-it" if b[1] == "speeches" else b[1]}/">{E(b[0])}</a>' for i, b in enumerate((go, twin)) if b) + "</div></div></div>"
-            for _, title, art, line, about, go, twin in x["STEPS"][path])
-        more = "<h2>The stories and how they were built</h2>" + rows([(p, t, about, "") for p, t, about, _ in x["PIECE_PAGES"]]) if path == "creative" else ""
-        page(path, f"{n} · {name} · Alexander Sorrell", d, f'<a class="up" href="@UP@{hall}/">{name}</a><h1>{n}</h1><p class="lead">{d}.</p><div class="work">{body}</div>{more}'
+            for sid, title, art, line, about, go, twin in x["STEPS"][path])
+        page(path, f"{n} · {name} · Alexander Sorrell", d, f'<a class="up" href="@UP@{hall}/">{name}</a><h1>{n}</h1><p class="lead">{d}.</p><div class="work">{body}</div>'
              + step((hall, name), other), c, hall, "#" + path)
 
     made, (path, name, _, c) = x["PIECE_PAGES"], x["PATHS"][1]
