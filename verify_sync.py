@@ -19,7 +19,7 @@ BASTION = "https://www.bastion-fold-site.workers.dev/get-to-know-us/resume/"
 BASTION_ASSETS = "https://www.bastion-fold-site.workers.dev/assets/downloads/"
 
 PUBLIC_FILES = [
-    "Alexander Sorrell Resume — Public",
+    "Alexander Sorrell Resume — Engineer",
     "Alexander Sorrell Resume — Public (Alexander-Sorrell-IT)",
     "Alexander Sorrell Resume — Public (matrixbuilderops)",
     "Alexander Sorrell Resume — Creative",
@@ -29,7 +29,7 @@ PUBLIC_FILES = [
 SHARED_CSS = (("/* Top Navigation */", "/* Site Footer */"),
               ("/* ---- Lens / role view switch ---- */", "/* ---- end lens ---- */"))
 ALIASES = {
-    "Alexander Sorrell Resume — Public": "Alexander_Sorrell_Resume_Public_All",
+    "Alexander Sorrell Resume — Engineer": "Alexander_Sorrell_Resume_Public_All",
     "Alexander Sorrell Resume — Public (Alexander-Sorrell-IT)": "Alexander_Sorrell_Resume_Alexander_Sorrell_IT",
     "Alexander Sorrell Resume — Public (matrixbuilderops)": "Alexander_Sorrell_Resume_matrixbuilderops",
 }
@@ -83,7 +83,7 @@ EXTRA = ["contact.html"] + sorted(
 def same_extra(rel, got):
     """The same bytes on all three sites?"""
     bad = {k: str(v) for k, v in got.items() if isinstance(v, Exception)}
-    same = not bad and len({sha(v.replace(b'href="/assets/downloads/', b'href="../../downloads/')) for v in got.values()}) == 1
+    same = not bad and len({sha(v.replace(b'href="/assets/downloads/', b'href="../../downloads/').replace(b'data-files="/assets/downloads/', b'data-files="../downloads/')) for v in got.values()}) == 1
     if not same:
         print(f"[FAIL] {rel} {bad or 'differs'}")
     return same

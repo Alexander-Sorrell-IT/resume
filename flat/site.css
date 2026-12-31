@@ -58,6 +58,7 @@ h2{font-size:clamp(24px,2.8vw,36px);line-height:1.15;letter-spacing:-.02em;margi
 .read table{display:block;overflow-x:auto;border-collapse:collapse;font-size:15px;line-height:1.5;margin:0 0 24px}.read th,.read td{text-align:left;vertical-align:top;padding:10px 16px 10px 0;border-bottom:1px solid var(--line)}
 /* resume page */
 .files{width:100%;border-collapse:collapse}.files th{text-align:left;font-weight:400;font-size:15px;color:var(--soft);padding:0 0 10px}.files td{border-top:1px solid var(--line);padding:16px 16px 16px 0}.files td:first-child{font-weight:600;font-size:18px}.files td a{color:var(--c);margin-right:18px}
+.files small{margin-left:4px;color:var(--soft);font-size:14px;white-space:nowrap}
 .pk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 48px}.pk li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.pk b{color:var(--c)}
 footer{display:flex;flex-wrap:wrap;gap:10px 28px;padding:30px var(--pad) 44px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
 @media(max-width:1120px){

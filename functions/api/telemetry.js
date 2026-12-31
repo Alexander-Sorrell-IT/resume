@@ -1,5 +1,5 @@
 // Cloudflare Pages Function: GET /api/telemetry
-// Fetches live PyPI (pypi.org + pypistats.org) and npm (registry.npmjs.org + api.npmjs.org)
+// Fetches live PyPI (pypi.org + pepy.tech lifetime totals + pypistats.org daily figures) and npm (registry.npmjs.org + api.npmjs.org)
 // package telemetry on demand with CORS enabled so all three resume hosts
 // (pages.dev, github.io, and bastion-fold-site.workers.dev) display accurate real-time
 // download counts (both with mirrors and direct excluding PyPI mirrors) on every visit.
@@ -16,23 +16,23 @@ const NPM_FIRST_DAY = "2026-08-01";
 // pypistats deletes days older than about 180, so summing it alone makes lifetime totals shrink.
 // [with mirrors, without mirrors] through PYPI_SAVED_THROUGH. Written by pypi_history.py.
 // PYPI_SAVED_START
-const PYPI_SAVED_THROUGH = "2026-12-26";
+const PYPI_SAVED_THROUGH = "2026-12-28";
 const PYPI_SAVED = {
   "cli-enforcement": [
-    11942,
-    3175
+    12023,
+    3178
   ],
   "cli-wikia": [
-    10821,
-    3261
+    10892,
+    3264
   ],
   "cli-collective": [
-    8660,
+    8718,
     2009
   ],
   "cli-fleet": [
-    8224,
-    2144
+    8281,
+    2145
   ]
 };
 // PYPI_SAVED_END
@@ -65,10 +65,21 @@ async function fetchJson(url) {
   return resp.json();
 }
 
+// All-time downloads with mirrors: the exact count on pepy.tech's public badge, which the pages read too.
+async function fetchPepyTotal(pkg) {
+  const url = `https://static.pepy.tech/personalized-badge/${pkg}?period=total&units=none&left_text=downloads`;
+  const resp = await fetch(url, { headers: { "user-agent": UA } });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status} for ${url}`);
+  const count = />\s*([\d,]+)\s*<\/text>/.exec(await resp.text());
+  if (!count) throw new Error(`no exact count on the pepy.tech badge for ${pkg}`);
+  return Number(count[1].replace(/,/g, ""));
+}
+
 async function fetchPypiPkg(pkg, todayStr, nowDate) {
-  const [metaRes, statsRes] = await Promise.allSettled([
+  const [metaRes, statsRes, totalRes] = await Promise.allSettled([
     fetchJson(`https://pypi.org/pypi/${pkg}/json`),
     fetchJson(`https://pypistats.org/api/packages/${pkg}/overall`),
+    fetchPepyTotal(pkg),
   ]);
 
   let firstVer = "N/A";
@@ -121,10 +132,11 @@ async function fetchPypiPkg(pkg, todayStr, nowDate) {
     const withoutMirrors = rows.filter((d) => d.category === "without_mirrors");
     const active = withMirrors.length ? withMirrors : rows;
 
-    const [savedAll, savedDirect] = PYPI_SAVED[pkg];
+    const [, savedDirect] = PYPI_SAVED[pkg];
     const sinceSaved = (list) =>
       list.filter((d) => d.date > PYPI_SAVED_THROUGH).reduce((s, d) => s + (Number(d.downloads) || 0), 0);
-    lifetime = savedAll + sinceSaved(withMirrors);
+    if (totalRes.status === "fulfilled") lifetime = totalRes.value;
+    else error = String(totalRes.reason && totalRes.reason.message || totalRes.reason);
     directLifetime = savedDirect + sinceSaved(withoutMirrors);
     const last30 = active.slice(-30);
     perMonth = last30.reduce((s, d) => s + (Number(d.downloads) || 0), 0);

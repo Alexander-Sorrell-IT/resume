@@ -593,8 +593,8 @@
         var across = ' across ' + scope.length + ' published packages and ' + sum(scope, 'total_releases') + ' releases on ';
         setRuns(p, pypi.length ? [
           '• ', int(pTot + nTot) + ' lifetime downloads with mirrors (' + int(pDirect + nTot) + ' direct excluding PyPI mirrors)',
-          across + 'PyPI and npm (live registry pull, ' + live.date + ') — PyPI: ' + int(pTot) + ' with mirrors / ' + int(pDirect) + ' direct · npm: ' + int(nTot) + '.'
-        ] : ['• ', int(nTot) + ' lifetime downloads', across + 'npm (live registry pull, ' + live.date + ').']);
+          across + 'PyPI and npm (live registry pull, ' + live.pulled + ') — PyPI: ' + int(pTot) + ' with mirrors / ' + int(pDirect) + ' direct · npm: ' + int(nTot) + '.'
+        ] : ['• ', int(nTot) + ' lifetime downloads', across + 'npm (live registry pull, ' + live.pulled + ').']);
       } else if (/^Public( \+ private)?: \d+ repositories/.test(t)) {
         setRuns(p, liveRepoLine(t));
       } else if (t.indexOf('lifetime PyPI with mirrors (') !== -1) {

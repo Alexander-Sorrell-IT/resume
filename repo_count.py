@@ -196,7 +196,7 @@ def restamp(text, old, new):
     """Swap one scope's saved totals for the new ones wherever they are written out."""
     for pattern, key in ((r"\b{}(?= public (?:repo|\"\n)| repos\b)", "repos"), (r"(?<=\(){}(?= repositories)", "repos"),
                          (r"\b{}(?=`? lines|</strong><span>Lines)", "lines"), (r"\b{}(?=`? (?:[Nn]amed )?[Tt]est)", "tests"),
-                         (r"\b{}(?=`? commits on)", "commits"), (r"(?<= ){}(?=`? active days)", "active_days")):
+                         (r"\b{}(?=`? commits on)", "commits"), (r"(?<=[ `]){}(?=`? active days)", "active_days")):
         text = re.sub(pattern.format(re.escape(f"{old[key]:,}")), f"{new[key]:,}", text)
     return re.sub(r"(active days, \d{4}-\d\d-\d\d → )\d{4}-\d\d-\d\d", rf"\g<1>{new['counted']}", text)
 
@@ -227,8 +227,8 @@ def restamp_all(old, new):
             with open(path, "w", encoding="utf-8") as handle:
                 handle.write(changed)
             print("[stamp]", name)
-    for scope, tail in (("public", ""), ("alexander-sorrell-it", " (Alexander-Sorrell-IT)"), ("matrixbuilderops", " (matrixbuilderops)")):
-        path = os.path.join(ROOT, f"Alexander Sorrell Resume — Public{tail}.docx")
+    for scope, name in (("public", "Engineer"), ("alexander-sorrell-it", "Public (Alexander-Sorrell-IT)"), ("matrixbuilderops", "Public (matrixbuilderops)")):
+        path = os.path.join(ROOT, f"Alexander Sorrell Resume — {name}.docx")
         document = docx.Document(path)
         hits = 0
         for run_ in (r for p in document.paragraphs for r in p.runs):

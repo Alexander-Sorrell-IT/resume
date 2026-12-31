@@ -13,6 +13,7 @@ import os
 import re
 import shutil
 import sys
+import zoneinfo
 
 import markdown
 
@@ -22,12 +23,18 @@ ROOT = os.path.join(sys.argv[1], "explore")
 sys.dont_write_bytecode = True
 from projects_catalog import PROJECTS  # noqa: E402
 from publish_resumes import NO_TALK_RX  # noqa: E402
+import build  # noqa: E402
 import flat_pages  # noqa: E402
+import social  # noqa: E402
+from lens_content import LENSES, ROLES, role_doc_stem  # noqa: E402
 
 with open(os.path.join(RESUME, "telemetry_snapshot.json"), encoding="utf-8") as f:
     _snap = json.load(f)
 DOWNLOADS = {p["package"]: p["downloads_lifetime"] for p in _snap["pypi"] + _snap["npm"]}
 E = html.escape
+_day = datetime.datetime.fromisoformat(_snap["timestamp"].replace("Z", "+00:00")).astimezone(zoneinfo.ZoneInfo("America/Chicago"))
+# telemetry_live.js replaces the total and the date with what the visitor's browser just pulled
+COUNTED = f'<b data-dl-total>{sum(DOWNLOADS.values()):,}</b> lifetime downloads, <span data-dl-date>counted {_day:%b %-d, %Y}</span>'
 
 # id, name, plain description, color
 DOORS = [
@@ -223,7 +230,7 @@ def story(path, folder="stories"):
 
 
 def reader(slug, title, about, body):
-    return f'<template id="t-{slug}"><h2 id="dT">{E(title)}</h2><p class="about">{E(about)}</p><div class="story">{body}</div></template>'
+    return f'<template id="t-{slug}"><h2 id="dT">{E(title)}</h2>{f'<p class="about">{E(about)}</p>' if about else ""}<div class="story">{body}</div></template>'
 
 
 cards, templates = [], []
@@ -279,7 +286,7 @@ def end_card(k):
     if hall == "build-it":
         head = f"All {len(DOWNLOADS)} published packages"
         rows = sorted(DOWNLOADS.items(), key=lambda x: -x[1])
-        body = '<ul class="pk">' + "".join(f'<li><span>{n}</span><b data-dl="{n}">{v:,}</b></li>' for n, v in rows) + "</ul>"
+        body = f'<p class="line">{COUNTED}</p><ul class="pk">' + "".join(f'<li><span>{n}</span><b data-dl="{n}">{v:,}</b></li>' for n, v in rows) + "</ul>"
     else:
         head = {"imagine-it": "Also in this universe", "connect-it": "The work behind it"}.get(hall, "Also behind this door")
         names = SHOWN.get(hall) or MORE[hall]
@@ -313,22 +320,52 @@ def side(key, label, work):
 for hall_id, *_ in DOORS + PATHS:  # the last stop in every hallway
     cards.append(f'<article class="card finale still-building" id="contact-{hall_id}" data-slug="contact-{hall_id}" data-in="{hall_id}" data-repo-scope="public" aria-label="Contact">'
                  + side("public", "Public", REPOS["scopes"]["public"])
-                 + '<div class="mid"><h2>Your ideas, built at the speed of thought.</h2><p>Speed you can audit.</p><a class="btn" href="../contact.html">Contact me</a></div>'
+                 + '<div class="mid"><h2>Your ideas, built at the speed of thought.</h2><p>Speed you can audit.</p><p class="act"><a class="btn" href="../contact.html">Contact me</a><button type="button" class="btn ghost" data-open="resume">Want to take a résumé home?</button></p></div>'
                  + side("all", "Public + private", REPOS["all_scopes"]["public"]) + "</article>")
+# the résumé picker: which job is already picked, by the hallway it was opened from
+FITS = {"break-it": "evals-red-team", "prove-it": "ai-safety", "build-it": "agent-systems", "imagine-it": "creative-director",
+        "engineer": "principal-engineer", "creative": "creative-director"}
+JOBS = {s: r for s, r in ROLES.items() if not r["company"]}
+if set(FITS.values()) - set(JOBS):
+    sys.exit("the résumé picker names a job that does not exist")
+
+
+def choice(group, value, stem, label, on=False):
+    """One option in the résumé picker; stem is the file it gives."""
+    path = os.path.join(sys.argv[1], "downloads", stem + ".docx") if stem else ""
+    if path and not os.path.exists(path):
+        sys.exit(f"resume file missing: {stem}.docx")
+    return f'<label><input type="radio" name="{group}" value="{value}" data-stem="{E(stem)}"{" checked" if on else ""}><span>{E(label)}</span></label>'
+
+
+templates.append(f'''<template id="t-resume"><h2 id="dT">Take a résumé home</h2><form class="pick" data-files="../downloads/" data-fits="{E(json.dumps(FITS))}">
+<fieldset><legend>What are you hiring for?</legend>{choice("job", "general", "", "General", True)}{"".join(choice("job", s, "roles/" + role_doc_stem(s, r["lens"]), r["role"]) for s, r in JOBS.items())}</fieldset>
+<fieldset data-side><legend>Which side of my work?</legend>{"".join(choice("side", k, flat_pages.FULL[k], LENSES[k]["label"], k == "combined") for k in flat_pages.FULL)}</fieldset>
+<fieldset><legend>PDF or Word?</legend><p class="act"><a class="btn" data-ext=".pdf" download>PDF</a><a class="btn" data-ext=".docx" download>Word</a></p><p class="about" aria-live="polite" data-getting></p></fieldset></form></template>''')
+papers = flat_pages.reports(slugify)
+templates.append('<template id="t-reports"><h2 id="dT">Reports</h2><p class="about">How the red-teaming was done, for people who want to check the work.</p><ul class="papers">'
+                 + "".join(f'<li><button type="button" data-open="{s}">{E(n)}</button></li>' for s, n, _ in papers) + "</ul></template>")
+templates += [reader(s, n, "", f'<button type="button" class="btn ghost" data-open="reports">All reports</button>{b}') for s, n, b in papers]
+ids = re.findall(r'<template id="t-([\w-]+)"', "".join(templates))
+if len(ids) != len(set(ids)):
+    sys.exit(f"two dialogs share a name: {sorted(i for i in set(ids) if ids.count(i) > 1)}")
 door_html = "\n".join(
     f'<a class="door" href="#{i}" data-hall="{i}" data-name="{n}" data-color="{c}" style="--c:{c}"><b>{n}</b><span>{d}</span></a>'
     for i, n, d, c in DOORS)
 nav = "".join(f'<a href="#{i}" data-hall="{i}">{n}</a>' for i, n, _, _ in DOORS)
+extra = '<button type="button" data-open="resume">Résumé</button><button type="button" data-open="reports">Reports</button>'
 shutil.rmtree(ROOT, ignore_errors=True)
 shutil.copytree(os.path.join(RESUME, "explore"), os.path.join(ROOT, "x"))
-shutil.copyfile(os.path.join(RESUME, "telemetry_live.js"), os.path.join(ROOT, "x", "telemetry_live.js"))
+with open(os.path.join(ROOT, "x", "telemetry_live.js"), "w", encoding="utf-8") as f:
+    f.write(build.live_script())
 
 page = f'''<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-hall-pages>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alexander Sorrell</title>
 <meta name="description" content="Models propose. Code decides. Walk through the work of Alexander Sorrell.">
+{social.tags("Alexander Sorrell", "Models propose. Code decides. Walk through the work of Alexander Sorrell.", "home")}
 <meta name="theme-color" content="#06070a"><link rel="canonical" href="https://alexander-sorrell-resume.pages.dev/explore/">
 <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
 <link rel="preload" href="x/fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -336,11 +373,11 @@ page = f'''<!DOCTYPE html>
 </head>
 <body>
 <canvas id="hall" aria-hidden="true"></canvas>
-<header class="bar"><a class="me" href="./" data-lobby>Alexander Sorrell</a>
-<nav class="nav" aria-label="Hallways">{nav}</nav>
+<header class="bar wide"><a class="me" href="./" data-lobby>Alexander Sorrell</a>
+<nav class="nav" aria-label="Hallways">{nav}{extra}</nav>
 <div class="right"><a class="call" href="../contact.html">Contact</a><div class="view" role="group" aria-label="View"><a href="../flat/" data-flat>Flat</a><span aria-current="true">3D</span></div>
 <button type="button" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button></div></header>
-<div id="menu" inert><nav aria-label="Menu">{nav}<a class="s" href="./" data-lobby>Lobby</a><a class="s" href="../flat/" data-flat>Flat site</a><a class="s" href="../contact.html">Contact me</a></nav></div>
+<div id="menu" inert><nav aria-label="Menu">{nav}{extra}<a class="s" href="./" data-lobby>Lobby</a><a class="s" href="../flat/" data-flat>Flat site</a><a class="s" href="../contact.html">Contact me</a></nav></div>
 <main>
 <div id="lobbyText"><h1>Alexander Sorrell</h1><p>AI models propose. My code decides. <span>Pick a door.</span></p></div>
 <div id="hallTitle" aria-hidden="true"><b>Break It</b><span>Scroll to walk</span></div>
@@ -365,4 +402,14 @@ if bad:
     sys.exit(f"blocked name on the page: {bad}")
 with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as f:
     f.write(page)
+# an address for every hallway, so a shared link shows that hallway; it opens the 3D site there
+for path, name, desc, _ in DOORS + PATHS:
+    os.makedirs(os.path.join(ROOT, path))
+    with open(os.path.join(ROOT, path, "index.html"), "w", encoding="utf-8") as f:
+        f.write(f'''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{name} · Alexander Sorrell</title><meta name="description" content="{desc}">{social.tags(f"{name} · Alexander Sorrell", desc, path)}
+<link rel="canonical" href="https://alexander-sorrell-resume.pages.dev/explore/{path}/"><style>html{{background:#06070a;color:#fff}}</style>
+<script>location.replace('../' + (location.hash || '#{path}'))</script></head>
+<body><noscript><a href="../../flat/{path}/">{name}: {desc}</a></noscript></body></html>''')
 flat_pages.write(sys.argv[1], globals())

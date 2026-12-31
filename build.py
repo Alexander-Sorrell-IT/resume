@@ -59,9 +59,9 @@ RESUME_CONFIGS = [
         "id": "public",
         "title": "All Public Repos",
         "subtitle": "Consolidated Public Surface (Both Accounts)",
-        "docx_src": "Alexander Sorrell Resume — Public.docx",
-        "pdf_name": "Alexander Sorrell Resume — Public.pdf",
-        "docx_name": "Alexander Sorrell Resume — Public.docx",
+        "docx_src": "Alexander Sorrell Resume — Engineer.docx",
+        "pdf_name": "Alexander Sorrell Resume — Engineer.pdf",
+        "docx_name": "Alexander Sorrell Resume — Engineer.docx",
         "default": True
     },
     {
@@ -237,23 +237,12 @@ def render_projects_block_html(project_spec):
 
 def dedup_resume_paras(paras):
     """
-    De-duplicate resume content so each system appears in exactly one section.
+    Tidy resume content for the page. Every PROOF OF WORK bullet stays, so the page matches its PDF.
 
-    Rules:
-    * In PROOF OF WORK, remove bullets for systems that also appear in
-      SELECTED PROJECTS (absence-ledger, verdict-bench, starreckon, touchstone).
     * In SELECTED PROJECTS, strip the repeated " (Private Repository — Not Public"
       suffix from touchstone/absence-ledger entries — it's already stated once
       in the section intro line.
     """
-    # Lead-in phrases that identify PROOF OF WORK bullets for systems
-    # that also appear in SELECTED PROJECTS.
-    POW_DUPLICATE_LEADINS = (
-        "adversarial red-teaming & hardening of a live frontier-model rl benchmark",
-        "harness-vs-harness agent benchmark, graded in code",
-        "the kernel certifies the boundary, not the code",
-        "byte-for-byte ground truth",
-    )
     # Two formats for the "private — not public" annotation:
     # 1. Description paragraph: "absence-ledger (Private Repository — Not Public; ...) — ..."
     # 2. Metrics paragraph:     "Private repo (not public; alignerr-ml-tasks) · Python ..."
@@ -262,7 +251,6 @@ def dedup_resume_paras(paras):
     PRIVATE_METRICS_END = ")"
 
     out = []
-    in_pow = False
     in_projects = False
 
     for p in paras:
@@ -270,23 +258,13 @@ def dedup_resume_paras(paras):
         is_head = p.isupper() and len(p) < 80 and ("│" not in p) and ("•" not in p)
         if is_head:
             if p.startswith("PROOF OF WORK"):
-                in_pow = True
                 in_projects = False
             elif p.startswith("SELECTED PROJECTS") or p.startswith("PROJECTS —"):
-                in_pow = False
                 in_projects = True
             elif p.startswith("SHIPPED TOOLING") or p.startswith("EDUCATION & CERTIFICATIONS"):
-                in_pow = False
                 in_projects = False
             out.append(p)
             continue
-
-        # In PROOF OF WORK: skip bullets whose lead-in matches a system
-        # that also appears in SELECTED PROJECTS.
-        if in_pow and p.startswith("•"):
-            lower = p.lower()
-            if any(lead in lower for lead in POW_DUPLICATE_LEADINS):
-                continue  # drop this bullet — it appears in SELECTED PROJECTS
 
         # In SELECTED PROJECTS: strip repeated "private — not public" from
         # touchstone/absence-ledger entries.
@@ -1023,7 +1001,7 @@ def render_combined():
 # PDF/DOCX links in the why-box and in the visible résumé card.
 # ---------------------------------------------------------------------------
 LENS_DOC_STEMS = {
-    "engineer": "Alexander Sorrell Resume — Public",
+    "engineer": "Alexander Sorrell Resume — Engineer",
     "creative": "Alexander Sorrell Resume — Creative",
     "combined": "Alexander Sorrell Resume — Engineer + Creative",
 }
@@ -1123,6 +1101,16 @@ def ssr_variant_page(h, view, roles):
     return h[:start] + sheet + h[end:]
 
 
+def live_script():
+    """telemetry_live.js with the saved counts written in, for registries that do not answer a visitor."""
+    with open(os.path.join(ROOT, "telemetry_live.js"), encoding="utf-8") as script, \
+            open(os.path.join(ROOT, "telemetry_snapshot.json"), encoding="utf-8") as saved:
+        text, slot = script.read(), "/*SNAPSHOT*/null"
+        if text.count(slot) != 1:
+            raise SystemExit("telemetry_live.js: snapshot slot missing")
+        return text.replace(slot, json.dumps(json.load(saved)))
+
+
 def build_all():
     os.makedirs(ASSETS_DIR, exist_ok=True)
     os.makedirs(DOWNLOADS_DIR, exist_ok=True)
@@ -1185,6 +1173,7 @@ def build_all():
     for name in ("pdf-lib.min.js", "pdf-lib.LICENSE.md"):  # loaded on click, for PDFs with live numbers
         shutil.copy2(os.path.join(ROOT, "assets", name), os.path.join(ASSETS_DIR, name))
         
+    shutil.copytree(os.path.join(ROOT, "assets", "social"), os.path.join(ASSETS_DIR, "social"), dirs_exist_ok=True)
     fav = os.path.join(ROOT, "assets/favicon.svg")
     if os.path.exists(fav):
         shutil.copy2(fav, os.path.join(ASSETS_DIR, "favicon.svg"))
@@ -1450,7 +1439,7 @@ def build_all():
                f'<script>{open(os.path.join(ROOT, "resume_export.js"), encoding="utf-8").read()}</script>'
                f'<script>{open(os.path.join(ROOT, "lens.js"), encoding="utf-8").read()}</script>'
                f'<script>window.RESUME_REPO_RULES={open(os.path.join(ROOT, "repo_snapshot.json"), encoding="utf-8").read().strip()};</script>'
-               f'<script>{open(os.path.join(ROOT, "telemetry_live.js"), encoding="utf-8").read()}</script>')
+               f'<script>{live_script()}</script>')
 
     with open(os.path.join(ROOT, "resume_pages.js"), encoding="utf-8") as handle:
         PAGES_JS = f"<script>{handle.read()}</script>"
@@ -1727,6 +1716,13 @@ def build_all():
                 r["why"], True)
     with open(os.path.join(SITE_DIR, "_headers"), "w") as f:
         f.write("/for/*\n  X-Robots-Tag: noindex\n")
+    # links to the Engineer file under its old name keep working; GitHub has no redirects, so it keeps a copy
+    old, new = "Alexander Sorrell Resume — Public", LENS_DOC_STEMS["engineer"]
+    with open(os.path.join(SITE_DIR, "_redirects"), "w", encoding="utf-8") as f:
+        f.writelines(f"/downloads/{urllib.parse.quote(old + ext)} /downloads/{urllib.parse.quote(new + ext)} 301\n" for ext in (".pdf", ".docx"))
+    if "github.io" in SITE_URL:
+        for ext in (".pdf", ".docx"):
+            shutil.copy2(os.path.join(DOWNLOADS_DIR, new + ext), os.path.join(DOWNLOADS_DIR, old + ext))
     contact_page.write(SITE_DIR)
     for folder in ("explore", "flat"):
         shutil.rmtree(os.path.join(SITE_DIR, folder), ignore_errors=True)

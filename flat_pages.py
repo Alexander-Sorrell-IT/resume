@@ -10,15 +10,32 @@ import urllib.parse
 
 import markdown
 
-from compressed_content import COMPRESSED_DOC_STEMS
+import social
+
+from compressed_content import COMPRESSED_DOC_STEMS, COMPRESSED_STATS
 from lens_content import LENSES, ROLES, role_doc_stem
 
 RESUME = os.path.dirname(os.path.abspath(__file__))
 E = html.escape
 GOLD = "#e5a62e"
-FULL = {"engineer": "Alexander Sorrell Resume — Public", "creative": "Alexander Sorrell Resume — Creative",
+FULL = {"engineer": "Alexander Sorrell Resume — Engineer", "creative": "Alexander Sorrell Resume — Creative",
         "combined": "Alexander Sorrell Resume — Engineer + Creative"}
 REPORTS = (("red-teaming", "Red-teaming", "redteam", "Exploit autopsies, test suites and model scoreboards."),)
+
+
+def reports(slug):
+    """Every report: (address, title, HTML)."""
+    out = []
+    for _, _, folder, _ in REPORTS:
+        for f in sorted(os.listdir(os.path.join(RESUME, folder))):
+            with open(os.path.join(RESUME, folder, f), encoding="utf-8") as handle:
+                title, text = re.match(r"# (.+?)\n(.*)", handle.read(), re.S).groups()
+            title = re.sub(r"^\d+ · ", "", title)
+            short = "-".join(slug(re.split(r" [&—(]", title)[0]).split("-")[:5])
+            if short == "absence-ledger":
+                short = "absence-ledger-autopsies"
+            out.append((short, title, markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])))
+    return out
 
 
 def write(site, x):
@@ -30,7 +47,7 @@ def write(site, x):
     nav_items = [(d[0], d[1]) for d in doors] + [("reports", "Reports"), ("resume", "Resume")]
     pages = []
 
-    def page(path, title, desc, body, color=GOLD, current="", three_d="", closing=""):
+    def page(path, title, desc, body, color=GOLD, current="", three_d="", closing="", card=""):
         up = "../" if path else ""
         root = up + "../"
 
@@ -39,6 +56,7 @@ def write(site, x):
         text = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{E(title)}</title><meta name="description" content="{E(desc)}"><meta name="theme-color" content="#06070a">
+{social.tags(title, desc, card or current or "home")}
 <link rel="canonical" href="https://alexander-sorrell-resume.pages.dev/flat/{path + "/" if path else ""}">
 <link rel="icon" type="image/svg+xml" href="{root}assets/favicon.svg"><link rel="stylesheet" href="{up}site.css"></head>
 <body style="--c:{color}"><a class="skip" href="#main">Skip to content</a>
@@ -99,7 +117,7 @@ def write(site, x):
         if extra:
             body += "<h2>More in this section</h2>" + rows([(slug(n), n, sentences(n)[0], "") for n in extra])
         if hall == "build-it":
-            body += f'<h2>All {len(x["DOWNLOADS"])} published packages, lifetime downloads</h2><ul class="pk">' + "".join(
+            body += f'<h2>All {len(x["DOWNLOADS"])} published packages</h2><p class="lead">{x["COUNTED"]}</p><ul class="pk">' + "".join(
                 f'<li><span>{n}</span><b data-dl="{n}">{v:,}</b></li>' for n, v in sorted(x["DOWNLOADS"].items(), key=lambda i: -i[1])) + "</ul>"
         page(hall, f"{name} · Alexander Sorrell", desc, body + step(None, after), color, hall, "#" + hall)
         for i, (path, n) in enumerate(order):
@@ -151,31 +169,22 @@ def write(site, x):
             + "".join(f'<a class="btn{" ghost" if i else ""}" href="@UP@{"imagine-it" if b[1] == "speeches" else b[1]}/">{E(b[0])}</a>' for i, b in enumerate((go, twin)) if b) + "</div></div></div>"
             for sid, title, art, line, about, go, twin in x["STEPS"][path])
         page(path, f"{n} · {name} · Alexander Sorrell", d, f'<a class="up" href="@UP@{hall}/">{name}</a><h1>{n}</h1><p class="lead">{d}.</p><div class="work">{body}</div>'
-             + step((hall, name), other), c, hall, "#" + path)
+             + step((hall, name), other), c, hall, "#" + path, card=path)
 
     made, (path, name, _, c) = x["PIECE_PAGES"], x["PATHS"][1]
     for i, (p, title, about, text) in enumerate(made):
         text = re.sub(r'<a href="open:([\w-]+)">', r'<a href="@UP@\1/">', text)
         page(p, f"{title} · Alexander Sorrell", about, f'<a class="up" href="@UP@{path}/">{name}</a><h1 class="long">{E(title)}</h1><p class="lead">{E(about)}</p><article class="read">{text}</article>'
-             + step(made[i - 1] if i else (path, name), made[i + 1] if i + 1 < len(made) else (path, name)), c, hall, "#" + path)
+             + step(made[i - 1] if i else (path, name), made[i + 1] if i + 1 < len(made) else (path, name)), c, hall, "#" + path, card=path)
 
     # reports
-    body, written = '<h1>Reports</h1><p class="lead">The long version, for people who want to check the work.</p>', []
-    for _, label, folder, about in REPORTS:
-        items = []
-        for f in sorted(os.listdir(os.path.join(RESUME, folder))):
-            with open(os.path.join(RESUME, folder, f), encoding="utf-8") as handle:
-                title, text = re.match(r"# (.+?)\n(.*)", handle.read(), re.S).groups()
-            title = re.sub(r"^\d+ · ", "", title)
-            short = "-".join(slug(re.split(r" [&—(]", title)[0]).split("-")[:5])
-            if short == "absence-ledger":
-                short = "absence-ledger-autopsies"
-            items.append((short, title, "", ""))
-            written.append((short, title, markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists"])))
-        body += f"<h2>{label}</h2><p>{about}</p>" + rows(items)
+    written = reports(slug)
+    body = '<h1>Reports</h1><p class="lead">The long version, for people who want to check the work.</p>'
+    for _, label, _, about in REPORTS:
+        body += f"<h2>{label}</h2><p>{about}</p>" + rows([(short, title, "", "") for short, title, _ in written])
     page("reports", "Reports · Alexander Sorrell", "Red-teaming reports.", body, GOLD, "reports")
     for i, (path, title, text) in enumerate(written):
-        page(path, f"{title} · Alexander Sorrell", title, f'<a class="up" href="@UP@reports/">Reports</a><h1 class="long">{E(title)}</h1><article class="read">{text}</article>'
+        page(path, f"{title} · Alexander Sorrell", f"{title}. A red-teaming report by Alexander Sorrell.", f'<a class="up" href="@UP@reports/">Reports</a><h1 class="long">{E(title)}</h1><article class="read">{text}</article>'
              + step(written[i - 1] if i else ("reports", "Reports"), written[i + 1] if i + 1 < len(written) else None), GOLD, "reports")
 
     # resume downloads
@@ -184,12 +193,12 @@ def write(site, x):
             raise SystemExit(f"resume file missing: {stem}.docx")
         base = "@ROOT@downloads/" + folder + urllib.parse.quote(stem)
         return f'<a href="{base}.pdf" download>PDF</a><a href="{base}.docx" download>Word</a>'
-    versions = "".join(f'<tr><td>{E(LENSES[k]["label"])}</td><td>{files(FULL[k])}</td><td>{files(COMPRESSED_DOC_STEMS[k])}</td></tr>' for k in FULL)
+    versions = "".join(f'<tr><td>{E(LENSES[k]["label"])}</td><td>{files(FULL[k])}</td><td>{files(COMPRESSED_DOC_STEMS[k])}<small>{COMPRESSED_STATS[k].split(" · ")[0].lower()}</small></td></tr>' for k in FULL)
     jobs = "".join(f'<tr><td>{E(r["role"])}</td><td>{files(role_doc_stem(s, r["lens"]), "roles/")}</td><td><a href="@ROOT@?roles={s}">Read it here</a></td></tr>'
                    for s, r in ROLES.items() if not r["company"])
     page("resume", "Resume · Alexander Sorrell", "Every version of Alexander Sorrell's resume, as PDF or Word.",
          '<h1>Resume</h1><p class="lead">Pick a version. Each comes as a PDF or a Word file.</p>'
-         f'<h2>By kind of work</h2><table class="files"><thead><tr><th>Version</th><th>Full</th><th>Short, 1 to 2 pages</th></tr></thead><tbody>{versions}</tbody></table>'
+         f'<h2>By kind of work</h2><table class="files"><thead><tr><th>Version</th><th>Full</th><th>Short</th></tr></thead><tbody>{versions}</tbody></table>'
          f'<h2>By job</h2><table class="files"><thead><tr><th>Job</th><th>Download</th><th>On screen</th></tr></thead><tbody>{jobs}</tbody></table>'
          '<div class="act"><a class="btn" href="@ROOT@?view=resume">Read the full resume on screen</a></div>', GOLD, "resume")
     print(f"[build] {len(pages)} flat pages")

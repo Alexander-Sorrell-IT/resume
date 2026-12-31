@@ -43,10 +43,13 @@ OWNED_ACCOUNTS = {"Alexander-Sorrell-IT", "matrixbuilderops"}
 
 # Published on every site.
 PUBLIC_RESUMES = [
-    "Alexander Sorrell Resume — Public",
+    "Alexander Sorrell Resume — Engineer",
     "Alexander Sorrell Resume — Public (Alexander-Sorrell-IT)",
     "Alexander Sorrell Resume — Public (matrixbuilderops)",
 ]
+
+# build_master_resume.py still writes the Engineer resume under its old name.
+SOURCE_NAMES = {"Alexander Sorrell Resume — Engineer": "Alexander Sorrell Resume — Public"}
 
 # Derived lens variants generated from the Public resume; published alongside the three scopes.
 EXTRA_PUBLIC_RESUMES = [
@@ -60,7 +63,7 @@ PRIVATE_RESUME = "Alexander Sorrell Resume — All Repos"
 
 # Legacy underscore filenames the Bastion Fold site still carries.
 BASTION_ALIASES = {
-    "Alexander Sorrell Resume — Public": "Alexander_Sorrell_Resume_Public_All.docx",
+    "Alexander Sorrell Resume — Engineer": "Alexander_Sorrell_Resume_Public_All.docx",
     "Alexander Sorrell Resume — Public (Alexander-Sorrell-IT)":
         "Alexander_Sorrell_Resume_Alexander_Sorrell_IT.docx",
     "Alexander Sorrell Resume — Public (matrixbuilderops)":
@@ -96,12 +99,13 @@ def stage(source_dir):
     """Copy the three public resumes in, after checking each one."""
     staged = []
     for name in PUBLIC_RESUMES:
+        source = SOURCE_NAMES.get(name, name)
         for ext in (".docx", ".pdf"):
-            src = os.path.join(source_dir, name + ext)
+            src = os.path.join(source_dir, source + ext)
             if not os.path.exists(src):
                 raise SystemExit(f"missing generated file: {src}")
 
-        foreign = audit(os.path.join(source_dir, name + ".docx"))
+        foreign = audit(os.path.join(source_dir, source + ".docx"))
         if foreign:
             raise SystemExit(
                 f"refusing to publish {name}.docx: names accounts that are not "
@@ -110,7 +114,7 @@ def stage(source_dir):
             )
 
         for ext in (".docx", ".pdf"):
-            shutil.copy2(os.path.join(source_dir, name + ext),
+            shutil.copy2(os.path.join(source_dir, source + ext),
                          os.path.join(ROOT, name + ext))
         staged.append(name)
         print(f"[stage] {name}")
@@ -199,12 +203,16 @@ def regenerate_nested_resume():
     for folder in ("explore", "flat", os.path.join("assets", "fonts")):
         if os.path.isdir(os.path.join(SITE_DIR, folder)):
             shutil.copytree(os.path.join(SITE_DIR, folder), os.path.join(extra, folder))
-    downloads = os.path.join(extra, "flat", "resume", "index.html")
-    if os.path.exists(downloads):  # the company site keeps the files in its own asset folder
-        with open(downloads, encoding="utf-8") as handle:
-            text = handle.read()
-        with open(downloads, "w", encoding="utf-8") as handle:
-            handle.write(text.replace('href="../../downloads/', 'href="/assets/downloads/'))
+    # the company site keeps the files in its own asset folder
+    for page, there in ((("flat", "resume"), 'href="../../downloads/'), (("explore",), 'data-files="../downloads/')):
+        path = os.path.join(extra, *page, "index.html")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as handle:
+                text = handle.read()
+            if there not in text:
+                raise SystemExit(f"{path}: no {there} to point at the company copy")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(text.replace(there, there.split('"')[0] + '"/assets/downloads/'))
     with open(os.path.join(ROOT, "repo_snapshot.json"), encoding="utf-8") as handle:
         work = json.load(handle)["scopes"]["public"]
     with open(os.path.join(BASTION, "src", "_data", "repos.json"), "w", encoding="utf-8") as handle:
@@ -213,7 +221,7 @@ def regenerate_nested_resume():
 
 
 RESUMES_ALIASES = {
-    "Alexander Sorrell Resume — Public": "Alexander_Sorrell_Resume_Public_All.docx",
+    "Alexander Sorrell Resume — Engineer": "Alexander_Sorrell_Resume_Public_All.docx",
     "Alexander Sorrell Resume — Public (Alexander-Sorrell-IT)": "Alexander_Sorrell_Resume_Alexander_Sorrell_IT.docx",
     "Alexander Sorrell Resume — Public (matrixbuilderops)": "Alexander_Sorrell_Resume_matrixbuilderops.docx",
     PRIVATE_RESUME: "Alexander_Sorrell_Resume_All_Repos.docx",  # gitignored; local only

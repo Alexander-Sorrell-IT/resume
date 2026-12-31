@@ -8,6 +8,7 @@ Idempotent: safe to re-run without duplicating bullets or sections.
 
 import copy
 import datetime
+import zoneinfo
 import json
 import re
 import os
@@ -32,13 +33,13 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 ROLES_RESUMES_DIR = os.path.join(ROOT, "roles_resumes")
 
 ENGINEER_DOCS = [
-    "Alexander Sorrell Resume — Public",
+    "Alexander Sorrell Resume — Engineer",
     "Alexander Sorrell Resume — Public (Alexander-Sorrell-IT)",
     "Alexander Sorrell Resume — Public (matrixbuilderops)",
     "Alexander Sorrell Resume — All Repos",  # local/gitignored; updated locally only
 ]
 PRIMARY_ACCOUNT_DOCS = {
-    "Alexander Sorrell Resume — Public",
+    "Alexander Sorrell Resume — Engineer",
     "Alexander Sorrell Resume — Public (Alexander-Sorrell-IT)",
     "Alexander Sorrell Resume — All Repos",
 }
@@ -449,7 +450,7 @@ def replace_projects_section(doc, project_spec):
 
 
 BASE_DOC_PROJECT_KEYS = {
-    "Alexander Sorrell Resume — Public": "public",
+    "Alexander Sorrell Resume — Engineer": "public",
     "Alexander Sorrell Resume — Public (Alexander-Sorrell-IT)": "alexander-sorrell-it",
     "Alexander Sorrell Resume — Public (matrixbuilderops)": "matrixbuilderops",
 }
@@ -630,7 +631,8 @@ def replace_bottom_telemetry_section(doc, snapshot, scope_key):
     tot_direct = pypi_direct + npm_tot
     n_pkgs = len(pypi_rows) + len(npm_rows)
     n_rel = sum(p["total_releases"] for p in pypi_rows + npm_rows)
-    date_str = snapshot["timestamp"][:10]
+    pulled = datetime.datetime.fromisoformat(snapshot["timestamp"].replace("Z", "+00:00"))
+    date_str = pulled.astimezone(zoneinfo.ZoneInfo("America/Chicago")).date().isoformat()
 
     # 1. EDUCATION & CERTIFICATIONS right after SELECTED PROJECTS
     append_el(_add_keep_next(clone_para_with_runs(p_heading_tpl, [("EDUCATION & CERTIFICATIONS", True, 8.0)])))
@@ -752,15 +754,15 @@ def replace_bottom_telemetry_section(doc, snapshot, scope_key):
     if pypi_rows:
         append_el(clone_para_with_runs(
             p_code_tpl,
-            [(f"# 1. PyPI Verification (pypistats API, last 180 days only) — lifetime PyPI with mirrors ({pypi_tot:,} across {len(pypi_rows)} packages):", False, 6.0)],
+            [(f"# 1. PyPI Verification (pepy.tech, all time) — lifetime PyPI with mirrors ({pypi_tot:,} across {len(pypi_rows)} packages):", False, 6.0)],
         ))
         append_el(clone_para_with_runs(
             p_code_tpl,
-            [("curl -s https://pypistats.org/api/packages/cli-enforcement/overall | jq '[.data[]|select(.category==\"with_mirrors\").downloads]|add'", False, 6.0)],
+            [("curl -s https://pepy.tech/api/v2/projects/cli-enforcement | jq .total_downloads", False, 6.0)],
         ))
         append_el(clone_para_with_runs(
             p_code_tpl,
-            [(f"#    direct / without mirrors, the PyPI packages total {pypi_direct:,}:", False, 6.0)],
+            [(f"#    direct / without mirrors (pypistats keeps only the last 180 days, so this prints less), the PyPI packages total {pypi_direct:,}:", False, 6.0)],
         ))
         append_el(clone_para_with_runs(
             p_code_tpl,
@@ -1658,8 +1660,8 @@ def build_compressed_docx(lens, base_path, out_path):
         clone_para_with_runs(docx.text.paragraph.Paragraph(exp_head_tpl._p, exp_head_tpl._parent),
                               [("EXPERIENCE", True)]),
     ):
-        skills_head._p.addnext(el)
-    anchor = skills_head._p.getnext()
+        doc.tables[1]._tbl.addnext(el)  # after the skills table, not between it and its heading
+    anchor = doc.tables[1]._tbl.getnext()
     for line in exp_lines:
         clone = docx.text.paragraph.Paragraph(copy.deepcopy(exp_txt_tpl._p), exp_txt_tpl._parent)
         el = clone_para_with_runs(clone, [(line, False)])
@@ -1683,9 +1685,9 @@ def build_compressed_docx(lens, base_path, out_path):
             raise RuntimeError(f"compressed[{lens}]: project not found in base document: {name}")
         chosen.append(hit)
 
-    proj_head = docx.text.paragraph.Paragraph(copy.deepcopy(exp_head_tpl._p), exp_head_tpl._parent)
-    proj_head_el = clone_para_with_runs(proj_head, [("SELECTED PROOF OF WORK", True)])
-    body.append(proj_head_el)
+    if chosen:  # the Creative short version is page 1 only
+        proj_head = docx.text.paragraph.Paragraph(copy.deepcopy(exp_head_tpl._p), exp_head_tpl._parent)
+        body.append(clone_para_with_runs(proj_head, [("SELECTED PROOF OF WORK", True)]))
 
     for text, src_p in chosen:
         if text.startswith("•"):
@@ -1719,7 +1721,7 @@ def main():
         print(f"[docx ] {name}: {'updated' if changed else 'up to date'}")
         pdf_jobs.append((path, ROOT))
 
-    public_docx = os.path.join(ROOT, "Alexander Sorrell Resume — Public.docx")
+    public_docx = os.path.join(ROOT, "Alexander Sorrell Resume — Engineer.docx")
     creative_docx = os.path.join(ROOT, "Alexander Sorrell Resume — Creative.docx")
     combined_docx = os.path.join(ROOT, "Alexander Sorrell Resume — Engineer + Creative.docx")
 
@@ -1763,9 +1765,11 @@ def main():
     print(f"[pdf  ] Batch-converted {len(comp_jobs)} compressed PDFs via LibreOffice")
     for lens in ("engineer", "creative", "combined"):
         pages = pdf_pages(os.path.join(ROOT, COMPRESSED_DOC_STEMS[lens] + ".pdf"))
-        target = 1 if lens != "combined" else 2
+        target = 1 if lens == "creative" else 2
         flag = "OK " if pages <= target else "OVER"
         print(f"[check] compressed[{lens}] = {pages} page(s) (target <= {target})  {flag}")
+        if pages > target:
+            raise SystemExit(f"short {lens} resume runs to {pages} pages")
 
 
 def pdf_pages(path):

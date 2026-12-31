@@ -31,7 +31,7 @@ The flagship end-to-end red-team record is `absence-ledger` (`labelbox/absence-l
 
 ## 3. Shipped Adversarial Harnesses, Benchmarks & Audit Systems (9 Additional Systems)
 
-Beyond frontier RL environments, Alexander built and shipped deterministic red-team harnesses, prompt-injection courts, adversarial voice callers, and verification boundaries across **46 public repositories** (`177,801` lines of code, `2,767` named tests, `1,098` commits on `96` active days) backed by **109.4 billion verified AI-coding tokens** across `14,264` sessions and `1,290` hours (`starreckon`):
+Beyond frontier RL environments, Alexander built and shipped deterministic red-team harnesses, prompt-injection courts, adversarial voice callers, and verification boundaries across **46 public repositories** (`177,801` lines of code, `2,767` named tests, `1,098` commits on `122` active days) backed by **109.4 billion verified AI-coding tokens** across `14,264` sessions and `1,290` hours (`starreckon`):
 
 | System | Red-Team / Evaluation Role | Measured Result | Codebase / Proof |
 |---|---|---|---|

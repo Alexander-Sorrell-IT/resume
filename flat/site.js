@@ -17,13 +17,3 @@ document.fonts.ready.then(() => {
   }), { rootMargin: '0px 0px -8% 0px' });
   $$('canvas[data-art]').forEach(c => seen.observe(c));
 });
-
-if (document.querySelector('[data-dl]')) {
-  let tries = 0;
-  const poll = setInterval(() => {
-    const live = window.ResumeTelemetry;
-    if (!live) { if (++tries > 80) clearInterval(poll); return; }
-    clearInterval(poll);
-    live.pypi.concat(live.npm).forEach(p => $$(`[data-dl="${p.package}"]`).forEach(e => { e.textContent = p.downloads_lifetime.toLocaleString('en-US'); }));
-  }, 250);
-}

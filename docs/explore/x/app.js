@@ -8,11 +8,15 @@ const ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches, tall = () => innerWidth < innerHeight;
 const U = 100, GOLD = '#e5a62e'; // 100 css px = 1 unit of hall
 const remember = v => { try { localStorage.setItem(root.dataset.viewKey || 'resume-view', v); } catch (_) {} };
+// With data-hall-pages each hallway has its own address, so a copied link previews that hallway.
+const HOME = new URL('./', location.href).href, pages = 'hallPages' in root.dataset;
+$$('a[href],[rel=icon]').forEach(a => { a.href = a.href; }); // the address changes while walking, so links must not depend on it
+const address = (id, slug) => pages ? HOME + id + '/' + (slug ? '#' + slug : '') : '#' + (slug || id);
 // Flat opens at the same project
 $$('[data-flat]').forEach(a => { const base = a.getAttribute('href'); a.addEventListener('click', () => { remember('flat');
   const c = place === 'hall' ? here.cards[active] : null;
   const page = place === 'hall' && (c && c.el.dataset.page || !here.up && here.el.dataset.page); // the company site names its own pages
-  a.href = page || base + (place !== 'hall' ? '' : !c || c.stop ? here.id + '/' : c.end ? '#contact' : c.slug + '/'); }); });
+  a.href = page ? new URL(page, HOME).href : base + (place !== 'hall' ? '' : !c || c.stop ? here.id + '/' : c.end ? '#contact' : c.slug + '/'); }); });
 
 let hall;
 try { hall = createHall($('#hall')); } catch (err) { console.warn('3D is not available, opening Flat:', err.message); location.replace($('[data-flat]').href); throw err; }
@@ -60,7 +64,7 @@ let dots = [], active = -2;
 function enterHall(h) { here = h; active = -2; root.style.setProperty('--c', h.color); $('b', title).textContent = h.name; allCards.forEach(c => { c.el.style.visibility = 'hidden'; c.el.inert = true; c.el.classList.remove('on'); });
   map.replaceChildren(...h.cards.map(c => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${c.el.dataset.label || c.end ? c.el.dataset.label || 'Contact me' : c.stop ? 'End of the hall' : $('h2', c.el).textContent}</span><i></i>`; b.addEventListener('click', () => goCard(c.i)); return b; })); dots = $$('button', map); ink(); }
 function setActive(i) { if (i === active) return; active = i; here.cards.forEach(c => { c.el.inert = c.i !== i; c.el.classList.toggle('on', c.i === i); }); dots.forEach((d, k) => { d.classList.toggle('on', k === i); k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'); });
-  if (i >= 0 && place === 'hall') { const c = here.cards[i]; $('#say').textContent = c.el.dataset.label ? c.el.dataset.label : c.end ? 'Contact me' : c.stop ? 'End of the hall' : `${$('h2', c.el).textContent}, ${i + 1} of ${here.cards.length - 2}`; history.replaceState(null, '', '#' + (c.stop ? here.id : c.slug)); } }
+  if (i >= 0 && place === 'hall') { const c = here.cards[i]; $('#say').textContent = c.el.dataset.label ? c.el.dataset.label : c.end ? 'Contact me' : c.stop ? 'End of the hall' : `${$('h2', c.el).textContent}, ${i + 1} of ${here.cards.length - 2}`; history.replaceState(null, '', address(here.id, c.stop ? '' : c.slug)); } }
 
 /* A card fades in out of the dark, grows at an even rate, holds, then slides off. Nothing is visible before its turn. */
 const IN = .62, OUT = .84;
@@ -121,7 +125,7 @@ function show(p) { place = p; root.dataset.place = p; layout(); const inHall = p
 function visit(id, card = -1, push = true) {
   const h = halls.find(x => x.id === id); setMenu(false); if (!h) { lobby(false); return; }
   const picked = card < 0; if (picked && h.fork) card = 0;
-  if (push) history.pushState(null, '', '#' + (!picked ? h.cards[card].slug : id));
+  history[push ? 'pushState' : 'replaceState'](null, '', address(id, picked ? '' : h.cards[card].slug));
   if (place === 'hall' && here === h) { if (trip && !trip.done) endTrip(); goCard(card); return; }
   const from = place, atEnd = place === 'hall' && active === here.cards.length - 1, arrive = () => { enterHall(h); show('hall'); goCard(card, true); };
   if (still || (from === 'lobby' && (!picked || !root.classList.contains('ready')))) { trip = null; arrive(); lenis && lenis.start(); return; }
@@ -131,11 +135,11 @@ function visit(id, card = -1, push = true) {
 }
 /* leave one room and arrive in another without losing speed: the second half starts exactly as fast as the first half ends */
 function pass(dir, run, card, arrive, to) { trip = { kind: 'pass', t0: performance.now(), ms: run > 9 ? 2300 : 1900, dir, run, card, arrive, to, at: { ...pose }, leaving: hop ? null : want, done: false }; hop = null; }
-function lobby(push = true) { setMenu(false); if (push) history.pushState(null, '', location.pathname + location.search); if (place === 'lobby') return; lenis && lenis.stop();
+function lobby(push = true) { setMenu(false); if (push) history.pushState(null, '', HOME); if (place === 'lobby') return; lenis && lenis.stop();
   const arrive = () => { show('lobby'); scrollTo(0, 0); allCards.forEach(c => { c.el.style.visibility = 'hidden'; }); }; if (still) { trip = hop = null; arrive(); } else pass(-1, 9, -1, arrive, lobbyPose); }
 $$('[data-lobby]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); lobby(); }));
 $$('.nav [data-hall],#menu [data-hall],.card [data-hall]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); visit(a.dataset.hall); }));
-function route() { const id = decodeURIComponent(location.hash.slice(1)); if (box.open) box.close(); if (!id) return place === 'hall' && lobby(false); const h = halls.find(x => x.cards.some(c => c.slug === id)); h ? visit(h.id, h.cards.find(c => c.slug === id).i, false) : visit(id, -1, false); }
+function route() { const id = decodeURIComponent(location.hash.slice(1)) || (pages ? location.href.slice(HOME.length).split(/[/?#]/)[0] : ''); if (box.open) box.close(); if (!id) return place === 'hall' && lobby(false); const h = halls.find(x => x.cards.some(c => c.slug === id)); h ? visit(h.id, h.cards.find(c => c.slug === id).i, false) : visit(id, -1, false); }
 addEventListener('popstate', route);
 
 let pose = lobbyPose();
@@ -181,13 +185,18 @@ autoBtn.addEventListener('click', () => setAuto(!auto));
 addEventListener('keydown', e => { if (auto && !box.open && /^(Arrow|Page|Escape|Home|End)/.test(e.key)) setAuto(false); }, true);
 addEventListener('click', e => { if (auto && e.target.closest('#map,.nav,#menu,.door,[data-lobby],.card [data-hall]')) setAuto(false); }, true);
 
-/* ---------- live download counts, from the same file the resume uses ---------- */
-let tries = 0; const poll = setInterval(() => { const d = window.ResumeTelemetry; if (!d) { if (++tries > 80) clearInterval(poll); return; } clearInterval(poll); d.pypi.concat(d.npm).forEach(p => $$(`[data-dl="${p.package}"]`).forEach(e => { if (p.downloads_lifetime) e.textContent = p.downloads_lifetime.toLocaleString('en-US'); })); }, 400);
-
 /* ---------- details ---------- */
 const box = $('#details'); let opener = null;
-const read = id => { $('#detailsBody').innerHTML = $('#t-' + id).innerHTML; $('#details .in').scrollTop = 0; };
-$$('[data-open]').forEach(b => b.addEventListener('click', () => { opener = b; read(b.dataset.open); lenis && lenis.stop(); box.showModal(); }));
+const read = id => { $('#detailsBody').innerHTML = $('#t-' + id).innerHTML; $('#details .in').scrollTop = 0; const f = $('.pick', box); if (f) pick(f); };
+/* résumé picker: job, then which side (General only), then the file; opens on the job that fits this hallway */
+function pick(f) {
+  const fit = place === 'hall' && JSON.parse(f.dataset.fits)[here.id]; if (fit) f.elements.job.value = fit;
+  const update = () => { const general = f.elements.job.value === 'general', on = $(`[name=${general ? 'side' : 'job'}]:checked`, f); $('[data-side]', f).hidden = !general;
+    $('[data-getting]', f).textContent = `You're getting: ${on.nextElementSibling.textContent}`;
+    $$('[data-ext]', f).forEach(a => { a.href = new URL(f.dataset.files, HOME).href + on.dataset.stem.split('/').map(encodeURIComponent).join('/') + a.dataset.ext; }); };
+  f.addEventListener('change', update); f.addEventListener('submit', e => e.preventDefault()); update();
+}
+$$('[data-open]').forEach(b => b.addEventListener('click', () => { opener = b; if (b.closest('#menu')) { setMenu(false); opener = mbtn; } read(b.dataset.open); lenis && lenis.stop(); box.showModal(); }));
 box.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) { read(b.dataset.open); $('[data-close]', box).focus(); } }); // one piece leads to another
 box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-close]')) box.close(); });
 box.addEventListener('close', () => { if (lenis && place === 'hall') lenis.start(); opener && opener.focus({ preventScroll: true }); });

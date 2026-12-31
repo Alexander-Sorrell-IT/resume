@@ -53,13 +53,7 @@ COMPRESSED_PROJECTS = {
         "acme-refund-agent",
         "ai-architect-proof-of-work",
     ],
-    "creative": [
-        "00 · The God Story — Origin Synthesis",
-        "01 · The Gift of Death",
-        "02 · Ink",
-        "03 · Another Path to the City",
-        "04 · You've Heard of the City",
-    ],
+    "creative": [],  # the full Creative resume is 2 pages, so the short one stops at page 1
     "combined": [
         "starreckon",
         "touchstone (Private Repository",
@@ -125,6 +119,6 @@ COMPRESSED_DOC_STEMS = {
 # Verified against the generated PDFs, not assumed.
 COMPRESSED_STATS = {
     "engineer": "2 Pages · 3 Proofs · 5 Projects",
-    "creative": "2 Pages · 3 Proofs · 5 Projects",
+    "creative": "1 Page · 3 Proofs",
     "combined": "2 Pages · 5 Proofs · 5 Projects",
 }

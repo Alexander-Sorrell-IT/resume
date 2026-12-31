@@ -1,10 +1,8 @@
-/* Live per-visit PyPI & npm telemetry updater for all three resume hosts.
- * Queries https://alexander-sorrell-resume.pages.dev/api/telemetry (CORS enabled,
- * live PyPI + pypistats + npm fetch) on every page visit and updates the unified
- * npm often rate limits Cloudflare's shared servers (HTTP 429); when it does, the
- * visitor's browser asks npm directly. Updates the unified
- * bottom SHIPPED TOOLING & VERIFIED DOWNLOADS section in place — showing BOTH
- * total downloads with mirrors and direct downloads excluding PyPI mirrors.
+/* Live download counts for every résumé page, pulled by the visitor's own browser on every visit:
+ *   PyPI lifetime totals  static.pepy.tech (exact all-time badge)
+ *   npm lifetime totals   api.npmjs.org (range totals)
+ * Our /api/telemetry only adds release dates, per-day figures and the no-mirrors PyPI count.
+ * SNAPSHOT is telemetry_snapshot.json, written in by the build; it fills any gap.
  */
 (function () {
   'use strict';
@@ -12,6 +10,8 @@
   var API_URL = (location.hostname === 'alexander-sorrell-resume.pages.dev')
     ? '/api/telemetry'
     : 'https://alexander-sorrell-resume.pages.dev/api/telemetry';
+
+  var SNAPSHOT = /*SNAPSHOT*/null;
 
   function fmt(n) {
     return Number(n || 0).toLocaleString('en-US');
@@ -59,14 +59,14 @@
     (data.pypi || []).forEach(function (p) { pypiMap[p.package] = p; });
     (data.npm || []).forEach(function (p) { npmMap[p.package] = p; });
 
-    var dateStr = data.date || (data.timestamp ? data.timestamp.slice(0, 10) : '');
+    var dateStr = data.pulled;
     var timeStr = '';
     if (data.timestamp) {
       try {
         var d = new Date(data.timestamp);
         var hh = String(d.getUTCHours()).padStart(2, '0');
         var mm = String(d.getUTCMinutes()).padStart(2, '0');
-        timeStr = dateStr + ' ' + hh + ':' + mm + ' UTC';
+        timeStr = data.timestamp.slice(0, 10) + ' ' + hh + ':' + mm + ' UTC';
       } catch (e) {
         timeStr = dateStr;
       }
@@ -205,77 +205,131 @@
       // Update cURL verification comments with fresh totals
       var wmEl = blk.querySelector('[data-telemetry-with-mirrors-comment="1"]');
       if (wmEl && pypiList.length) {
-        wmEl.textContent = '# 1. PyPI Verification (pypistats API, last 180 days only) — lifetime PyPI with mirrors (' + fmt(pypiTot) + ' across ' + pypiList.length + ' packages):';
+        wmEl.textContent = '# 1. PyPI Verification (pepy.tech, all time) — lifetime PyPI with mirrors (' + fmt(pypiTot) + ' across ' + pypiList.length + ' packages):';
       }
       var dirEl = blk.querySelector('[data-telemetry-direct-comment="1"]');
       if (dirEl && pypiList.length) {
-        dirEl.textContent = '#    direct / without mirrors, the PyPI packages total ' + fmt(pypiDirect) + ':';
+        dirEl.textContent = '#    direct / without mirrors (pypistats keeps only the last 180 days, so this prints less), the PyPI packages total ' + fmt(pypiDirect) + ':';
       }
     });
 
     if (data.partial) {
-      setStatus(blocks, 'Partially refreshed (' + timeStr + ') — some upstream registry endpoints were temporarily unavailable', 'is-warn');
+      setStatus(blocks, 'Partially refreshed (' + timeStr + ') — some registries did not answer, so their saved counts are shown', 'is-warn');
+    } else if (data.saved) {
+      setStatus(blocks, 'Lifetime totals pulled live from PyPI &amp; npm (' + timeStr + ') · daily figures saved ' + data.saved, 'is-live');
     } else {
       setStatus(blocks, 'Live registry pull · verified from PyPI &amp; npm (' + timeStr + ')', 'is-live');
     }
   }
 
-  // Fill in npm counts the server could not get, straight from npm (one bulk request, CORS open).
-  function completeNpm(data) {
-    var npm = data.npm || [];
-    if (!npm.some(function (p) { return p.error; })) return Promise.resolve(data);
-    var since = npm.map(function (p) { return p.first_date; }).sort()[0];
-    if (!/^\d{4}-\d\d-\d\d$/.test(since)) return Promise.resolve(data);
-    // npm allows 365 days per bulk request
-    var DAY = 86400000, end = Date.parse(data.date), names = npm.map(function (p) { return p.package; }), calls = [];
+  function wait(ms) { return new Promise(function (done) { setTimeout(done, ms); }); }
+
+  // One second try: registries sometimes drop or refuse a request.
+  function get(url, again) {
+    return fetch(url, { mode: 'cors' }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + url); return r; })
+      .catch(function (err) { if (again) throw err; return wait(1500).then(function () { return get(url, true); }); });
+  }
+
+  // All-time downloads with mirrors, exact, as pepy.tech prints it on its public badge.
+  function pullPypi(name) {
+    return get('https://static.pepy.tech/personalized-badge/' + name + '?period=total&units=none&left_text=downloads')
+      .then(function (r) { return r.text(); })
+      .then(function (svg) {
+        var n = />\s*([\d,]+)\s*<\/text>/.exec(svg);
+        if (!n) throw new Error('pepy.tech badge has no exact count for ' + name);
+        return Number(n[1].replace(/,/g, ''));
+      });
+  }
+
+  // Every npm package's daily counts, in one request per 365 days (npm's bulk limit).
+  function pullNpm(rows, today) {
+    var DAY = 86400000, end = Date.parse(today), names = rows.map(function (p) { return p.package; }), calls = [];
+    var since = rows.map(function (p) { return p.first_date; }).sort()[0];
     for (var from = Date.parse(since); from <= end; from += 365 * DAY) {
-      calls.push(fetch('https://api.npmjs.org/downloads/range/' + new Date(from).toISOString().slice(0, 10) + ':' +
+      calls.push(get('https://api.npmjs.org/downloads/range/' + new Date(from).toISOString().slice(0, 10) + ':' +
         new Date(Math.min(from + 364 * DAY, end)).toISOString().slice(0, 10) + '/' + names.join(','))
-        .then(function (r) { if (!r.ok) throw new Error('npm HTTP ' + r.status); return r.json(); }));
+        .then(function (r) { return r.json(); }));
     }
     return Promise.all(calls).then(function (parts) {
-      npm.forEach(function (p) {
-        var days = [];
-        parts.forEach(function (part) { days = days.concat(part[p.package].downloads); });
-        days = days.filter(function (d) { return d.day >= p.first_date; });
-        var past = days.filter(function (d) { return d.day < data.date; });
-        var today = days.filter(function (d) { return d.day === data.date; });
-        var n = function (d) { return d.downloads; };
+      return names.map(function (name) {
+        return parts.reduce(function (days, part) { return days.concat(part[name].downloads); }, []);
+      });
+    });
+  }
+
+  // Release dates and daily figures from our server; the saved snapshot for any package it could not answer.
+  function details() {
+    var late = wait(6000).then(function () { throw new Error('no answer in 6 seconds'); });
+    return Promise.race([get(API_URL).then(function (r) { return r.json(); }), late]).catch(function (err) {
+      console.warn('Release details unavailable, using the saved ones:', err);
+      return null;
+    }).then(function (api) {
+      var saved = null;
+      function rows(kind) {
+        return SNAPSHOT[kind].map(function (old) {
+          var now = api && (api[kind] || []).filter(function (p) { return p.package === old.package && !p.error && p.downloads_lifetime; })[0];
+          if (!now) saved = SNAPSHOT.timestamp.slice(0, 10);
+          return Object.assign({}, now || old);
+        });
+      }
+      var data = { pypi: rows('pypi'), npm: rows('npm') };
+      data.saved = saved;
+      data.pypi_without_mirrors = sum(data.pypi, function (p) { return p.downloads_direct; });
+      return data;
+    });
+  }
+
+  function pull() {
+    var now = new Date(), today = now.toISOString().slice(0, 10), pad = function (n) { return String(n).padStart(2, '0'); };
+    var failed = function (what) { return function (err) { console.warn(what + ' count not pulled:', err); return null; }; };
+    return Promise.all([
+      details(),
+      Promise.all(SNAPSHOT.pypi.map(function (p) { return pullPypi(p.package).catch(failed(p.package)); })),
+      pullNpm(SNAPSHOT.npm, today).catch(failed('npm'))
+    ]).then(function (got) {
+      var data = got[0], pypi = got[1], npm = got[2], gaps = false;
+      data.pypi.forEach(function (p, i) {
+        if (pypi[i]) p.downloads_lifetime = pypi[i];
+        else if (data.saved) gaps = true;
+      });
+      data.npm.forEach(function (p, i) {
+        if (!npm) { if (data.saved) gaps = true; return; }
+        var n = function (d) { return d.downloads; }, days = npm[i].filter(function (d) { return d.day >= p.first_date; });
+        var past = days.filter(function (d) { return d.day < today; });
         p.downloads_lifetime = sum(days, n);
         p.downloads_per_month = sum(past.slice(-30), n);
         p.downloads_last_day = past.length ? past[past.length - 1].downloads : 0;
-        p.downloads_current_day = sum(today, n);
-        p.error = null;
+        p.downloads_current_day = sum(days.filter(function (d) { return d.day === today; }), n);
       });
-      data.partial = data.pypi.concat(npm).some(function (p) { return p.error || !p.downloads_lifetime; });
-      data.ok = !data.partial;
+      data.partial = gaps;
+      data.timestamp = now.toISOString();
+      data.date = today;
+      data.pulled = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
       return data;
-    }).catch(function (err) {
-      console.warn('Direct npm refresh failed, keeping the snapshot for npm:', err);
-      return data;
+    });
+  }
+
+  // Counts anywhere on the 3D and Flat pages: one package, the total, and the day they were pulled.
+  function fillCounts(data) {
+    var all = data.pypi.concat(data.npm), each = function (sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); };
+    all.forEach(function (p) { each('[data-dl="' + p.package + '"]', function (el) { el.textContent = fmt(p.downloads_lifetime); }); });
+    each('[data-dl-total]', function (el) { el.textContent = fmt(sum(all, function (p) { return p.downloads_lifetime; })); });
+    if (!data.partial) each('[data-dl-date]', function (el) {
+      el.textContent = 'pulled live from PyPI and npm, ' + new Date(data.timestamp).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     });
   }
 
   function init() {
     var blocks = Array.prototype.slice.call(document.querySelectorAll('.telemetry-section-block[data-telemetry-scope]'));
     if (!blocks.length || typeof fetch !== 'function') return;
-
-    fetch(API_URL, { mode: 'cors' })
-      .then(function (resp) {
-        if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        return resp.json();
-      })
-      .then(function (data) {
-        if (!data || (!data.pypi && !data.npm)) throw new Error('Invalid telemetry payload');
-        return completeNpm(data);
-      })
-      .then(function (data) {
-        applyLiveTelemetry(data, blocks);
-        if (!data.partial) window.ResumeTelemetry = data; // downloads use these numbers (lens.js)
-      })
-      .catch(function () {
-        setStatus(blocks, 'Verified registry snapshot shown — live refresh unavailable in this environment', 'is-warn');
-      });
+    pull().then(function (data) {
+      fillCounts(data);
+      applyLiveTelemetry(data, blocks);
+      if (!data.partial) window.ResumeTelemetry = data; // downloads use these numbers (lens.js)
+    }).catch(function (err) {
+      console.warn('Live counts failed, keeping the saved ones:', err);
+      setStatus(blocks, 'Saved registry counts shown — the live pull did not answer', 'is-warn');
+    });
   }
 
   // Closing section: count the public repositories straight from GitHub on every visit, by the same
