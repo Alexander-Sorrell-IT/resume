@@ -7711,7 +7711,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
   }
 
   async function buildPdfBytes(blocks, spec, qrImage) {
-    var W = 612, H = 792;
+    var zoom = spec.zoom || 1, W = 612 * zoom, H = 792 * zoom; // a bigger sheet, scaled back down, holds more
     var ML = 36, MR = 36, MT = 34, MB = 34;
     var CW = W - ML - MR; // 540 pt
 
@@ -7876,7 +7876,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
       if (!nCols) return;
       var size = nCols >= 8 ? 5.6 : (nCols >= 6 ? 6.1 : 6.6);
       var lead = size + 2.4;
-      var padX = 3, padY = 3;
+      var padX = 3, padY = spec.sectionOnly ? 1.4 : 3;
 
       // Measure natural char width per column
       var maxLens = [];
@@ -8069,7 +8069,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
       } else if (b.type === 'table') {
         drawDataTable(b.headers, b.rows);
       } else if (b.type === 'code') {
-        var cLines = wrapPlain(b.text, 6.8, CW - 12, 'F1');
+        var cLines = [].concat.apply([], b.text.split('\n').map(function (line) { return wrapPlain(line, 6.8, CW - 12, 'F1'); }));
         var boxH = cLines.length * 9.2 + 8;
         ensure(boxH + 4);
         drawRect(ML, y - boxH, CW, boxH, [0.96, 0.97, 0.98], [0.82, 0.84, 0.86], 0.5);
@@ -8218,20 +8218,91 @@ write_center = np.arctan2(sy, cx)</code></pre>
   // Pre-built PDF with live download numbers: its typeset pages are kept as they are. Only the
   // last page, which holds the whole downloads section, is redrawn from the live page.
   async function downloadLivePdf(pdfUrl, sheetEl, pdfLibUrl, filename) {
-    if (!global.PDFLib) await loadScript(pdfLibUrl);
-    var resp = await fetch(pdfUrl, { cache: 'no-cache' });
-    if (!resp.ok) throw new Error('Failed to fetch PDF (' + resp.status + '): ' + pdfUrl);
     var blocks = extractSheetData(sheetEl);
     var start = blocks.findIndex(function (b) { return b.type === 'heading' && b.text.indexOf('SHIPPED TOOLING') === 0; });
     if (start === -1) throw new Error('No downloads section on the page');
+    await replaceLastPage(pdfUrl, blocks.slice(start), pdfLibUrl, filename);
+  }
+
+  async function replaceLastPage(pdfUrl, blocks, pdfLibUrl, filename) {
+    if (!global.PDFLib) await loadScript(pdfLibUrl);
+    var resp = await fetch(pdfUrl, { cache: 'no-cache' });
+    if (!resp.ok) throw new Error('Failed to fetch PDF (' + resp.status + '): ' + pdfUrl);
     var pdf = await global.PDFLib.PDFDocument.load(await resp.arrayBuffer());
-    var tail = await global.PDFLib.PDFDocument.load(await buildPdfBytes(blocks.slice(start), { sectionOnly: true }, null));
+    var joined = blocks.reduce(function (out, b) { // consecutive commands share one box
+      var last = out[out.length - 1];
+      if (b.type === 'code' && last && last.type === 'code') last.text += '\n' + b.text;
+      else out.push(Object.assign({}, b));
+      return out;
+    }, []);
+    // The section must stay on the one page it replaces, so it is drawn as large as fits.
+    var tail = null;
+    for (var zoom = 1; zoom <= 1.4 && (!tail || tail.getPageCount() > 1); zoom += 0.02) {
+      tail = await global.PDFLib.PDFDocument.load(await buildPdfBytes(joined, { sectionOnly: true, zoom: zoom }, null));
+      tail.getPages().forEach(function (page) { page.scale(1 / zoom, 1 / zoom); });
+    }
+    if (tail.getPageCount() > 1) throw new Error('Downloads section does not fit on one page');
     pdf.removePage(pdf.getPageCount() - 1);
     (await pdf.copyPages(tail, tail.getPageIndices())).forEach(function (page) { pdf.addPage(page); });
     triggerDownload(await pdf.save(), 'application/pdf', filename);
   }
 
+  // The live numbers a download should carry, or null if the registries do not answer in time.
+  // GitHub's repository count is waited for separately, so it cannot hold the download counts back.
+  function liveNumbers() {
+    var within = function (promise, ms) { return Promise.race([promise, new Promise(function (done) { setTimeout(done, ms, null); })]); };
+    return Promise.all([within(global.ResumeLive, 12000), within(global.ResumeReposReady, 3000)])
+      .then(function (got) { return got[0] || null; });
+  }
+
+  // The downloads section of a resume .docx, as blocks the PDF builder draws.
+  function docxTail(xmlDoc) {
+    var paras = Array.prototype.slice.call(xmlDoc.getElementsByTagNameNS(W_NS, 'p'));
+    var start = paras.findIndex(function (p) { return p.textContent.indexOf('SHIPPED TOOLING') === 0; });
+    if (start === -1) return null;
+    var blocks = [], table = null;
+    paras.slice(start).forEach(function (p) {
+      var t = p.textContent.trim(), runs = p.getElementsByTagNameNS(W_NS, 't');
+      if (!t || /^[=─]+$/.test(t)) return;
+      if (t.indexOf('│') !== -1) {
+        var cells = t.split('│').map(function (c) { return c.trim(); });
+        if (table) table.rows.push({ cells: cells, highlight: cells[0].indexOf('ALL') === 0 });
+        else blocks.push(table = { type: 'table', headers: cells, rows: [] });
+        return;
+      }
+      table = null;
+      if (t.indexOf('• ') === 0) {
+        if (runs.length !== 3) throw new Error('Unexpected runs in bullet: ' + t.slice(0, 60));
+        blocks.push({ type: 'bullet', head: runs[1].textContent.trim(), tail: runs[2].textContent.trim() });
+      } else if (/^(# |#  |curl )/.test(t)) blocks.push({ type: 'code', text: t });
+      else if (t === t.toUpperCase()) blocks.push({ type: 'heading', text: t });
+      else blocks.push({ type: 'para', text: t });
+    });
+    return blocks;
+  }
+
+  // Any saved resume, rebuilt here with the numbers this visitor's browser just pulled.
+  // The Word file is rewritten in place; the PDF keeps its pages and gets a new last page.
+  // Returns false when the file carries no download numbers, so the saved one is already right.
+  async function downloadLiveFile(stemUrl, kind, live, pdfLibUrl, filename) {
+    var resp = await fetch(stemUrl + '.docx', { cache: 'no-cache' });
+    if (!resp.ok) throw new Error('Failed to fetch DOCX (' + resp.status + '): ' + stemUrl);
+    var base = new Uint8Array(await resp.arrayBuffer());
+    var entry = readZip(base).filter(function (e) { return e.name === 'word/document.xml'; })[0];
+    var xml = utf8Decode(entry.method === 0 ? entry.compData : await inflateRaw(entry.compData));
+    if (xml.indexOf('SHIPPED TOOLING') === -1) return false;
+    if (kind === 'docx') {
+      triggerDownload(await buildDocxBytes(base, {}, live), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', filename);
+      return true;
+    }
+    var blocks = docxTail(new DOMParser().parseFromString(patchDocumentXml(xml, {}, live), 'application/xml'));
+    await replaceLastPage(stemUrl + '.pdf', blocks, pdfLibUrl, filename);
+    return true;
+  }
+
   global.ResumeExport = {
+    liveNumbers: liveNumbers,
+    downloadLiveFile: downloadLiveFile,
     downloadLivePdf: downloadLivePdf,
     buildDocxBytes: buildDocxBytes,
     buildPdfBytes: buildPdfBytes,
@@ -8334,7 +8405,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
     var plan = currentPlan;
     if (!plan || IS_IOS || !window.ResumeExport) return; // plain link: static file
     // Pre-built files are rebuilt with live download numbers when the page has a complete live pull
-    if (plan.mode !== 'dynamic' && !(window.ResumeTelemetry && hasTelemetry(plan))) return;
+    if (plan.mode !== 'dynamic' && !hasTelemetry(plan)) return;
     e.preventDefault();
     runDynamicExport(btn, kind, plan);
   }
@@ -8837,13 +8908,16 @@ write_center = np.arctan2(sy, cx)</code></pre>
     var staticUrl = kind === 'pdf' ? plan.pdfUrl : plan.docxUrl;
     var staticName = (kind === 'pdf' ? plan.staticPdfFilename : plan.staticDocxFilename) ||
       (kind === 'pdf' ? plan.pdfFilename : plan.docxFilename);
-    var live = hasTelemetry(plan) ? window.ResumeTelemetry : null;
     if (!window.ResumeExport) { triggerStatic(staticUrl, staticName); return; }
     var origHtml = btnEl.innerHTML;
     btnEl.setAttribute('aria-busy', 'true');
     btnEl.textContent = kind === 'pdf' ? 'Building PDF…' : 'Building DOCX…';
     try {
-      if (plan.mode !== 'dynamic' && kind === 'pdf') {
+      var live = hasTelemetry(plan) ? await window.ResumeExport.liveNumbers() : null;
+      if (plan.mode !== 'dynamic' && !live) {
+        console.warn('Live counts did not answer; giving the saved file, which carries its own count date.');
+        triggerStatic(staticUrl, staticName);
+      } else if (plan.mode !== 'dynamic' && kind === 'pdf') {
         await window.ResumeExport.downloadLivePdf(plan.pdfUrl, plan.sheetEl, (dlPrefix.charAt(0) === '/' ? '/assets/' : 'assets/') + 'pdf-lib.min.js', plan.pdfFilename);
       } else if (kind === 'pdf') {
         await window.ResumeExport.downloadDynamicPdf(plan.sheetEl, plan.spec, plan.pdfFilename);
@@ -9465,7 +9539,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
       var totalRel = sum(allList, function (p) { return p.total_releases; });
 
       // Update unified summary bullet. One account's subtotal says whose it is.
-      var whose = { 'public': '', 'alexander-sorrell-it': "the Alexander-Sorrell-IT account's ", 'matrixbuilderops': "the matrixbuilderops account's " }[scope];
+      var whose = { 'public': '', 'all': '', 'alexander-sorrell-it': "the Alexander-Sorrell-IT account's ", 'matrixbuilderops': "the matrixbuilderops account's " }[scope];
       if (whose === undefined) throw new Error('Unknown account scope: ' + scope);
       var sumEl = blk.querySelector('[data-telemetry-summary="1"] .bullet-content');
       if (sumEl) {
@@ -9672,14 +9746,17 @@ write_center = np.arctan2(sy, cx)</code></pre>
 
   function init() {
     var blocks = Array.prototype.slice.call(document.querySelectorAll('.telemetry-section-block[data-telemetry-scope]'));
-    if (!blocks.length || typeof fetch !== 'function') return;
-    pull().then(function (data) {
+    if (typeof fetch !== 'function') return;
+    if (!blocks.length && !document.querySelector('[data-dl],[data-dl-total],[data-dl-date],a[download]')) return;
+    // Downloads wait for this: the live numbers, or null when a registry did not answer.
+    window.ResumeLive = pull().then(function (data) {
       fillCounts(data);
       applyLiveTelemetry(data, blocks);
-      if (!data.partial) window.ResumeTelemetry = data; // downloads use these numbers (lens.js)
+      return data.partial ? null : data;
     }).catch(function (err) {
       console.warn('Live counts failed, keeping the saved ones:', err);
       setStatus(blocks, 'Saved registry counts shown — the live pull did not answer', 'is-warn');
+      return null;
     });
   }
 
@@ -9688,7 +9765,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
   function initRepos() {
     var rules = window.RESUME_REPO_RULES;
     var blocks = Array.prototype.slice.call(document.querySelectorAll('.still-building[data-repo-scope]'));
-    if (!rules || !blocks.length || typeof fetch !== 'function') return;
+    if (!rules || typeof fetch !== 'function') return;
     var day = function (iso) { return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); };
     window.resumeRepoDays = function (iso) { var d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.parse(iso)) / 86400000); };
     blocks.forEach(function (blk) {
@@ -9701,7 +9778,7 @@ write_center = np.arctan2(sy, cx)</code></pre>
         .then(function (r) { if (!r.ok) throw new Error('GitHub HTTP ' + r.status); return r.json(); })
         .then(function (list) { return list.length < 100 ? list : page(owner, n + 1).then(function (more) { return list.concat(more); }); });
     }
-    Promise.all(rules.owners.map(function (o) { return page(o, 1); })).then(function (lists) {
+    window.ResumeReposReady = Promise.all(rules.owners.map(function (o) { return page(o, 1); })).then(function (lists) {
       var mine = [].concat.apply([], lists).filter(function (r) {
         return !r.fork && rules.exclude.indexOf(r.full_name) === -1 &&
           (r.name.indexOf(rules.exclude_prefix) !== 0 || rules.keep.indexOf(r.name) !== -1);

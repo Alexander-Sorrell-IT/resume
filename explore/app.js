@@ -1,6 +1,7 @@
 /* Lobby, doors and hallways. HTML cards share one camera with the 3D hall, so they really hang in it. */
 import { createHall } from './hall.js';
 import { makeArt } from './art.js';
+import './live_files.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, k) => a + (b - a) * k;

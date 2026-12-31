@@ -356,6 +356,8 @@ nav = "".join(f'<a href="#{i}" data-hall="{i}">{n}</a>' for i, n, _, _ in DOORS)
 extra = '<button type="button" data-open="resume">Résumé</button><button type="button" data-open="reports">Reports</button>'
 shutil.rmtree(ROOT, ignore_errors=True)
 shutil.copytree(os.path.join(RESUME, "explore"), os.path.join(ROOT, "x"))
+for src in ("resume_export.js", os.path.join("assets", "pdf-lib.min.js"), os.path.join("assets", "pdf-lib.LICENSE.md")):  # builds résumé files in the browser
+    shutil.copy2(os.path.join(RESUME, src), os.path.join(ROOT, "x"))
 with open(os.path.join(ROOT, "x", "telemetry_live.js"), "w", encoding="utf-8") as f:
     f.write(build.live_script())
 

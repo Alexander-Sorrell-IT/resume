@@ -92,7 +92,7 @@
     var plan = currentPlan;
     if (!plan || IS_IOS || !window.ResumeExport) return; // plain link: static file
     // Pre-built files are rebuilt with live download numbers when the page has a complete live pull
-    if (plan.mode !== 'dynamic' && !(window.ResumeTelemetry && hasTelemetry(plan))) return;
+    if (plan.mode !== 'dynamic' && !hasTelemetry(plan)) return;
     e.preventDefault();
     runDynamicExport(btn, kind, plan);
   }
@@ -595,13 +595,16 @@
     var staticUrl = kind === 'pdf' ? plan.pdfUrl : plan.docxUrl;
     var staticName = (kind === 'pdf' ? plan.staticPdfFilename : plan.staticDocxFilename) ||
       (kind === 'pdf' ? plan.pdfFilename : plan.docxFilename);
-    var live = hasTelemetry(plan) ? window.ResumeTelemetry : null;
     if (!window.ResumeExport) { triggerStatic(staticUrl, staticName); return; }
     var origHtml = btnEl.innerHTML;
     btnEl.setAttribute('aria-busy', 'true');
     btnEl.textContent = kind === 'pdf' ? 'Building PDF…' : 'Building DOCX…';
     try {
-      if (plan.mode !== 'dynamic' && kind === 'pdf') {
+      var live = hasTelemetry(plan) ? await window.ResumeExport.liveNumbers() : null;
+      if (plan.mode !== 'dynamic' && !live) {
+        console.warn('Live counts did not answer; giving the saved file, which carries its own count date.');
+        triggerStatic(staticUrl, staticName);
+      } else if (plan.mode !== 'dynamic' && kind === 'pdf') {
         await window.ResumeExport.downloadLivePdf(plan.pdfUrl, plan.sheetEl, (dlPrefix.charAt(0) === '/' ? '/assets/' : 'assets/') + 'pdf-lib.min.js', plan.pdfFilename);
       } else if (kind === 'pdf') {
         await window.ResumeExport.downloadDynamicPdf(plan.sheetEl, plan.spec, plan.pdfFilename);

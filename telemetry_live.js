@@ -116,7 +116,7 @@
       var totalRel = sum(allList, function (p) { return p.total_releases; });
 
       // Update unified summary bullet. One account's subtotal says whose it is.
-      var whose = { 'public': '', 'alexander-sorrell-it': "the Alexander-Sorrell-IT account's ", 'matrixbuilderops': "the matrixbuilderops account's " }[scope];
+      var whose = { 'public': '', 'all': '', 'alexander-sorrell-it': "the Alexander-Sorrell-IT account's ", 'matrixbuilderops': "the matrixbuilderops account's " }[scope];
       if (whose === undefined) throw new Error('Unknown account scope: ' + scope);
       var sumEl = blk.querySelector('[data-telemetry-summary="1"] .bullet-content');
       if (sumEl) {
@@ -323,14 +323,17 @@
 
   function init() {
     var blocks = Array.prototype.slice.call(document.querySelectorAll('.telemetry-section-block[data-telemetry-scope]'));
-    if (!blocks.length || typeof fetch !== 'function') return;
-    pull().then(function (data) {
+    if (typeof fetch !== 'function') return;
+    if (!blocks.length && !document.querySelector('[data-dl],[data-dl-total],[data-dl-date],a[download]')) return;
+    // Downloads wait for this: the live numbers, or null when a registry did not answer.
+    window.ResumeLive = pull().then(function (data) {
       fillCounts(data);
       applyLiveTelemetry(data, blocks);
-      if (!data.partial) window.ResumeTelemetry = data; // downloads use these numbers (lens.js)
+      return data.partial ? null : data;
     }).catch(function (err) {
       console.warn('Live counts failed, keeping the saved ones:', err);
       setStatus(blocks, 'Saved registry counts shown — the live pull did not answer', 'is-warn');
+      return null;
     });
   }
 
@@ -339,7 +342,7 @@
   function initRepos() {
     var rules = window.RESUME_REPO_RULES;
     var blocks = Array.prototype.slice.call(document.querySelectorAll('.still-building[data-repo-scope]'));
-    if (!rules || !blocks.length || typeof fetch !== 'function') return;
+    if (!rules || typeof fetch !== 'function') return;
     var day = function (iso) { return new Date(iso + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }); };
     window.resumeRepoDays = function (iso) { var d = new Date(); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.parse(iso)) / 86400000); };
     blocks.forEach(function (blk) {
@@ -352,7 +355,7 @@
         .then(function (r) { if (!r.ok) throw new Error('GitHub HTTP ' + r.status); return r.json(); })
         .then(function (list) { return list.length < 100 ? list : page(owner, n + 1).then(function (more) { return list.concat(more); }); });
     }
-    Promise.all(rules.owners.map(function (o) { return page(o, 1); })).then(function (lists) {
+    window.ResumeReposReady = Promise.all(rules.owners.map(function (o) { return page(o, 1); })).then(function (lists) {
       var mine = [].concat.apply([], lists).filter(function (r) {
         return !r.fork && rules.exclude.indexOf(r.full_name) === -1 &&
           (r.name.indexOf(rules.exclude_prefix) !== 0 || rules.keep.indexOf(r.name) !== -1);

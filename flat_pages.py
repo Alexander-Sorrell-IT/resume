@@ -200,5 +200,6 @@ def write(site, x):
          '<h1>Resume</h1><p class="lead">Pick a version. Each comes as a PDF or a Word file.</p>'
          f'<h2>By kind of work</h2><table class="files"><thead><tr><th>Version</th><th>Full</th><th>Short</th></tr></thead><tbody>{versions}</tbody></table>'
          f'<h2>By job</h2><table class="files"><thead><tr><th>Job</th><th>Download</th><th>On screen</th></tr></thead><tbody>{jobs}</tbody></table>'
-         '<div class="act"><a class="btn" href="@ROOT@?view=resume">Read the full resume on screen</a></div>', GOLD, "resume")
+         '<div class="act"><a class="btn" href="@ROOT@?view=resume">Read the full resume on screen</a></div>', GOLD, "resume",
+         closing=f'<script>window.RESUME_REPO_RULES={x["json"].dumps(repos)}</script>')
     print(f"[build] {len(pages)} flat pages")

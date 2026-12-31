@@ -1,5 +1,6 @@
 /* Flat site: draws the project pictures, keeps numbers live, and remembers the Flat / 3D choice. */
 import { makeArt } from '../explore/x/art.js';
+import '../explore/x/live_files.js';
 const $$ = s => [...document.querySelectorAll(s)];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const remember = v => { try { localStorage.setItem('resume-view', v); } catch (err) { console.warn('View choice not saved:', err.message); } };
