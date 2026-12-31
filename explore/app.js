@@ -62,9 +62,9 @@ function ink() { if (inked) here.cards.forEach(c => { if (c.art && !c.paint) c.p
 const track = $('#track'), title = $('#hallTitle'), map = $('#map'), dip = $('#dip');
 let dots = [], active = -2;
 function enterHall(h) { here = h; active = -2; root.style.setProperty('--c', h.color); $('b', title).textContent = h.name; allCards.forEach(c => { c.el.style.visibility = 'hidden'; c.el.inert = true; c.el.classList.remove('on'); });
-  map.replaceChildren(...h.cards.map(c => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${c.el.dataset.label || c.end ? c.el.dataset.label || 'Contact me' : c.stop ? 'End of the hall' : $('h2', c.el).textContent}</span><i></i>`; b.addEventListener('click', () => goCard(c.i)); return b; })); dots = $$('button', map); ink(); }
+  map.replaceChildren(...h.cards.map(c => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<span>${c.el.dataset.label || c.end ? c.el.dataset.label || 'Contact me or take a résumé' : c.stop ? 'End of the hall' : $('h2', c.el).textContent}</span><i></i>`; b.addEventListener('click', () => goCard(c.i)); return b; })); dots = $$('button', map); ink(); }
 function setActive(i) { if (i === active) return; active = i; here.cards.forEach(c => { c.el.inert = c.i !== i; c.el.classList.toggle('on', c.i === i); }); dots.forEach((d, k) => { d.classList.toggle('on', k === i); k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'); });
-  if (i >= 0 && place === 'hall') { const c = here.cards[i]; $('#say').textContent = c.el.dataset.label ? c.el.dataset.label : c.end ? 'Contact me' : c.stop ? 'End of the hall' : `${$('h2', c.el).textContent}, ${i + 1} of ${here.cards.length - 2}`; history.replaceState(null, '', address(here.id, c.stop ? '' : c.slug)); } }
+  if (i >= 0 && place === 'hall') { const c = here.cards[i]; $('#say').textContent = c.el.dataset.label ? c.el.dataset.label : c.end ? 'Contact me or take a résumé' : c.stop ? 'End of the hall' : `${$('h2', c.el).textContent}, ${i + 1} of ${here.cards.length - 2}`; history.replaceState(null, '', address(here.id, c.stop ? '' : c.slug)); } }
 
 /* A card fades in out of the dark, grows at an even rate, holds, then slides off. Nothing is visible before its turn. */
 const IN = .62, OUT = .84;

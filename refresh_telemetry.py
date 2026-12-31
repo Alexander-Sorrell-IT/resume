@@ -63,7 +63,7 @@ ON_PYPI = re.compile(r"(on PyPI \u2014 )([\d,]+)( downloads)")  # figure for the
 ANY_DOWNLOADS = re.compile(r"([\d,]+) (?:npm |PyPI )?downloads\b")
 PROJECT = re.compile(r"^[A-Za-z0-9][\w.-]* \u2014 ")
 LIFETIME = re.compile(r"^[\d,]+( lifetime downloads)")
-COUNTS = re.compile(r"across \d+ published packages and \d+ releases on (?:PyPI and npm|PyPI|npm)")
+COUNTS = re.compile(r"across (the \S+ account's )?\d+ published packages and \d+ releases on (?:PyPI and npm|PyPI|npm)")
 SHIPPED = re.compile(r"Shipped \d+ packages")
 SUBTOTAL = re.compile(r"^(PyPI|npm) \([\d,]+\)(:?)$")
 K_FIGURE = re.compile(r"^ \(\d+\.\dk\)([.,] ?)$")
@@ -219,7 +219,7 @@ def rewrite_runs(document, scope):
                     raise SystemExit(f"'on PyPI' figure in entry {project!r} has no matching package")
                 text = ON_PYPI.sub(lambda m: m.group(1) + fmt(pkgs[project]["downloads_lifetime"]) + m.group(3), text)
             text = LIFETIME.sub(lambda m: fmt(scope.lifetime) + m.group(1), text)
-            text = COUNTS.sub(f"across {len(pkgs)} published packages and {scope.releases} releases "
+            text = COUNTS.sub(rf"across \g<1>{len(pkgs)} published packages and {scope.releases} releases "
                               f"on {scope.registries}", text)
             text = SHIPPED.sub(f"Shipped {len(pkgs)} packages", text)
             text = LIVE_DATE.sub(f"(live, {scope.date})", text)

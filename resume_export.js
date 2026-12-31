@@ -590,7 +590,7 @@
         }
         setCells(p, cells, values);
       } else if (/^• [\d,]+ lifetime downloads/.test(t)) {
-        var across = ' across ' + scope.length + ' published packages and ' + sum(scope, 'total_releases') + ' releases on ';
+        var across = ' across ' + (/ across (the \S+ account's )?/.exec(t)[1] || '') + scope.length + ' published packages and ' + sum(scope, 'total_releases') + ' releases on ';
         setRuns(p, pypi.length ? [
           '• ', int(pTot + nTot) + ' lifetime downloads with mirrors (' + int(pDirect + nTot) + ' direct excluding PyPI mirrors)',
           across + 'PyPI and npm (live registry pull, ' + live.pulled + ') — PyPI: ' + int(pTot) + ' with mirrors / ' + int(pDirect) + ' direct · npm: ' + int(nTot) + '.'

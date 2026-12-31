@@ -565,6 +565,9 @@ def _format_telemetry_tables(pypi_rows, npm_rows, pypi_direct):
     return [line for i, line in enumerate(lines) if not (line == eq and i and lines[i - 1] == eq)]
 
 
+ACCOUNT_NAMES = {"alexander-sorrell-it": "Alexander-Sorrell-IT", "matrixbuilderops": "matrixbuilderops"}
+
+
 def replace_bottom_telemetry_section(doc, snapshot, scope_key):
     """Merge old SHIPPED TOOLING & PUBLIC ADOPTION + Verified Package Telemetry appendix into
     EDUCATION & CERTIFICATIONS followed by ONE unified bottom section:
@@ -618,6 +621,8 @@ def replace_bottom_telemetry_section(doc, snapshot, scope_key):
 
     pypi_all = snapshot.get("pypi", [])
     npm_all = snapshot.get("npm", [])
+    # One account's subtotal must say whose it is, or it reads like an old grand total
+    whose = "" if scope_key == "public" else f"the {ACCOUNT_NAMES[scope_key]} account's "
     if scope_key == "public":
         pypi_rows, npm_rows = list(pypi_all), list(npm_all)
     else:
@@ -653,7 +658,7 @@ def replace_bottom_telemetry_section(doc, snapshot, scope_key):
                 ("• ", False, 7.5),
                 (f"{tot_with:,} lifetime downloads with mirrors ({tot_direct:,} direct excluding PyPI mirrors)", True, 7.5),
                 (
-                    f" across {n_pkgs} published packages and {n_rel} releases on PyPI and npm "
+                    f" across {whose}{n_pkgs} published packages and {n_rel} releases on PyPI and npm "
                     f"(live registry pull, {date_str}) — PyPI: {pypi_tot:,} with mirrors / {pypi_direct:,} direct · npm: {npm_tot:,}.",
                     False, 7.5,
                 ),
@@ -678,7 +683,7 @@ def replace_bottom_telemetry_section(doc, snapshot, scope_key):
             [
                 ("• ", False, 7.5),
                 (f"{npm_tot:,} lifetime downloads", True, 7.5),
-                (f" across {n_pkgs} published packages and {n_rel} releases on npm (live registry pull, {date_str}).", False, 7.5),
+                (f" across {whose}{n_pkgs} published packages and {n_rel} releases on npm (live registry pull, {date_str}).", False, 7.5),
             ],
         ))
         append_el(clone_para_with_runs(

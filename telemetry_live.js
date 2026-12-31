@@ -115,18 +115,20 @@
       var totDirect = pypiDirect + npmTot;
       var totalRel = sum(allList, function (p) { return p.total_releases; });
 
-      // Update unified summary bullet
+      // Update unified summary bullet. One account's subtotal says whose it is.
+      var whose = { 'public': '', 'alexander-sorrell-it': "the Alexander-Sorrell-IT account's ", 'matrixbuilderops': "the matrixbuilderops account's " }[scope];
+      if (whose === undefined) throw new Error('Unknown account scope: ' + scope);
       var sumEl = blk.querySelector('[data-telemetry-summary="1"] .bullet-content');
       if (sumEl) {
         if (pypiList.length) {
           sumEl.innerHTML =
             '<strong>' + fmt(totWith) + ' lifetime downloads with mirrors (' + fmt(totDirect) + ' direct excluding PyPI mirrors)</strong> ' +
-            'across ' + allList.length + ' published packages and ' + totalRel + ' releases on PyPI and npm ' +
+            'across ' + whose + allList.length + ' published packages and ' + totalRel + ' releases on PyPI and npm ' +
             '(live registry pull, ' + dateStr + ') — PyPI: ' + fmt(pypiTot) + ' with mirrors / ' + fmt(pypiDirect) + ' direct · npm: ' + fmt(npmTot) + '.';
         } else {
           sumEl.innerHTML =
             '<strong>' + fmt(npmTot) + ' lifetime downloads</strong> ' +
-            'across ' + allList.length + ' published packages and ' + totalRel + ' releases on npm ' +
+            'across ' + whose + allList.length + ' published packages and ' + totalRel + ' releases on npm ' +
             '(live registry pull, ' + dateStr + ').';
         }
       }

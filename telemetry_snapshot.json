@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-31T04:58:13.319Z",
+  "timestamp": "2026-12-31T19:27:15.765Z",
   "pypi": [
     {
       "registry": "PyPI (pip)",
@@ -14,7 +14,7 @@
       "downloads_last_day": 5,
       "downloads_current_day": 0,
       "downloads_per_month": 916,
-      "downloads_lifetime": 12064,
+      "downloads_lifetime": 12069,
       "downloads_direct": 3179,
       "error": null
     },
@@ -31,7 +31,7 @@
       "downloads_last_day": 9,
       "downloads_current_day": 0,
       "downloads_per_month": 917,
-      "downloads_lifetime": 10934,
+      "downloads_lifetime": 10943,
       "downloads_direct": 3268,
       "error": null
     },
@@ -48,7 +48,7 @@
       "downloads_last_day": 11,
       "downloads_current_day": 0,
       "downloads_per_month": 719,
-      "downloads_lifetime": 8750,
+      "downloads_lifetime": 8761,
       "downloads_direct": 2009,
       "error": null
     },
@@ -65,7 +65,7 @@
       "downloads_last_day": 10,
       "downloads_current_day": 0,
       "downloads_per_month": 749,
-      "downloads_lifetime": 8314,
+      "downloads_lifetime": 8324,
       "downloads_direct": 2146,
       "error": null
     }
@@ -81,10 +81,10 @@
       "current_date": "2026-08-13",
       "days_live": 146,
       "total_releases": 28,
-      "downloads_last_day": 0,
+      "downloads_last_day": 29,
       "downloads_current_day": 0,
-      "downloads_per_month": 541,
-      "downloads_lifetime": 5647,
+      "downloads_per_month": 570,
+      "downloads_lifetime": 5676,
       "error": null
     },
     {
@@ -97,10 +97,10 @@
       "current_date": "2026-08-28",
       "days_live": 140,
       "total_releases": 6,
-      "downloads_last_day": 0,
+      "downloads_last_day": 1,
       "downloads_current_day": 0,
-      "downloads_per_month": 177,
-      "downloads_lifetime": 1430,
+      "downloads_per_month": 178,
+      "downloads_lifetime": 1431,
       "error": null
     },
     {
@@ -129,10 +129,10 @@
       "current_date": "2026-10-11",
       "days_live": 139,
       "total_releases": 18,
-      "downloads_last_day": 0,
+      "downloads_last_day": 1,
       "downloads_current_day": 0,
-      "downloads_per_month": 396,
-      "downloads_lifetime": 3877,
+      "downloads_per_month": 397,
+      "downloads_lifetime": 3878,
       "error": null
     },
     {
@@ -145,10 +145,10 @@
       "current_date": "2026-09-04",
       "days_live": 118,
       "total_releases": 1,
-      "downloads_last_day": 0,
+      "downloads_last_day": 1,
       "downloads_current_day": 0,
-      "downloads_per_month": 61,
-      "downloads_lifetime": 349,
+      "downloads_per_month": 62,
+      "downloads_lifetime": 350,
       "error": null
     },
     {
@@ -161,10 +161,10 @@
       "current_date": "2026-09-04",
       "days_live": 118,
       "total_releases": 1,
-      "downloads_last_day": 0,
+      "downloads_last_day": 4,
       "downloads_current_day": 0,
-      "downloads_per_month": 73,
-      "downloads_lifetime": 345,
+      "downloads_per_month": 77,
+      "downloads_lifetime": 349,
       "error": null
     },
     {
@@ -177,10 +177,10 @@
       "current_date": "2026-10-11",
       "days_live": 116,
       "total_releases": 12,
-      "downloads_last_day": 0,
+      "downloads_last_day": 2,
       "downloads_current_day": 0,
-      "downloads_per_month": 314,
-      "downloads_lifetime": 2438,
+      "downloads_per_month": 316,
+      "downloads_lifetime": 2440,
       "error": null
     }
   ],
